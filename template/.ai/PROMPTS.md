@@ -1,7 +1,7 @@
 # Platform-neutral prompts
 Always specify repository if not already bound. Use platform entry then CORE.md. Prompts grant only their stated scope; no implicit merge or deployment.
-- 初始化新專案：盤點並初始化共用文件，不修改產品程式。
-- 導入既有專案：先 dry-run，保留現有知識與指引，提出衝突清單。
+- 初始化新專案：依 .ai/BOOTSTRAP.md 盤點並初始化共用文件，不修改產品程式。
+- 導入既有專案：依 .ai/UPGRADE.md 先盤點比對，保留現有知識與指引，提出衝突清單。
 - 接續專案工作：核對 HEAD、狀態及交接，接續最近有效檢查點。
 - 自主開發：認領已授權工項，實作、測試、Review、修正；符合授權與 Gate 才合併。
 - Code Review：依當前 PR HEAD 檢查缺陷及安全，提供證據。
