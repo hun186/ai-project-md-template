@@ -11,4 +11,4 @@
 
 States are evidence-based. No merge authority inferred from source. Claims are not locks.
 
-Checkpoint: prior e68f834 CI #69 and Code Review clean; user authorized P0 migration-equivalence safeguards and human cutover approval. New verification protocol, report templates and mandatory Recent Outcomes loading added. New HEAD CI/review pending; actual platform baseline/candidate execution not performed. One-time migration separated from optional template update (owner clarification). Previous ea8b765 CI failed and Codex found the cleanup-gate reference mismatch; restore explicit reference and rerun. No merge authority inferred from other projects. See ACCEPTANCE.md.
+Checkpoint: 204f520 passed Hosted CI #112 (11/11 each on Windows and Ubuntu); latest Code Review clean, cleanup-gate P2 resolved. One-time migration and optional framework update separated; six-layer equivalence and human cutover required. Formal Gitleaks CI added for template maintainer only; see PR #1 for exact current-HEAD evidence. Actual independent agent baseline/candidate sessions remain unverified. No merge authority inferred from other projects. See ACCEPTANCE.md.
