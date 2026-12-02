@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -23,7 +23,7 @@ class LayoutTests(unittest.TestCase):
     def test_bootstrap_routing(self):
         for name in ("CORE", "PROMPTS"):
             content = (ROOT / ".ai" / (name + ".md")).read_text(encoding="utf-8")
-            for target in ("BOOTSTRAP", "UPGRADE"):
+            for target in ("BOOTSTRAP", "UPGRADE", "DELIVERY", "RESUME"):
                 self.assertIn(".ai/" + target + ".md", content)
     def test_subtemplates(self):
         for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry"):
