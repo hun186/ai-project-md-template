@@ -35,7 +35,8 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Extend platform | Add thin adapter referencing core; no new authoritative memory | Static architecture |
 | Native entry discovery | Actual sessions verify loaded entry and core | Pending each platform |
 | ChatGPT/Claude/Gemini web | Actual connector-backed initialization/handoff | Pending end-to-end |
-| Hosted CI | Prior e68f834 run 46877773629 passed Windows and Linux; equivalence changes require fresh run | Prior baseline verified |
+| Hosted CI | Windows and Ubuntu static suite; previous 204f520 run 46881346458 passed 11/11 per OS | Current-HEAD evidence in PR |
+| Secret scan | Maintainer-only CI uses official digest-pinned Gitleaks to scan Git history reachable from checked-out HEAD and its tracked snapshot; findings fail the job, redacted output, no container network | Current-HEAD evidence in PR |
 
 ## Release conditions
-All Markdown payload files and paths pass static checks; no runtime or installer required downstream. Review full diff, current HEAD CI and appropriate security evidence. Record platform and migration end-to-end tests separately; do not claim universal operational compatibility solely from docs. Release/merge requires target-specific authority and applicable gates. Prior e68f834 Code Review clean; new HEAD review pending. Static tests do not establish downstream agent behavioral equivalence. Human approval cannot waive required migration checks.
+All Markdown payload files and paths pass static checks; no runtime or installer required downstream. Review full diff, current HEAD CI and appropriate security evidence. Record platform and migration end-to-end tests separately; do not claim universal operational compatibility solely from docs. Release/merge requires target-specific authority and applicable gates. Prior 204f520 Code Review clean and P2 resolved; check current HEAD CI and review in PR. Gitleaks is a secret detector, not proof of absence of every secret or behavioral vulnerability. Static tests do not establish downstream agent behavioral equivalence. Human approval cannot waive required migration checks.
