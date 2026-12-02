@@ -11,4 +11,4 @@
 
 States are evidence-based. No merge authority inferred from source. Claims are not locks.
 
-Checkpoint: prior e68f834 CI #69 and Code Review clean; user authorized P0 migration-equivalence safeguards and human cutover approval. New verification protocol, report templates and mandatory Recent Outcomes loading added. New HEAD CI/review pending; actual platform baseline/candidate execution not performed. No merge authority inferred from other projects. See ACCEPTANCE.md.
+Checkpoint: prior e68f834 CI #69 and Code Review clean; user authorized P0 migration-equivalence safeguards and human cutover approval. New verification protocol, report templates and mandatory Recent Outcomes loading added. New HEAD CI/review pending; actual platform baseline/candidate execution not performed. One-time migration separated from optional template update (owner clarification). Previous ea8b765 CI failed and Codex found the cleanup-gate reference mismatch; restore explicit reference and rerun. No merge authority inferred from other projects. See ACCEPTANCE.md.
