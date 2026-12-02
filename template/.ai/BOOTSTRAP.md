@@ -6,7 +6,7 @@
 2. 盤點 README、manifest、lockfile、設定、CI、入口、測試、schema 及必要目錄；略過依賴、模型、資料集、產物與歷史歸檔，除非有直接需要。
 3. README 閘門：ADEQUATE 保留；NEEDS_UPDATE 局部補強；MISSING_OR_PLACEHOLDER 才依證據建立。目的未知則標示待確認，不捏造命令、授權、功能或部署。
 4. 依現行程式與測試填寫 project、workflows、architecture、contracts；只記錄已證實的決策、已知問題及已接受 backlog。status 記錄初始化狀態及查證基準；memory、handoff、evidence 各自分流。沒有資訊時標示待確認或不適用，不植入來源模板的開發歷史。
-5. 核對指引、路徑、README、命令、敏感資訊及完整 diff。只在明確授權時提交或建立 PR；尚未驗證的項目不得列為通過。
+5. 在 project.md 記錄實際來源 repository 與導入 Commit SHA（無法證實時待確認），核對指引、路徑、README、命令、敏感資訊及完整 diff。只在明確授權時提交或建立 PR；尚未驗證的項目不得列為通過。
 6. 已初始化的專案只補缺、查證及局部更新，不重設狀態、不覆寫知識。只有完成驗證後才標記 INITIALIZED；若部分完成記錄 BLOCKED 或 IN_PROGRESS 與接續位置。
 ## 交付
 回報專案目的、README 判定、文件差異、證據及未驗證項、可用的最新 checkpoint SHA（若未提交，明說）。無法存取來源或目標時停止寫入並說明最小所需資訊。
