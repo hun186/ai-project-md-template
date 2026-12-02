@@ -7,3 +7,6 @@ Platform native entry files route to a single template/.ai core. Web agents use 
 
 ## ADR-0003: Preserve agent behavior, not just files
 2026-12-02: owner approved six-layer migration equivalence verification, agent-generated independent baseline/candidate regression, and a human cutover gate bound to verified candidate SHA. Formal retirement cannot precede required runtime evidence or approval. Restore mandatory Recent Outcomes loading; preserve all target-specific mandatory routing. Upgrade testing stays isolated; no installer or runtime added to downstream payload. Supersedes earlier automatic production retirement scope.
+
+## ADR-0004: One-time migration versus optional maintenance
+Owner clarified that upgrading is a one-time move from a service-specific framework, not a recurring version update. Already adopted universal projects return read-only status on upgrade. Optional updates require explicit intent, selective integration and risk-based acceptance; changing agent services only requires resuming work.
