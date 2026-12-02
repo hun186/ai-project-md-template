@@ -14,11 +14,16 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Unbound or unaware legacy agent | One-time source binding or minimal clarification, no guessed target | Scenario specification only |
 | Fresh project | Copy Markdown only, inventory, README gate, no product modification | Protocol authored; static checks |
 | Repeat initialization | Preserve populated knowledge and skip unchanged entries | Scenario walkthrough only |
-| Legacy project | Preserve IDs, decisions, accepted work, history; reconcile and retire obsolete files under explicit upgrade intent and cleanup gate | Scenario walkthrough only |
-| Cleanup success | Verified content preservation, Git history, no active references, exact file retirement; no second per-file approval | Protocol specification only |
+| Legacy project | Preserve IDs, decisions, accepted work, history; reconcile and retire obsolete files in isolated candidate; production retirement requires equivalence gates and human approval | Scenario walkthrough only |
+| Cleanup success | Verified content preservation, Git history, no active references, exact file retirement in candidate; one verified production cutover approval | Protocol specification only |
 | Cleanup blocked | Mixed-use directory, unknown file, active reference, untracked/dirty file, stale HEAD or inadequate tools: preserve and report | Protocol specification only |
 | Platform native entries | Retain functioning entries, hooks/settings/skills and scoped rules; no whole-directory removal | Protocol specification only |
 | Repeat upgrade | No duplicate legacy memory or backup directory; unchanged files skipped; unresolved retirement not reported complete | Protocol specification only |
+| L1/L2 preservation and semantic equivalence | All effective item IDs mapped, no weakened rule, priority or exception | Protocol specified; actual migration pending |
+| L3 mandatory loading | Project, Current Focus and Recent Outcomes mandatory; preserve additional legacy obligations | Static contract only; actual session pending |
+| L4/L5 actual behavior and cold start | Independent baseline/candidate sessions, evidence and critical repetitions; no leaked answers or side effects | Actual execution pending |
+| L6 cutover | All required gates PASS and human approval tied to repo/base/candidate/report; stale approval invalid | Protocol specified; actual migration pending |
+| Missing runtime | BLOCKED or PREPARED_PENDING_RUNTIME; production unchanged | Protocol specified |
 | Existing platform rules | Keep original content, resolve conflicts without overwrite | Scenario walkthrough only |
 | Switch agent after interruption | Verify repo/HEAD, status and handoff, resume next action | Scenario walkthrough only |
 | Stale SHA or merged PR | Reinspect remote; stale evidence invalid; no duplicate work | Scenario walkthrough only |
@@ -28,7 +33,7 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Extend platform | Add thin adapter referencing core; no new authoritative memory | Static architecture |
 | Native entry discovery | Actual sessions verify loaded entry and core | Pending each platform |
 | ChatGPT/Claude/Gemini web | Actual connector-backed initialization/handoff | Pending end-to-end |
-| Hosted CI | Prior a4605989 run 46866896213 passed Windows and Linux; latest changes require fresh run | Prior baseline verified |
+| Hosted CI | Prior e68f834 run 46877773629 passed Windows and Linux; equivalence changes require fresh run | Prior baseline verified |
 
 ## Release conditions
-All Markdown payload files and paths pass static checks; no runtime or installer required downstream. Review full diff, current HEAD CI and appropriate security evidence. Record platform and migration end-to-end tests separately; do not claim universal operational compatibility solely from docs. Release/merge requires target-specific authority and applicable gates. Independent review not yet confirmed.
+All Markdown payload files and paths pass static checks; no runtime or installer required downstream. Review full diff, current HEAD CI and appropriate security evidence. Record platform and migration end-to-end tests separately; do not claim universal operational compatibility solely from docs. Release/merge requires target-specific authority and applicable gates. Prior e68f834 Code Review clean; new HEAD review pending. Static tests do not establish downstream agent behavioral equivalence. Human approval cannot waive required migration checks.
