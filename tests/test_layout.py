@@ -39,5 +39,14 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("Commit SHA", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
         self.assertIn("- 升級：", prompts)
 
+    def test_upgrade_cleanup_contract(self):
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
+        for token in ("舊框架清理閘門", "逐檔", "Git 歷史", "有效引用", "未追蹤", "未提交", "競爭更新", "用途不明", "不得遞迴刪除", "不得宣稱完整升級"):
+            self.assertIn(token, upgrade)
+        self.assertIn("清理閘門", core)
+        self.assertIn("清理閘門", prompts)
+
 if __name__ == "__main__":
     unittest.main()
