@@ -1,6 +1,7 @@
 # Platform-neutral prompts
 Always specify repository if not already bound. Use platform entry then CORE.md. Prompts grant only their stated scope; no implicit merge or deployment.
 - 初始化新專案：依 .ai/BOOTSTRAP.md 盤點並初始化共用文件，不修改產品程式。
+- 升級：已綁定本框架及目前 repo 時，直接依 .ai/UPGRADE.md 執行非破壞性框架升級；不是產品升級。
 - 導入既有專案：依 .ai/UPGRADE.md 先盤點比對，保留現有知識與指引，提出衝突清單。
 - 接續專案工作：依 .ai/RESUME.md 核對 HEAD、狀態及交接，接續最近有效檢查點。
 - 自主開發：依 .ai/DELIVERY.md 認領已授權工項，實作、測試、Review、修正；符合授權與 Gate 才合併。
