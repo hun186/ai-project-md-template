@@ -5,7 +5,8 @@
 ## Metadata
 
 - AI 框架來源：`hun186/ai-project-md-template`
-- 已導入框架 Commit SHA：`待確認（完成導入或升級後記錄實際來源 SHA）`
+- 框架狀態：`UNINITIALIZED`（正式採用通用框架後為 UNIVERSAL_ACTIVE；候選或待驗收不得冒充正式狀態）
+- 已導入框架 Commit SHA：`待確認（完成初始化或遷移後記錄實際來源 SHA；選擇性更新另記變更來源及範圍）`
 
 - 初始化狀態：`UNINITIALIZED`
 - 最後查證日期：`待初始化`
