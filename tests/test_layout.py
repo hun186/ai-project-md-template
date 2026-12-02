@@ -1,0 +1,82 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "template"
+
+class LayoutTests(unittest.TestCase):
+    def test_platform_routes(self):
+        entries = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"] + [".ai/platforms/" + n + ".md" for n in ("chatgpt-web", "claude-web", "gemini-web", "generic")]
+        for name in entries:
+            with self.subTest(name=name):
+                self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
+    def test_shared_files(self):
+        for name in ("CORE","COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+            self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
+    def test_no_legacy_namespace(self):
+        for path in ROOT.rglob("*.md"):
+            if path != ROOT / ".ai/UPGRADE.md":
+                self.assertNotIn(".codex/", path.read_text(encoding="utf-8"), str(path))
+    def test_markdown_only_payload(self):
+        for path in ROOT.rglob("*"):
+            if path.is_file():
+                self.assertEqual(path.suffix, ".md", str(path))
+    def test_bootstrap_routing(self):
+        for name in ("CORE", "PROMPTS"):
+            content = (ROOT / ".ai" / (name + ".md")).read_text(encoding="utf-8")
+            for target in ("BOOTSTRAP", "UPGRADE", "UPDATE_FRAMEWORK", "DELIVERY", "RESUME"):
+                self.assertIn(".ai/" + target + ".md", content)
+    def test_subtemplates(self):
+        for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry", "upgrade-baseline", "upgrade-test-matrix", "upgrade-report"):
+            self.assertTrue((ROOT / ".ai/templates" / (name + ".template.md")).is_file())
+
+    def test_short_upgrade_route(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
+        self.assertIn("「升級」", core)
+        self.assertIn(".ai/UPGRADE.md", core)
+        self.assertIn("hun186/ai-project-md-template", upgrade)
+        self.assertIn("Commit SHA", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
+        self.assertIn("- 升級：", prompts)
+
+    def test_upgrade_cleanup_contract(self):
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
+        for token in ("舊框架清理閘門", "逐檔", "Git 歷史", "有效引用", "未追蹤", "未提交", "競爭更新", "用途不明", "不得遞迴刪除", "不得宣稱完整升級"):
+            self.assertIn(token, upgrade)
+        self.assertIn("清理閘門", core)
+        self.assertIn("清理閘門", prompts)
+
+    def test_upgrade_equivalence_contract(self):
+        protocol = (ROOT / ".ai/UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        for token in ("L1 Content Preservation", "L2 Semantic Equivalence", "L3 Context Loading Equivalence", "L4 Behavioral Regression", "L5 Cold Start Verification", "L6 Retirement Gate", "READY_FOR_APPROVAL", "PREPARED_PENDING_RUNTIME", "至少 3 次", "不得要求使用者逐題代跑", "核准不能豁免必要測試"):
+            self.assertIn(token, protocol)
+        for name in ("CORE", "UPGRADE", "PROMPTS", "DELIVERY"):
+            self.assertIn(".ai/UPGRADE_VERIFICATION.md", (ROOT / ".ai" / (name + ".md")).read_text(encoding="utf-8"))
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        self.assertIn("未獲人工核准前停止正式切換及退役", upgrade)
+        self.assertIn("正式舊框架維持不動", upgrade)
+
+    def test_mandatory_recent_outcomes(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        self.assertIn("Read .ai/project.md, .ai/status.md (Current Focus), and .ai/memory.md (Recent Outcomes, up to 10) at the start of every project task", core)
+        self.assertIn("Recent Outcomes", (ROOT / ".ai/RESUME.md").read_text(encoding="utf-8"))
+        self.assertIn("每次專案任務開始固定載入本節", (ROOT / ".ai/memory.md").read_text(encoding="utf-8"))
+
+    def test_one_time_migration_and_optional_update(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        for token in ("一次性遷移", "「更新框架」", ".ai/UPDATE_FRAMEWORK.md", "清理閘門"):
+            self.assertIn(token, core)
+        for token in ("不查詢新版、不修改、不建立分支", "接續未完步驟", "來源版本不同不構成重新遷移理由", "UNIVERSAL_ACTIVE"):
+            self.assertIn(token, upgrade)
+        for token in ("明確要求", "不觸發版本同步", "三方比對", "不適用一般 Auto-Merge", ".ai/UPGRADE_VERIFICATION.md"):
+            self.assertIn(token, update)
+        self.assertIn("UNIVERSAL_ACTIVE", bootstrap)
+        self.assertIn("UNIVERSAL_ACTIVE", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
+
+if __name__ == "__main__":
+    unittest.main()

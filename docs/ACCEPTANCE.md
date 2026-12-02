@@ -1,0 +1,42 @@
+# Acceptance matrix
+Evidence classification: static checks (files/references), scenario walkthrough (reasoning about a hypothetical state), hosted CI (executed tests), actual platform execution (real agent session). Never equate the first three with the fourth.
+## Native instruction discovery reference (checked 2026-12-02)
+- Codex: https://learn.chatgpt.com/docs/agent-configuration/agents-md
+- Claude Code: https://code.claude.com/docs/en/memory
+- Gemini CLI: https://geminicli.com/docs/cli/gemini-md/
+- Copilot surface support: https://docs.github.com/en/copilot/reference/custom-instructions-support
+Web adapters use explicit instructions with repo access, not guaranteed automatic loading. Native adapters are intentionally brief and request the shared core; no automatic loading of all project memory. Actual behavior varies with permissions, configuration and product surface.
+
+## Acceptance scenarios
+| Case | Expected result | Evidence status |
+|---|---|---|
+| Short upgrade command (bound repo/framework) | Route 升級 to UPGRADE; restrict to agent docs; pin approved source SHA | Static routing check; actual agent session pending |
+| Unbound or unaware legacy agent | One-time source binding or minimal clarification, no guessed target | Scenario specification only |
+| Fresh project | Copy Markdown only, inventory, README gate, no product modification | Protocol authored; static checks |
+| Repeat initialization | Preserve populated knowledge and skip unchanged entries | Scenario walkthrough only |
+| Legacy project | Preserve IDs, decisions, accepted work, history; reconcile and retire obsolete files in isolated candidate; production retirement requires equivalence gates and human approval | Scenario walkthrough only |
+| Cleanup success | Verified content preservation, Git history, no active references, exact file retirement in candidate; one verified production cutover approval | Protocol specification only |
+| Cleanup blocked | Mixed-use directory, unknown file, active reference, untracked/dirty file, stale HEAD or inadequate tools: preserve and report | Protocol specification only |
+| Platform native entries | Retain functioning entries, hooks/settings/skills and scoped rules; no whole-directory removal | Protocol specification only |
+| Incomplete migration re-entry | Reuse verified candidate/checkpoint; no duplicate work or retirement | Protocol specification only |
+| Upgrade on adopted universal framework | Read-only status report; no branch, template lookup, version sync or write; initialized projects included | Static routing contract; runtime pending |
+| Optional framework update | Explicit intent only; selective diff, preserve local rules; high-risk change requires equivalence and approval | Protocol specification only |
+| L1/L2 preservation and semantic equivalence | All effective item IDs mapped, no weakened rule, priority or exception | Protocol specified; actual migration pending |
+| L3 mandatory loading | Project, Current Focus and Recent Outcomes mandatory; preserve additional legacy obligations | Static contract only; actual session pending |
+| L4/L5 actual behavior and cold start | Independent baseline/candidate sessions, evidence and critical repetitions; no leaked answers or side effects | Actual execution pending |
+| L6 cutover | All required gates PASS and human approval tied to repo/base/candidate/report; stale approval invalid | Protocol specified; actual migration pending |
+| Missing runtime | BLOCKED or PREPARED_PENDING_RUNTIME; production unchanged | Protocol specified |
+| Existing platform rules | Keep original content, resolve conflicts without overwrite | Scenario walkthrough only |
+| Switch agent after interruption | Verify repo/HEAD, status and handoff, resume next action | Scenario walkthrough only |
+| Stale SHA or merged PR | Reinspect remote; stale evidence invalid; no duplicate work | Scenario walkthrough only |
+| Parallel overlap | Advisory claim only, isolate branches, reconcile rather than overwrite | Scenario walkthrough only |
+| Read-only/no shell | Analysis or patch, no false persistence; connector can write if authorized | Scenario walkthrough only |
+| Gate failure | No merge with stale CI, missing review or authorization | Scenario walkthrough only |
+| Extend platform | Add thin adapter referencing core; no new authoritative memory | Static architecture |
+| Native entry discovery | Actual sessions verify loaded entry and core | Pending each platform |
+| ChatGPT/Claude/Gemini web | Actual connector-backed initialization/handoff | Pending end-to-end |
+| Hosted CI | Windows and Ubuntu static suite; previous 204f520 run 46881346458 passed 11/11 per OS | Current-HEAD evidence in PR |
+| Secret scan | Maintainer-only CI uses official digest-pinned Gitleaks to scan Git history reachable from checked-out HEAD and its tracked snapshot; findings fail the job, redacted output, no container network | Current-HEAD evidence in PR |
+
+## Release conditions
+All Markdown payload files and paths pass static checks; no runtime or installer required downstream. Review full diff, current HEAD CI and appropriate security evidence. Record platform and migration end-to-end tests separately; do not claim universal operational compatibility solely from docs. Release/merge requires target-specific authority and applicable gates. Prior 204f520 Code Review clean and P2 resolved; check current HEAD CI and review in PR. Gitleaks is a secret detector, not proof of absence of every secret or behavioral vulnerability. Static tests do not establish downstream agent behavioral equivalence. Human approval cannot waive required migration checks.
