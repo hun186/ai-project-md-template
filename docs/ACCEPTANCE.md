@@ -10,6 +10,8 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 ## Acceptance scenarios
 | Case | Expected result | Evidence status |
 |---|---|---|
+| Short upgrade command (bound repo/framework) | Route 升級 to UPGRADE; restrict to agent docs; pin approved source SHA | Static routing check; actual agent session pending |
+| Unbound or unaware legacy agent | One-time source binding or minimal clarification, no guessed target | Scenario specification only |
 | Fresh project | Copy Markdown only, inventory, README gate, no product modification | Protocol authored; static checks |
 | Repeat initialization | Preserve populated knowledge and skip unchanged entries | Scenario walkthrough only |
 | Legacy project | Preserve IDs, decisions, accepted work, history; reconcile and retire old path only after permission | Scenario walkthrough only |
