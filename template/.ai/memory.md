@@ -7,6 +7,8 @@ See `.ai/status.md`.
 
 ## Recent Outcomes
 
+依 .ai/CORE.md，每次專案任務開始固定載入本節，不因當前任務表面相關性而跳過。
+
 目前尚無已記錄成果。初始化完成後，用 `.ai/templates/memory-entry.template.md` 的格式新增；最多保留最近 10 筆有持久參考價值的項目。
 
 ## Open Handoffs
@@ -38,7 +40,7 @@ See `.ai/handoff.md`.
 
 符合任一條件時濃縮：超過 10 筆 Recent Outcomes、約 200 行、24 KB，或內容出現明顯重複／失效。
 
-1. 更新 Current Focus 為目前仍有效的摘要。
+1. 在 .ai/status.md 更新 Current Focus 為目前仍有效的摘要；本檔只保留指向 status 的入口。
 2. 近期 5～10 筆留在 active memory。
 3. 將仍有追溯價值的較舊條目移到 `.ai/archive/memory-YYYY-MM.md`；不要複製整份 active memory。
 4. 更新 `.ai/archive/README.md`。
