@@ -3,9 +3,11 @@
 ## 使用方式
 1. 將已核准版本的 template/ 內容（含隱藏目錄）複製至新專案根目錄；既有專案先逐檔比較，不覆寫原有內容。也可直接要求具備 GitHub 讀寫能力的代理人完成。
 2. 向代理人說：「請參考 hun186/ai-project-md-template，導入目前專案並依 .ai/BOOTSTRAP.md 完成初始化。」
-3. 已使用舊框架或已有平台指令的專案，改用 .ai/UPGRADE.md；保留記憶及原指令。
+3. 已綁定本框架與目前專案的代理人，只需輸入「升級」，即依 .ai/UPGRADE.md 執行非破壞性框架升級。既有記憶及指令保留，產品程式不變。
 4. 日常只需說「接續專案工作」，明確指定 repository（若尚未綁定）。核對 status 與 handoff，按需載入其他文件。
 不需要 Python、Shell、安裝器或額外套件。網頁版代理人須明確提供 repo 與入口，不能假設自動載入。
+## 極簡升級入口
+「升級」是代理人框架的標準指令。尚未認識本框架的舊 Codex、Claude 或其他專案，第一次可在代理人專案指示設定：「升級＝依 hun186/ai-project-md-template 已合併 main 的 template/.ai/UPGRADE.md 升級目前專案。」此後只需說「升級」。若未綁定 repo，補充 repo 名稱即可；不假設所有新對話都已知道本框架。來源未合併時停止寫入，不自動選取開發分支。
 ## 平台入口
 Codex: AGENTS.md；Claude Code: CLAUDE.md；Gemini CLI: GEMINI.md；Copilot: .github/copilot-instructions.md；ChatGPT、Claude、Gemini 網頁版與其他代理人：.ai/platforms/ 下各入口。所有入口指向 .ai/CORE.md。
 ## 共用操作規範
