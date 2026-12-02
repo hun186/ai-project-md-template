@@ -3,17 +3,17 @@
 ## 使用方式
 1. 將已核准版本的 template/ 內容（含隱藏目錄）複製至新專案根目錄；既有專案先逐檔比較，不覆寫原有內容。也可直接要求具備 GitHub 讀寫能力的代理人完成。
 2. 向代理人說：「請參考 hun186/ai-project-md-template，導入目前專案並依 .ai/BOOTSTRAP.md 完成初始化。」
-3. 已綁定本框架與目前專案的代理人，只需輸入「升級」，即依 .ai/UPGRADE.md 執行保全式框架升級。既有記憶及有效規則保留，產品程式不變；已驗證完成遷移且不再使用的舊框架檔案自動移除。
+3. 已綁定本框架與目前專案的代理人，只需輸入「升級」，即依 .ai/UPGRADE.md 執行保全式框架升級。既有記憶及有效規則保留，產品程式不變；代理人自主準備隔離候選、進行等價性驗收並提交報告；正式切換及清理待使用者一次核准。
 4. 日常只需說「接續專案工作」，明確指定 repository（若尚未綁定）。核對 status 與 handoff，按需載入其他文件。
 不需要 Python、Shell、安裝器或額外套件。網頁版代理人須明確提供 repo 與入口，不能假設自動載入。
 ## 極簡升級入口
 「升級」是代理人框架的標準指令。尚未認識本框架的舊 Codex、Claude 或其他專案，第一次可在代理人專案指示設定：「升級＝依 hun186/ai-project-md-template 已合併 main 的 template/.ai/UPGRADE.md 升級目前專案。」此後只需說「升級」。若未綁定 repo，補充 repo 名稱即可；不假設所有新對話都已知道本框架。來源未合併時停止寫入，不自動選取開發分支。
 ## 升級會清理哪些檔案？
-首次可說「請依 hun186/ai-project-md-template 升級現有 XXXX 專案的代理人輔助系統為通用框架。」升級適用 Codex、Claude、Gemini 或其他舊框架：先遷移有效知識、記憶、規則、工作紀錄與歷史，再切換各平台入口，最後依 UPGRADE.md 清理閘門逐檔移除已被取代且無有效引用的舊框架 Markdown；保留 Git 歷史及仍有效的原生入口。不需要另下清理提詞。用途不明、混合用途或未驗證文件必須保留並回報，禁止整個平台目錄盲刪。升級不授權產品程式、平台功能設定、資料刪除或 PR 合併。
+首次可說「請依 hun186/ai-project-md-template 升級現有 XXXX 專案的代理人輔助系統為通用框架。」升級適用 Codex、Claude、Gemini 或其他舊框架：先遷移有效知識、記憶、規則、工作紀錄與歷史，再切換各平台入口，在隔離候選依 UPGRADE.md 清理閘門逐檔移除已被取代且無有效引用的舊框架 Markdown，正式分支保留原狀；保留 Git 歷史及仍有效的原生入口。不需要另下清理提詞。代理人依 .ai/UPGRADE_VERIFICATION.md 自動產生專案專屬案例、測試舊基準及新候選、修正、重測並提交驗收報告；資訊保全、規則語意、載入等價、行為回歸及乾淨會話實機驗收皆為必要閘門。只有必要項全數通過，且使用者核准指定候選 SHA，才正式切換及退役。無實機測試能力時保留舊版並回報未驗證，不能由使用者核准跳過必要驗收。用途不明、混合用途或未驗證文件必須保留並回報，禁止整個平台目錄盲刪。升級不授權產品程式、平台功能設定、資料刪除或 PR 合併。
 ## 平台入口
 Codex: AGENTS.md；Claude Code: CLAUDE.md；Gemini CLI: GEMINI.md；Copilot: .github/copilot-instructions.md；ChatGPT、Claude、Gemini 網頁版與其他代理人：.ai/platforms/ 下各入口。所有入口指向 .ai/CORE.md。
 ## 共用操作規範
-初始化：.ai/BOOTSTRAP.md；遷移：.ai/UPGRADE.md；接續：.ai/RESUME.md；自主開發及 Merge Gate：.ai/DELIVERY.md；提詞：.ai/PROMPTS.md。所有平台共用同一套規範。
+初始化：.ai/BOOTSTRAP.md；遷移：.ai/UPGRADE.md；升級驗收：.ai/UPGRADE_VERIFICATION.md；接續：.ai/RESUME.md；自主開發及 Merge Gate：.ai/DELIVERY.md；提詞：.ai/PROMPTS.md。所有平台共用同一套規範。
 
 ## 維護
 僅 template/ 是下游範本，docs/、tests/、根 CI 為本框架開發維護所用，不導入下游。維護者可選用 Python 標準函式庫執行靜態驗證：python -m unittest discover -s tests -v。
