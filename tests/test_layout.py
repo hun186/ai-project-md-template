@@ -29,5 +29,15 @@ class LayoutTests(unittest.TestCase):
         for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry"):
             self.assertTrue((ROOT / ".ai/templates" / (name + ".template.md")).is_file())
 
+    def test_short_upgrade_route(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
+        self.assertIn("「升級」", core)
+        self.assertIn(".ai/UPGRADE.md", core)
+        self.assertIn("hun186/ai-project-md-template", upgrade)
+        self.assertIn("Commit SHA", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
+        self.assertIn("- 升級：", prompts)
+
 if __name__ == "__main__":
     unittest.main()
