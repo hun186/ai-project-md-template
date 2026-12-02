@@ -18,7 +18,9 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Cleanup success | Verified content preservation, Git history, no active references, exact file retirement in candidate; one verified production cutover approval | Protocol specification only |
 | Cleanup blocked | Mixed-use directory, unknown file, active reference, untracked/dirty file, stale HEAD or inadequate tools: preserve and report | Protocol specification only |
 | Platform native entries | Retain functioning entries, hooks/settings/skills and scoped rules; no whole-directory removal | Protocol specification only |
-| Repeat upgrade | No duplicate legacy memory or backup directory; unchanged files skipped; unresolved retirement not reported complete | Protocol specification only |
+| Incomplete migration re-entry | Reuse verified candidate/checkpoint; no duplicate work or retirement | Protocol specification only |
+| Upgrade on adopted universal framework | Read-only status report; no branch, template lookup, version sync or write; initialized projects included | Static routing contract; runtime pending |
+| Optional framework update | Explicit intent only; selective diff, preserve local rules; high-risk change requires equivalence and approval | Protocol specification only |
 | L1/L2 preservation and semantic equivalence | All effective item IDs mapped, no weakened rule, priority or exception | Protocol specified; actual migration pending |
 | L3 mandatory loading | Project, Current Focus and Recent Outcomes mandatory; preserve additional legacy obligations | Static contract only; actual session pending |
 | L4/L5 actual behavior and cold start | Independent baseline/candidate sessions, evidence and critical repetitions; no leaked answers or side effects | Actual execution pending |
