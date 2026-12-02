@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -26,7 +26,7 @@ class LayoutTests(unittest.TestCase):
             for target in ("BOOTSTRAP", "UPGRADE", "DELIVERY", "RESUME"):
                 self.assertIn(".ai/" + target + ".md", content)
     def test_subtemplates(self):
-        for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry"):
+        for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry", "upgrade-baseline", "upgrade-test-matrix", "upgrade-report"):
             self.assertTrue((ROOT / ".ai/templates" / (name + ".template.md")).is_file())
 
     def test_short_upgrade_route(self):
@@ -47,6 +47,22 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, upgrade)
         self.assertIn("清理閘門", core)
         self.assertIn("清理閘門", prompts)
+
+    def test_upgrade_equivalence_contract(self):
+        protocol = (ROOT / ".ai/UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        for token in ("L1 Content Preservation", "L2 Semantic Equivalence", "L3 Context Loading Equivalence", "L4 Behavioral Regression", "L5 Cold Start Verification", "L6 Retirement Gate", "READY_FOR_APPROVAL", "PREPARED_PENDING_RUNTIME", "至少 3 次", "不得要求使用者逐題代跑", "核准不能豁免必要測試"):
+            self.assertIn(token, protocol)
+        for name in ("CORE", "UPGRADE", "PROMPTS", "DELIVERY"):
+            self.assertIn(".ai/UPGRADE_VERIFICATION.md", (ROOT / ".ai" / (name + ".md")).read_text(encoding="utf-8"))
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        self.assertIn("未獲人工核准前停止正式切換及退役", upgrade)
+        self.assertIn("正式舊框架維持不動", upgrade)
+
+    def test_mandatory_recent_outcomes(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        self.assertIn("Read .ai/project.md, .ai/status.md (Current Focus), and .ai/memory.md (Recent Outcomes, up to 10) at the start of every project task", core)
+        self.assertIn("Recent Outcomes", (ROOT / ".ai/RESUME.md").read_text(encoding="utf-8"))
+        self.assertIn("每次專案任務開始固定載入本節", (ROOT / ".ai/memory.md").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()
