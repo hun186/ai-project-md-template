@@ -4,3 +4,6 @@ Platform native entry files route to a single template/.ai core. Web agents use 
 
 ## ADR-0002: Remove installer requirement
 2026-12-02: user clarified that the deliverable is a portable Markdown template, not framework management software. Remove installer and installer-specific tests; initialization and upgrade are executed by agents following BOOTSTRAP.md and UPGRADE.md. Preserve collision and authorization safeguards. Static validation remains maintainer-only.
+
+## ADR-0003: Preserve agent behavior, not just files
+2026-12-02: owner approved six-layer migration equivalence verification, agent-generated independent baseline/candidate regression, and a human cutover gate bound to verified candidate SHA. Formal retirement cannot precede required runtime evidence or approval. Restore mandatory Recent Outcomes loading; preserve all target-specific mandatory routing. Upgrade testing stays isolated; no installer or runtime added to downstream payload. Supersedes earlier automatic production retirement scope.
