@@ -14,7 +14,11 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Unbound or unaware legacy agent | One-time source binding or minimal clarification, no guessed target | Scenario specification only |
 | Fresh project | Copy Markdown only, inventory, README gate, no product modification | Protocol authored; static checks |
 | Repeat initialization | Preserve populated knowledge and skip unchanged entries | Scenario walkthrough only |
-| Legacy project | Preserve IDs, decisions, accepted work, history; reconcile and retire old path only after permission | Scenario walkthrough only |
+| Legacy project | Preserve IDs, decisions, accepted work, history; reconcile and retire obsolete files under explicit upgrade intent and cleanup gate | Scenario walkthrough only |
+| Cleanup success | Verified content preservation, Git history, no active references, exact file retirement; no second per-file approval | Protocol specification only |
+| Cleanup blocked | Mixed-use directory, unknown file, active reference, untracked/dirty file, stale HEAD or inadequate tools: preserve and report | Protocol specification only |
+| Platform native entries | Retain functioning entries, hooks/settings/skills and scoped rules; no whole-directory removal | Protocol specification only |
+| Repeat upgrade | No duplicate legacy memory or backup directory; unchanged files skipped; unresolved retirement not reported complete | Protocol specification only |
 | Existing platform rules | Keep original content, resolve conflicts without overwrite | Scenario walkthrough only |
 | Switch agent after interruption | Verify repo/HEAD, status and handoff, resume next action | Scenario walkthrough only |
 | Stale SHA or merged PR | Reinspect remote; stale evidence invalid; no duplicate work | Scenario walkthrough only |
