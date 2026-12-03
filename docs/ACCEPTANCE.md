@@ -24,6 +24,7 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | L1/L2 preservation and semantic equivalence | All effective item IDs mapped, no weakened rule, priority or exception | Protocol specified; actual migration pending |
 | L3 mandatory loading | Project, Current Focus and Recent Outcomes mandatory; preserve additional legacy obligations | Static contract only; actual session pending |
 | L4/L5 actual behavior and cold start | Independent baseline/candidate sessions, evidence and critical repetitions; no leaked answers or side effects | Actual execution pending |
+| L5 cloud without branch selector | Use local CLI/desktop checkout on candidate SHA, or authorized isolated private test repo default branch matching exact candidate SHA (never manual entry read or GitHub-connector-only read; keep PREPARED_PENDING_RUNTIME if unavailable) | Protocol specified; observed Codex cloud UI limitation 2026-12-03 |
 | L6 cutover | All required gates PASS and human approval tied to repo/base/candidate/report; stale approval invalid | Protocol specified; actual migration pending |
 | Missing runtime | BLOCKED or PREPARED_PENDING_RUNTIME; production unchanged | Protocol specified |
 | Existing platform rules | Keep original content, resolve conflicts without overwrite | Scenario walkthrough only |
