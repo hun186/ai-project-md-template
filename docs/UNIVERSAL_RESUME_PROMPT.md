@@ -34,8 +34,11 @@ Repository：使用者指定的 GitHub URL 或 owner/repository。PR 可省略�
 4. 選擇已接受 Backlog 中依賴滿足且已授權的下一工項。
 直接研究、實作、測試、Commit、Push、更新或建立 PR。小而完整的變更，遵守架構、契約及命名；隔離分支，核對 HEAD，保留他人修改。Markdown 認領不是原子鎖。不任意擴張 backlog。缺少必要外部權限、正式憑證、資料、測試環境或業務決策則停止受影響操作；可接續其他已授權未阻擋工項。
 
-## 4. 正式 Review 自動循環
-查詢最新 HEAD、正式 Reviews、Threads、Hosted CI。保留專案原有 Codex Code Review 及適用 Security Review 要求；如有設定且要求正式 Codex Review，不得因執行者換平台而改為自我審查。其他必要獨立 Review、人工核准、CODEOWNERS 依專案規則辦理。
+## 4. 正式 Review 自動循環（多層次獨立審查）
+查詢最新 HEAD、正式 Reviews、Threads、Hosted CI。
+- **Tier 1（首選）**：若專案已設定外部獨立審查（如 Codex Code Review／Security Review、Codex GitHub Bot、其他外部獨立 Review App 或必要人工／CODEOWNERS Review）且配額與服務可用，優先使用外部獨立審查；不得因執行者換平台而跳過可用的外部審查。
+- **Tier 2（有條件備援，僅限一般低風險 PR）**：僅當外部獨立審查因配額耗盡、帳戶未啟用或服務不可用（須有可查證錯誤或未安裝事實，不得因仍在執行或嫌慢而略過），且目標專案正式規範允許分級備援且未受分支保護硬性鎖定時，一般低風險 PR 可降級採「最新 HEAD 完整 Hosted CI + 獨立乾淨上下文對抗式子代理人審查」（全新會話、不繼承開發記憶、以不受信任 diff 檢視並盡可能實測）。降級審查須明確標註（如 `Fallback: Independent-Context Subagent Review`），嚴禁偽裝成外部正式 Review 或同上下文自我審查；且代理人於回報中必須主動說明備援限制並建議可選強化安全性做法（例如安裝／啟用 **Codex GitHub Bot** 進行外部 PR Review）。
+- **Tier 3（高風險不得降級）**：高風險 PR（見第 6 節）與強制鎖定外部審查之專案不得降級。
 同一 HEAD 的同類 Review 正在執行不重複觸發；缺少涵蓋最新變更的必要 Review 才依實際設定請求。核對全部 Finding，修復有效問題、補測試；不適用須有可查證處置理由。修改後重新 CI／複審，確認實際修復才 Resolve Thread。重複至 Gate 通過或出現阻擋。
 Running 不等於 Completed；Commented 不等於 Approved；Resolve 不等於修復；自我審查不等於獨立 Review；Code Review 不等於 Security Review；舊 SHA 的 PASS 不等於最新 PASS；無 Finding 不代表無缺陷；Mergeable 不代表 Gate 通過。不得偽造任何驗收證據。可查詢時合理追蹤，無法持續則留 Pending 交接，不假裝背景工作。
 
@@ -43,7 +46,7 @@ Running 不等於 Completed；Commented 不等於 Approved；Resolve 不等於�
 使用者明確授權的普通 PR 可自動合併，不反覆詢問。必要條件：
 - 非 Draft，核對 repo、目標分支、base SHA、最新 HEAD、完整 diff 與授權範圍。
 - 最新 HEAD 的必要 Hosted CI 全部成功；必要測試已實際執行，無重大已知回歸。
-- 專案要求的獨立正式 Review 已完成並涵蓋最新變更，無未解阻擋 Finding 或必要但缺失的 Review。
+- 依專案正式規範與多層次獨立審查規則完成必要獨立審查並涵蓋最新變更，無未解阻擋 Finding 或必要但缺失的 Review（若一般低風險 PR 依規範啟用 Tier 2 備援，須具外部審查不可用證據、完整 Hosted CI 與獨立乾淨上下文對抗式子代理人審查紀錄，且於回報建議可選強化安全做法如 Codex GitHub Bot）。
 - 適用 Secret Scan、安全掃描及其他安全檢查已通過。
 - 必要 Approvals、CODEOWNERS、Branch Protection、Rulesets 皆滿足，無衝突。
 - 非高風險例外，工具與權限允許，證據可查證且未過期。

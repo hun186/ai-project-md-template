@@ -78,5 +78,27 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("UNIVERSAL_ACTIVE", bootstrap)
         self.assertIn("UNIVERSAL_ACTIVE", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
 
+    def test_tiered_review_policy_contract(self):
+        delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        prompt = (ROOT.parent / "docs/UNIVERSAL_RESUME_PROMPT.md").read_text(encoding="utf-8")
+        for token in (
+            "多層次獨立審查規則",
+            "Tier 1",
+            "Tier 2",
+            "Tier 3",
+            "配額耗盡",
+            "獨立乾淨上下文對抗式子代理人審查",
+            "Hosted CI",
+            "嚴禁偽裝",
+            "Codex GitHub Bot",
+            "不得自動適用 Tier 2 降級合併",
+        ):
+            self.assertIn(token, delivery)
+        for token in ("Codex GitHub Bot", "Tier 2 fallback", "adversarial subagent", "Hosted CI"):
+            self.assertIn(token, core)
+        for token in ("Tier 1", "Tier 2", "Tier 3", "獨立乾淨上下文對抗式子代理人審查", "Codex GitHub Bot"):
+            self.assertIn(token, prompt)
+
 if __name__ == "__main__":
     unittest.main()
