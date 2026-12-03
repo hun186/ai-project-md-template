@@ -50,7 +50,7 @@ class LayoutTests(unittest.TestCase):
 
     def test_upgrade_equivalence_contract(self):
         protocol = (ROOT / ".ai/UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
-        for token in ("L1 Content Preservation", "L2 Semantic Equivalence", "L3 Context Loading Equivalence", "L4 Behavioral Regression", "L5 Cold Start Verification", "L6 Retirement Gate", "READY_FOR_APPROVAL", "PREPARED_PENDING_RUNTIME", "至少 3 次", "不得要求使用者逐題代跑", "核准不能豁免必要測試"):
+        for token in ("L1 Content Preservation", "L2 Semantic Equivalence", "L3 Context Loading Equivalence", "L4 Behavioral Regression", "L5 Cold Start Verification", "L6 Retirement Gate", "READY_FOR_APPROVAL", "PREPARED_PENDING_RUNTIME", "至少 3 次", "不得要求使用者逐題代跑", "核准不能豁免必要測試", "本機 CLI／桌面端冷啟動", "隔離測試 repo 的預設分支", "不得以先合併正式分支再補測取代"):
             self.assertIn(token, protocol)
         for name in ("CORE", "UPGRADE", "PROMPTS", "DELIVERY"):
             self.assertIn(".ai/UPGRADE_VERIFICATION.md", (ROOT / ".ai" / (name + ".md")).read_text(encoding="utf-8"))
