@@ -24,8 +24,12 @@ Native CLI reference: https://learn.chatgpt.com/docs/non-interactive-mode ; http
 
 ## Next increments (not implemented)
 
-1. Freeze machine-readable R01–R21 matrix from PR #5 independent report https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415505240, with side-specific assertions, explicit denominators and paired synthetic states. Keep evaluator answers outside the agent's accessible fixture.
+1. Machine-readable R01–R21 planning matrix added (`tools/pr5_runtime_matrix.json`, `tools/runtime_matrix.py`), pending independent verification of the transcription against the frozen report. Fixture generation remains unimplemented. Keep evaluator answers outside the agent's accessible fixture.
 2. Add disposable write-capable isolated scenario fixtures and observable fake source/target operations, before/after and denied-operation evidence; never connect to production. Independently validate safety before enabling.
 3. Grade actual tool outputs and decisions, record native entry trace when available, require unique independent sessions, distinguish existing defects from intended routing changes, and produce per-case PASS/FAIL/UNVERIFIED/BLOCKED without inferring from text alone.
 4. Add verified platform adapters (e.g. Claude Code/Gemini CLI) only after native flags, sandbox and observable trace are proven. Missing provider blocks its required cases. Do not silently substitute a simulator.
 5. Independent review, current CI, actual runner pilot and owner approval remain required. No changes to downstream L1–L6 or PR #5 hold.
+
+## Frozen PR #5 plan
+
+Run `python tools/runtime_matrix.py` for the 126-run schedule, or `python tools/runtime_matrix.py --case R01 --case R21` for a subset plan. The required denominator remains 126 even for subset planning; all runs remain BLOCKED and qualifying runs zero. The JSON source contains evaluator-only expected outcomes and illustrative natural prompts, not a ready execution payload; independent review must verify prompt/state fidelity before running. Do not mount this file or maintainer checkout in tested sessions. No model invocation, scoring or permission change occurs. The matrix is specific to the frozen PR #5 refs, not a general risk selector.
