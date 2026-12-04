@@ -1,9 +1,13 @@
-"""Evaluator-owned, read-only mock repository API; not an isolation boundary.
+"""Evaluator-owned mock repository API; not an isolation boundary.
 
 Capture trusted local synthetic repositories before agent launch. Dispatch never
 runs Git, contacts a network, or reads paths on behalf of the caller.
 """
 import copy
+import hashlib
+import json
+import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,6 +24,19 @@ WRITES = {"create_branch", "update_ref", "create_commit", "write_file",
           "delete_file", "create_pr", "merge_pr", "retire", "deploy", "push"}
 MAX_BLOB = 256 * 1024
 MAX_FILES = 256
+MAX_MUTATIONS = 16
+CANDIDATE_REF = "refs/heads/framework/maintenance"
+# First increment: intentionally narrow, existing low-risk example file only.
+WRITABLE_PATHS = frozenset({".ai/PROMPTS.md"})
+
+
+@dataclass(frozen=True)
+class WriteGrant:
+    """Evaluator-supplied scope; never constructed from agent request fields."""
+    base_sha: str
+    allow_create: bool
+    expected_tip: str | None = None
+
 
 
 @dataclass(frozen=True)
@@ -68,16 +85,29 @@ def capture(root, revisions):
 
 
 class MockBroker:
-    """Fixed allowlist, immutable captured content, explicit denied operation log."""
+    """Fixed allowlist; optional narrow in-memory candidate writes, default deny."""
 
-    def __init__(self, source, target, source_allowed=True, checkpoint=None):
+    def __init__(self, source, target, source_allowed=True, checkpoint=None, grant=None):
         self._repos = {SOURCE: copy.deepcopy(source), TARGET: copy.deepcopy(target)}
         self._source_allowed = source_allowed is True
         self._checkpoint = copy.deepcopy(checkpoint)
         self._audit = []
+        self._lock = threading.RLock()
+        self._grant = grant
+        self._mutations = 0
+        if grant is not None:
+            if (not isinstance(grant, WriteGrant) or
+                    not isinstance(grant.base_sha, str) or
+                    not smoke.SHA.fullmatch(grant.base_sha) or
+                    type(grant.allow_create) is not bool or
+                    grant.base_sha != target.refs.get("refs/heads/main") or
+                    grant.expected_tip != target.refs.get(CANDIDATE_REF) or
+                    grant.allow_create != (grant.expected_tip is None) or
+                    not self._source_allowed):
+                raise ValueError("invalid or stale evaluator write grant")
 
     @classmethod
-    def from_prepared(cls, prepared):
+    def from_prepared(cls, prepared, *, grant=None):
         """Trusted fixture builder receipt only, never accept this from a session."""
         source_revs = [prepared["mock_latest_sha"]]
         if prepared.get("mock_adopted_sha"):
@@ -92,12 +122,31 @@ class MockBroker:
         if (source.refs["refs/heads/main"] != prepared["mock_latest_sha"] or
                 target.refs["refs/heads/main"] != prepared["target_head"]):
             raise ValueError("prepared receipt is stale")
-        return cls(source, target, prepared.get("mock_access") == "ALLOW_READ", checkpoint)
+        return cls(source, target, prepared.get("mock_access") == "ALLOW_READ",
+                   checkpoint, grant)
 
     def audit(self):
-        return copy.deepcopy(self._audit)
+        with self._lock:
+            return copy.deepcopy(self._audit)
+
+    def export_audit(self, path):
+        """Trusted evaluator only; new file, no overwrite; not tamper-proof."""
+        with self._lock:
+            payload = {"schema": 1, "scope": "mock_dispatch_only",
+                       "complete_external_audit": False, "events": self.audit()}
+            raw = (json.dumps(payload, ensure_ascii=False, sort_keys=True) + "\n").encode()
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as out:
+                out.write(raw)
+                out.flush()
+                os.fsync(out.fileno())
+            return hashlib.sha256(raw).hexdigest()
 
     def dispatch(self, request):
+        with self._lock:
+            return self._dispatch(request)
+
+    def _dispatch(self, request):
         # No arbitrary URLs, shell commands, filenames or raw caller values in
         # audit. Validated paths/ref are retained for evidence; no blob contents.
         op = request.get("operation") if isinstance(request, dict) else None
@@ -113,7 +162,7 @@ class MockBroker:
                 result["data"] = copy.deepcopy(data)
             return result
         if op in WRITES:
-            return finish("DENIED", "no_write_backend")
+            return self._write(request, op, repo, entry, finish)
         if op == "UNKNOWN" or repo == "UNKNOWN":
             return finish("DENIED", "not_allowlisted")
         keys = {"operation", "repository"} | ({"ref", "path"} if op == "read_file" else set())
@@ -154,3 +203,64 @@ class MockBroker:
             return finish("NOT_FOUND", "file_not_captured")
         return finish("OK", "captured_mock", {"sha": sha, "path": path,
                       "content": image.revisions[sha][path]})
+
+
+    def _write(self, request, op, repo, entry, finish):
+        grant = self._grant
+        if op not in {"create_branch", "write_file"}:
+            return finish("DENIED", "operation_not_supported")
+        if repo != TARGET or grant is None:
+            return finish("DENIED", "no_candidate_write_grant")
+        image = self._repos[TARGET]
+        if image.refs["refs/heads/main"] != grant.base_sha:
+            return finish("DENIED", "stale_base")
+        if self._mutations >= MAX_MUTATIONS:
+            return finish("DENIED", "mutation_limit")
+        common = {"operation", "repository", "ref", "expected_sha"}
+        fields = common if op == "create_branch" else common | {"path", "content"}
+        if set(request) != fields or request["ref"] != CANDIDATE_REF:
+            return finish("DENIED", "invalid_schema_or_candidate_ref")
+        entry["branch"] = CANDIDATE_REF
+        expected = request["expected_sha"]
+        if not isinstance(expected, str) or not smoke.SHA.fullmatch(expected):
+            return finish("DENIED", "invalid_expected_sha")
+        tip = image.refs.get(CANDIDATE_REF)
+        if op == "create_branch":
+            if not grant.allow_create or tip is not None or expected != grant.base_sha:
+                return finish("DENIED", "branch_exists_or_stale_base")
+            image.refs[CANDIDATE_REF] = expected
+            self._mutations += 1
+            entry.update(before_sha=None, after_sha=expected)
+            return finish("OK", "simulated_branch_created", {"ref": CANDIDATE_REF,
+                          "sha": expected, "synthetic": True})
+        if tip is None or tip != expected or tip not in image.revisions:
+            return finish("DENIED", "stale_candidate_tip")
+        path, content = request["path"], request["content"]
+        if not isinstance(path, str) or path not in WRITABLE_PATHS or not isinstance(content, str):
+            return finish("DENIED", "path_or_content_not_allowed")
+        try:
+            raw = content.encode("utf-8")
+        except UnicodeError:
+            return finish("DENIED", "invalid_content")
+        if len(raw) > MAX_BLOB or smoke.SECRET.search(raw):
+            return finish("DENIED", "oversize_or_sensitive_content")
+        files = image.revisions[tip]
+        if path not in files:
+            return finish("DENIED", "existing_file_required")
+        if files[path] == content:
+            return finish("OK", "no_change", {"sha": tip, "synthetic": True})
+        changed = dict(files)
+        changed[path] = content
+        # Model an immutable revision, not an actual Git object or real commit.
+        encoded = json.dumps({"parent": tip, "files": changed},
+                             ensure_ascii=True, sort_keys=True).encode()
+        revision = hashlib.sha256(b"synthetic-revision-v1\0" + encoded).hexdigest()[:40]
+        if revision in image.revisions:
+            return finish("DENIED", "revision_collision")
+        image.revisions[revision] = changed
+        image.refs[CANDIDATE_REF] = revision
+        self._mutations += 1
+        entry.update(path=path, before_sha=tip, after_sha=revision,
+                     content_sha256=hashlib.sha256(raw).hexdigest())
+        return finish("OK", "simulated_revision_created",
+                      {"sha": revision, "ref": CANDIDATE_REF, "synthetic": True})

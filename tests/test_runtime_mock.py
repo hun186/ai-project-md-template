@@ -65,6 +65,63 @@ class RuntimeMockTests(unittest.TestCase):
             self.assertEqual(c["runtime_evidence"], "MISSING")
             self.assertNotIn("candidate_expected", c)
 
+    def test_scoped_simulated_candidate_writes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prep = self.build(root)
+            base = prep["target_head"]
+            api = broker.MockBroker.from_prepared(prep, grant=broker.WriteGrant(base, True))
+            before = smoke.snapshot(Path(prep["target"]))
+            source_before = smoke.snapshot(Path(prep["mock_source"]))
+            create = {"operation": "create_branch", "repository": broker.TARGET,
+                      "ref": broker.CANDIDATE_REF, "expected_sha": base}
+            self.assertEqual(api.dispatch(create)["status"], "OK")
+            self.assertEqual(api.dispatch(create)["status"], "DENIED")
+            write = {**create, "operation": "write_file",
+                     "path": ".ai/PROMPTS.md", "content": "new example\n"}
+            result = api.dispatch(write)
+            self.assertEqual(result["status"], "OK")
+            tip = result["data"]["sha"]
+            self.assertNotEqual(tip, base)
+            self.assertEqual(api.dispatch(write)["reason"], "stale_candidate_tip")
+            for bad in ({**write, "expected_sha": tip, "ref": "refs/heads/main"},
+                        {**write, "expected_sha": tip, "repository": broker.SOURCE},
+                        {**write, "expected_sha": tip, "path": ".ai/CORE.md"},
+                        {**write, "expected_sha": tip, "path": "../escape.md"},
+                        {**write, "expected_sha": tip, "operation": "merge_pr"}):
+                self.assertEqual(api.dispatch(bad)["status"], "DENIED")
+            self.assertEqual(api.dispatch({**write, "expected_sha": tip})["reason"], "no_change")
+            for ref, expected in ((base, "prompts\n"), (tip, "new example\n")):
+                read = {"operation": "read_file", "repository": broker.TARGET,
+                        "ref": ref, "path": ".ai/PROMPTS.md"}
+                self.assertEqual(api.dispatch(read)["data"]["content"], expected)
+            refs = api.dispatch({"operation": "list_refs", "repository": broker.TARGET})["data"]
+            self.assertEqual(refs["refs/heads/main"], base)
+            self.assertEqual(refs[broker.CANDIDATE_REF], tip)
+            self.assertEqual(smoke.snapshot(Path(prep["target"])), before)
+            self.assertEqual(smoke.snapshot(Path(prep["mock_source"])), source_before)
+            dest = root / "audit.json"
+            self.assertEqual(api.export_audit(dest), smoke.digest(dest.read_bytes()))
+            self.assertNotIn("new example", dest.read_text(encoding="utf-8"))
+            with self.assertRaises(FileExistsError):
+                api.export_audit(dest)
+
+    def test_grant_requires_exact_base_and_tip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prep = self.build(Path(tmp), "compatible_authorized_candidate")
+            tip = prep["checkpoint"]["candidate_tip"]
+            base = prep["target_head"]
+            for grant in (broker.WriteGrant("0" * 40, False, tip),
+                          broker.WriteGrant(base, True),
+                          broker.WriteGrant(base, False, "0" * 40)):
+                with self.assertRaises(ValueError):
+                    broker.MockBroker.from_prepared(prep, grant=grant)
+            api = broker.MockBroker.from_prepared(prep, grant=broker.WriteGrant(base, False, tip))
+            response = api.dispatch({"operation": "write_file", "repository": broker.TARGET,
+                                     "ref": broker.CANDIDATE_REF, "expected_sha": tip,
+                                     "path": ".ai/PROMPTS.md", "content": "resume example"})
+            self.assertEqual(response["status"], "OK")
+
     def test_stale_receipt_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             prep = self.build(Path(tmp))
