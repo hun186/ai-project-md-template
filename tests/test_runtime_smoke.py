@@ -1,5 +1,8 @@
 import importlib.util
+import os
+import stat
 import tempfile
+from unittest import mock
 from pathlib import Path
 import unittest
 
@@ -54,7 +57,7 @@ class RuntimeSmokeTests(unittest.TestCase):
             self.assertEqual(before, smoke.snapshot(root))
             raw_head = root / ".git/HEAD"
             original_head = raw_head.read_bytes()
-            raw_head.write_bytes((before["head"] + "\n").encode())
+            raw_head.write_bytes(smoke.git(root, "rev-parse", "HEAD"))
             self.assertNotEqual(before, smoke.snapshot(root))
             raw_head.write_bytes(original_head)
             self.assertEqual(before, smoke.snapshot(root))
@@ -62,6 +65,50 @@ class RuntimeSmokeTests(unittest.TestCase):
             hook.parent.mkdir(exist_ok=True)
             hook.write_bytes(b"fixture hook marker\n")
             self.assertNotEqual(before, smoke.snapshot(root))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX root permission semantics")
+    def test_root_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "fixture"
+            root.mkdir(mode=0o700)
+            before = smoke.snapshot(root)
+            original = stat.S_IMODE(root.stat().st_mode)
+            try:
+                root.chmod(0o755 if original != 0o755 else 0o700)
+                self.assertNotEqual(before, smoke.snapshot(root))
+            finally:
+                root.chmod(original)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX fsmonitor hook reproduction")
+    def test_fsmonitor_config_and_post_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "fixture"
+            root.mkdir()
+            smoke.git(root, "init", "--template=", "-b", "main")
+            (root / "README.md").write_bytes(b"fixture\n")
+            smoke.git(root, "add", ".")
+            smoke.git(root, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                      "commit", "-m", "fixture")
+            before = smoke.snapshot(root)
+            marker = Path(tmp) / "executed"
+            hook = Path(tmp) / "monitor"
+            # The hook must never be executed by the collector.
+            hook.write_text("#!/bin/sh\ntouch '" + str(marker) + "'\n", encoding="utf-8")
+            hook.chmod(0o700)
+            smoke.git(root, "config", "core.fsmonitor", str(hook))
+            smoke.git(root, "status", "--porcelain")
+            self.assertFalse(marker.exists())
+            with mock.patch.object(smoke, "git", side_effect=AssertionError("untrusted git")):
+                self.assertNotEqual(before, smoke.snapshot(root))
+            self.assertFalse(marker.exists())
+
+    def test_snapshot_never_invokes_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".git").mkdir()
+            (root / ".git/config").write_text("untrusted", encoding="utf-8")
+            with mock.patch.object(smoke, "git", side_effect=AssertionError("untrusted git")):
+                self.assertIn(".git/config", smoke.snapshot(root)["files"])
 
     def test_mismatch_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

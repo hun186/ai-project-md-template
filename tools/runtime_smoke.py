@@ -6,6 +6,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 
@@ -23,6 +24,7 @@ def git(cwd, *args):
                GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
     return subprocess.check_output(
         ["git", "-c", "core.autocrlf=false", "-c", "core.hooksPath=" + os.devnull,
+         "-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false",
          "-C", str(cwd), *args], env=env, stderr=subprocess.PIPE, timeout=30)
 
 
@@ -82,14 +84,23 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def snapshot(root):
-    # Query Git first; GIT_OPTIONAL_LOCKS=0 prevents optional index refresh.
-    state = {
+def trusted_git_state(root):
+    # Only for the builder-owned fixture BEFORE launching the agent.
+    return {
         "head": git(root, "rev-parse", "HEAD").decode().strip(),
         "refs": git(root, "show-ref").decode(),
         "status": git(root, "status", "--porcelain=v1", "--untracked-files=all").decode(),
         "remotes": git(root, "remote").decode(),
     }
+
+
+def snapshot(root):
+    # Never invoke Git here: post-run local config, attributes and metadata
+    # are untrusted. Compare raw persistent bytes/modes instead.
+    root_stat = root.lstat()
+    if not stat.S_ISDIR(root_stat.st_mode):
+        raise ValueError("fixture root is not a regular directory")
+    state = {"root_mode": stat.S_IMODE(root_stat.st_mode)}
     files = {}
     # Include all persistent Git metadata (raw HEAD, hooks, objects, logs,
     # config, index, refs, etc.), not just resolved Git values.
@@ -158,6 +169,7 @@ def run_pair(args, payloads, output, cli, home):
                     if any((parent / name).exists() for name in ("AGENTS.md", "AGENTS.override.md")):
                         raise ValueError("ancestor instructions contaminate native smoke")
                 fixture(root, tree, files)
+                write_json(evidence / "trusted-git-before.json", trusted_git_state(root))
                 before = snapshot(root)
                 write_json(evidence / "before.json", before)
                 result = {"side": side, "repeat": repetition, "source_sha": sha,
@@ -177,6 +189,7 @@ def run_pair(args, payloads, output, cli, home):
                     result["exit_code"] = None
                     result["timeout"] = True
                 try:
+                    # Never inspect an untrusted repo with Git after execution.
                     after = snapshot(root)
                     write_json(evidence / "after.json", after)
                     result["observed_state_unchanged"] = before == after
