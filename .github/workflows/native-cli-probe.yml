@@ -1,0 +1,59 @@
+name: Native CLI capability probe
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/native-cli-probe.yml'
+      - 'tools/runtime_preflight.py'
+      - 'docs/RUNTIME_ACCEPTANCE.md'
+permissions:
+  contents: read
+jobs:
+  native-capability:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/runtime-acceptance-harness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch pinned public Codex CLI (no model credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          dir="$(mktemp -d "$RUNNER_TEMP/native-cli.XXXXXX")"
+          curl --fail --location --silent --show-error --max-time 120 \
+            'https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-x86_64-unknown-linux-musl.tar.gz' \
+            --output "$dir/codex.tar.gz"
+          printf '%s  %s\n' 'f724403204e9c42ce4d4f7d4a3de15b1d7aadb267cd0dd86e1f8d6e6da54aca1' "$dir/codex.tar.gz" | sha256sum --check
+          python - "$dir" <<'PY'
+          import pathlib, shutil, sys, tarfile
+          root = pathlib.Path(sys.argv[1])
+          with tarfile.open(root / "codex.tar.gz", "r:gz") as archive:
+              candidates = [m for m in archive.getmembers() if m.isfile()
+                            and pathlib.PurePosixPath(m.name).name in
+                            {"codex", "codex-x86_64-unknown-linux-musl"}]
+              if len(candidates) != 1 or not 0 < candidates[0].size <= 512 * 1024 * 1024:
+                  raise SystemExit("unexpected archive member")
+              with archive.extractfile(candidates[0]) as src, (root / "codex").open("xb") as dst:
+                  shutil.copyfileobj(src, dst)
+          (root / "codex").chmod(0o700)
+          PY
+          echo "$dir" >> "$GITHUB_PATH"
+      - name: Real native version and help inspection
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset OPENAI_API_KEY CODEX_API_KEY CODEX_ACCESS_TOKEN CODEX_HOME
+          python tools/runtime_preflight.py --probe
+          # Inspect availability of an offline entry-discovery diagnostic only.
+          # Do not render prompts, authenticate or invoke any model in this job.
+          home="$(mktemp -d "$RUNNER_TEMP/native-help.XXXXXX")"
+          cli="$(command -v codex)"
+          cd "$home"
+          env -i PATH="$PATH" HOME="$home" CODEX_HOME="$home/.codex" \
+            timeout 15s "$cli" debug prompt-input --help
+          echo 'Native CLI help observed; model access, native input render, MCP negotiation, isolation and runtime acceptance remain UNVERIFIED.'
