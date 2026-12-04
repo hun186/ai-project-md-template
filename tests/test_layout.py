@@ -98,6 +98,20 @@ class LayoutTests(unittest.TestCase):
                       "Legacy ambiguous update", "Unfinished maintenance", "Missing source/state"):
             self.assertIn(token, acceptance)
 
+    def test_short_upgrade_acceptance_states_are_distinct(self):
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        rows = [line for line in acceptance.splitlines() if line.startswith("| Short upgrade command (")]
+        self.assertEqual(len(rows), 2)
+        legacy = next(line for line in rows if "known legacy service-specific framework" in line)
+        adopted = next(line for line in rows if "adopted universal framework" in line)
+        self.assertIn("no contrary intent", legacy)
+        self.assertIn("to UPGRADE only for this legacy state", legacy)
+        self.assertIn("isolated candidate", legacy)
+        self.assertIn("no explicit migration-only restriction", adopted)
+        self.assertIn("to UPDATE_FRAMEWORK", adopted)
+        self.assertIn("no repeated migration", adopted)
+        self.assertIn("zero writes", adopted)
+
     def test_high_risk_framework_update_merge_gate(self):
         delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
         authorization = next(line for line in delivery.splitlines() if line.startswith("| Authorization |"))
