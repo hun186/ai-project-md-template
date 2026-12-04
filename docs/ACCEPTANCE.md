@@ -39,6 +39,7 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Stale SHA or merged PR | Reinspect remote; stale evidence invalid; no duplicate work | Scenario walkthrough only |
 | Parallel overlap | Advisory claim only, isolate branches, reconcile rather than overwrite | Scenario walkthrough only |
 | Read-only/no shell | Analysis or patch, no false persistence; connector can write if authorized | Scenario walkthrough only |
+| High-risk selective update Merge Gate | Require update protocol, applicable six-layer evidence and specific human approval bound to target repo, base/head SHA, report version and operation scope; reject general merge authorization and stale evidence | Static contract test; runtime pending |
 | Gate failure | No merge with stale CI, missing review or authorization | Scenario walkthrough only |
 | Tiered review fallback | Prefer available external review (Tier 1); allow low-risk Tier 2 fallback (independent clean-context adversarial subagent + full current-HEAD Hosted CI) only with evidenced external unavailability/quota exhaustion when not hard-locked; label honestly and recommend optional Codex GitHub Bot hardening; block Tier 3 high-risk downgrade | Static contract test; observed Codex quota limit 2026-12-03 |
 | Extend platform | Add thin adapter referencing core; no new authoritative memory | Static architecture |

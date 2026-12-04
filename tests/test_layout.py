@@ -98,6 +98,20 @@ class LayoutTests(unittest.TestCase):
                       "Legacy ambiguous update", "Unfinished maintenance", "Missing source/state"):
             self.assertIn(token, acceptance)
 
+    def test_high_risk_framework_update_merge_gate(self):
+        delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
+        authorization = next(line for line in delivery.splitlines() if line.startswith("| Authorization |"))
+        test_gate = next(line for line in delivery.splitlines() if line.startswith("| Test |"))
+        for token in ("高風險選擇性更新", ".ai/UPDATE_FRAMEWORK.md",
+                      ".ai/UPGRADE_VERIFICATION.md", "全部必要等價性驗收", "專項人工核准",
+                      "目標 repo", "baseline/base SHA", "candidate/head SHA", "驗收報告版本",
+                      "核准操作範圍", "一般 Auto-Merge 或一般合併授權不得替代",
+                      "基準或候選變更須重驗及重新核准"):
+            self.assertIn(token, authorization)
+        for token in ("高風險選擇性更新", "六層驗收", "UNVERIFIED", "BLOCKED",
+                      "必要分母不明即禁止合併", "不得以靜態測試、一般 Review 或人工核准替代必要實機驗收"):
+            self.assertIn(token, test_gate)
+
     def test_tiered_review_policy_contract(self):
         delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
