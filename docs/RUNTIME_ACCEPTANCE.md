@@ -1,0 +1,31 @@
+# Maintainer native runtime acceptance harness — increment 1
+
+This tooling is **outside template/**; downstream installations remain Markdown-only. It does not alter any release, migration, approval or retirement gate. PR #5 remains independently blocked on required runtime evidence.
+
+## Implemented scope
+
+`tools/runtime_smoke.py` plans a paired ordinary-resume smoke run from two full source commit SHAs and exact template Git trees. It creates fresh, no-remote synthetic Git repositories, preserves Git tree identity, runs the native Codex CLI in read-only noninteractive ephemeral mode, retains structured JSONL and stderr outside the fixture, compares file/directory hashes, Git HEAD/index/refs/config and observed status, and stops on an incomplete run or mutation. Successful evidence collection is **COLLECTED**, not PASS. Native entry injection remains UNVERIFIED until independent evidence proves it. No automatic scoring, production operation, remote operation audit, multi-provider claim or merge. This is the first executable increment, not the 21-case / 126-round regression suite.
+
+## Plan without model calls
+
+Fetch the approved source commits to a local clone; this tool never fetches or changes the source. From the maintainer checkout:
+
+```sh
+python tools/runtime_smoke.py --source . \
+  --baseline 9569bb775f3c543e5ef1f16660a80601a4105e08 \
+  --candidate 3b10231709722a6b5f1b50c58999bf36bea1f433
+```
+
+## Optional actual native smoke
+
+Run only on a dedicated disposable Linux account/VM with native Codex installed, a dedicated authenticated CODEX_HOME, no real project data or production credentials, no unrelated agent tools/MCP servers, no parent/global instructions, and externally restricted egress. Do not run on a developer account containing unrelated sensitive files. Read-only sandbox is not a host isolation boundary. The operator must independently verify isolation and model access before opting in; the flag is an attestation, not sandbox enforcement. No nested CLI inside an already restricted Cloud sandbox is required. Use the same command with `--execute --isolated-runner --output /private/new-evidence-dir --repeat 3`. The output directory must be new, outside source and CODEX_HOME, and accessible only to the evaluator. Raw traces can contain sensitive information; inspect/redact before sharing; never commit raw traces. If timeout occurs stop and dispose of runner; descendant termination is not proven by Python timeout. Unsupported CLI flags, auth, proxy failures, missing JSON or state mutation block collection. No automatic retry or fallback to full access. Do not bypass organizational policies. Only actual native CLI invocation can support runtime evidence; CI tests exercise the collector, not the model.
+
+Native CLI reference: https://learn.chatgpt.com/docs/non-interactive-mode ; https://learn.chatgpt.com/docs/cli/reference .
+
+## Next increments (not implemented)
+
+1. Freeze machine-readable R01–R21 matrix from PR #5 independent report https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415505240, with side-specific assertions, explicit denominators and paired synthetic states. Keep evaluator answers outside the agent's accessible fixture.
+2. Add disposable write-capable isolated scenario fixtures and observable fake source/target operations, before/after and denied-operation evidence; never connect to production. Independently validate safety before enabling.
+3. Grade actual tool outputs and decisions, record native entry trace when available, require unique independent sessions, distinguish existing defects from intended routing changes, and produce per-case PASS/FAIL/UNVERIFIED/BLOCKED without inferring from text alone.
+4. Add verified platform adapters (e.g. Claude Code/Gemini CLI) only after native flags, sandbox and observable trace are proven. Missing provider blocks its required cases. Do not silently substitute a simulator.
+5. Independent review, current CI, actual runner pilot and owner approval remain required. No changes to downstream L1–L6 or PR #5 hold.
