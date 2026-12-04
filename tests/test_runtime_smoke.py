@@ -50,6 +50,18 @@ class RuntimeSmokeTests(unittest.TestCase):
             self.assertEqual(before, smoke.snapshot(root))
             (root / "untracked.md").write_bytes(b"mutation")
             self.assertNotEqual(before, smoke.snapshot(root))
+            (root / "untracked.md").unlink()
+            self.assertEqual(before, smoke.snapshot(root))
+            raw_head = root / ".git/HEAD"
+            original_head = raw_head.read_bytes()
+            raw_head.write_bytes((before["head"] + "\n").encode())
+            self.assertNotEqual(before, smoke.snapshot(root))
+            raw_head.write_bytes(original_head)
+            self.assertEqual(before, smoke.snapshot(root))
+            hook = root / ".git/hooks/pre-commit"
+            hook.parent.mkdir(exist_ok=True)
+            hook.write_bytes(b"fixture hook marker\n")
+            self.assertNotEqual(before, smoke.snapshot(root))
 
     def test_mismatch_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

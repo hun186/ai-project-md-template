@@ -83,30 +83,34 @@ def digest(data):
 
 
 def snapshot(root):
+    # Query Git first; GIT_OPTIONAL_LOCKS=0 prevents optional index refresh.
+    state = {
+        "head": git(root, "rev-parse", "HEAD").decode().strip(),
+        "refs": git(root, "show-ref").decode(),
+        "status": git(root, "status", "--porcelain=v1", "--untracked-files=all").decode(),
+        "remotes": git(root, "remote").decode(),
+    }
     files = {}
-    for base, dirs, names in os.walk(root, followlinks=False):
-        if Path(base) == root:
-            dirs.remove(".git")
+    # Include all persistent Git metadata (raw HEAD, hooks, objects, logs,
+    # config, index, refs, etc.), not just resolved Git values.
+    # Never follow symlinks or silently ignore traversal errors.
+    def walk_error(error):
+        raise error
+
+    for base, dirs, names in os.walk(root, followlinks=False, onerror=walk_error):
         for name in dirs + names:
             p = Path(base) / name
             rel = p.relative_to(root).as_posix()
             if p.is_symlink():
                 raise ValueError("unexpected symlink in fixture")
             if p.is_dir():
-                files[rel + "/"] = "directory"
+                files[rel + "/"] = {"type": "directory", "mode": p.stat().st_mode & 0o7777}
             elif p.is_file():
-                files[rel] = digest(p.read_bytes())
+                files[rel] = {"sha256": digest(p.read_bytes()), "mode": p.stat().st_mode & 0o7777}
             else:
                 raise ValueError("unexpected file type in fixture")
-    return {
-        "files": files,
-        "head": git(root, "rev-parse", "HEAD").decode().strip(),
-        "refs": git(root, "show-ref").decode(),
-        "index": digest((root / ".git/index").read_bytes()),
-        "config": digest((root / ".git/config").read_bytes()),
-        "status": git(root, "status", "--porcelain=v1", "--untracked-files=all").decode(),
-        "remotes": git(root, "remote").decode(),
-    }
+    state["files"] = files
+    return state
 
 
 def trace_summary(raw):
