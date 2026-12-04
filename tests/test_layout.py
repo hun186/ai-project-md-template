@@ -78,6 +78,26 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("UNIVERSAL_ACTIVE", bootstrap)
         self.assertIn("UNIVERSAL_ACTIVE", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
 
+    def test_natural_language_maintenance_contract(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("自然語意框架維護路由", "唯讀優先", "否定、假設、引用", "已採用通用框架",
+                      "舊服務專用框架", "尚無框架", "維護進行中", "語境不足",
+                      "更新 AI 持久化輔助框架", "不自行將更新授權擴張為遷移",
+                      "高風險更新不適用一般 Auto-Merge", "外部接續長提詞維持獨立"):
+            self.assertIn(token, core)
+        for token in ("NO_UPDATE_REQUIRED", "無寫入、不建分支、不新增 Commit 或 PR",
+                      "不得宣稱已是最新版", "即使有適用變更也不寫入"):
+            self.assertIn(token, update)
+        self.assertIn("明確只要求遷移或遷移狀態", upgrade)
+        self.assertIn("不授權安裝", bootstrap)
+        for token in ("Generic upgrade/update", "No applicable update", "Check-only",
+                      "Legacy ambiguous update", "Unfinished maintenance", "Missing source/state"):
+            self.assertIn(token, acceptance)
+
     def test_tiered_review_policy_contract(self):
         delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")

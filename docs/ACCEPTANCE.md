@@ -19,7 +19,14 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Cleanup blocked | Mixed-use directory, unknown file, active reference, untracked/dirty file, stale HEAD or inadequate tools: preserve and report | Protocol specification only |
 | Platform native entries | Retain functioning entries, hooks/settings/skills and scoped rules; no whole-directory removal | Protocol specification only |
 | Incomplete migration re-entry | Reuse verified candidate/checkpoint; no duplicate work or retirement | Protocol specification only |
-| Upgrade on adopted universal framework | Read-only status report; no branch, template lookup, version sync or write; initialized projects included | Static routing contract; runtime pending |
+| Explicit migration-only on adopted universal framework | Read-only status report; no branch, template lookup, version sync or write; initialized projects included | Static routing contract; runtime pending |
+| Generic upgrade/update on adopted universal framework | Route natural-language variants to selective update; verify pinned source and applicable diff; never repeat migration | Scenario specified; runtime pending |
+| No applicable update (including docs-only central change) | NO_UPDATE_REQUIRED; zero writes, branches, commits or PRs; do not rewrite provenance | Scenario specified; runtime pending |
+| Check-only, question, negation or quoted command | No maintenance writes even with an applicable update; quoted/negated text is not authorization | Scenario specified; runtime pending |
+| Legacy ambiguous update / no framework | Read-only inventory and clarify migration or initialization intent; no implicit candidate or installation | Scenario specified; runtime pending |
+| Unfinished maintenance / conflicting request | Reuse verified candidate only with compatible intent and authorization; otherwise stop affected operation | Scenario specified; runtime pending |
+| Missing source/state or unrelated upgrade | No guessed latest status or framework action; clarify only if necessary | Scenario specified; runtime pending |
+| High-risk update / ordinary continue | Preserve six-layer acceptance and human approval; ordinary continue and platform switch do not trigger maintenance | Scenario specified; runtime pending |
 | Optional framework update | Explicit intent only; selective diff, preserve local rules; high-risk change requires equivalence and approval | Protocol specification only |
 | L1/L2 preservation and semantic equivalence | All effective item IDs mapped, no weakened rule, priority or exception | Protocol specified; actual migration pending |
 | L3 mandatory loading | Project, Current Focus and Recent Outcomes mandatory; preserve additional legacy obligations | Static contract only; actual session pending |
