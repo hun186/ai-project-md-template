@@ -2,6 +2,7 @@
 ## 首次使用提詞
 請依目前專案的 .ai/BOOTSTRAP.md 初始化共用專案知識。只允許建立或更新代理人文件及依 README 閘門處理 README；不修改產品程式、依賴、資料、外部服務或部署。若模板尚未導入，請從 hun186/ai-project-md-template 的已核准版本取得 template/，逐檔比對後導入；來源唯讀。
 ## 執行流程
+僅在明確要求導入或初始化時執行；依 .ai/CORE.md 自然語意路由，無框架時的泛稱升級／更新或只查詢不授權安裝。
 1. 確認來源版本、目標 repo、branch、HEAD、寫入權限與工具能力。若尚無模板，先列出 template/ 內所有文件（含隱藏目錄），僅建立缺少的文件；同名相同略過，同名不同先保留並提出整合差異。舊服務專用框架改讀 .ai/UPGRADE.md；已採用通用框架只補初始化缺漏，不執行版本同步。沒有 Shell 時可用 GitHub Connector 逐檔執行，不需安裝任何程式。
 2. 盤點 README、manifest、lockfile、設定、CI、入口、測試、schema 及必要目錄；略過依賴、模型、資料集、產物與歷史歸檔，除非有直接需要。
 3. README 閘門：ADEQUATE 保留；NEEDS_UPDATE 局部補強；MISSING_OR_PLACEHOLDER 才依證據建立。目的未知則標示待確認，不捏造命令、授權、功能或部署。

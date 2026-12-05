@@ -78,6 +78,54 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("UNIVERSAL_ACTIVE", bootstrap)
         self.assertIn("UNIVERSAL_ACTIVE", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
 
+    def test_natural_language_maintenance_contract(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("自然語意框架維護路由", "唯讀優先", "否定、假設、引用", "已採用通用框架",
+                      "舊服務專用框架", "尚無框架", "維護進行中", "語境不足",
+                      "更新 AI 持久化輔助框架", "不自行將更新授權擴張為遷移",
+                      "高風險更新不適用一般 Auto-Merge", "外部接續長提詞維持獨立"):
+            self.assertIn(token, core)
+        for token in ("NO_UPDATE_REQUIRED", "無寫入、不建分支、不新增 Commit 或 PR",
+                      "不得宣稱已是最新版", "即使有適用變更也不寫入"):
+            self.assertIn(token, update)
+        self.assertIn("明確只要求遷移或遷移狀態", upgrade)
+        self.assertIn("不授權安裝", bootstrap)
+        for token in ("Generic upgrade/update", "No applicable update", "Check-only",
+                      "Legacy ambiguous update", "Unfinished maintenance", "Missing source/state"):
+            self.assertIn(token, acceptance)
+
+    def test_short_upgrade_acceptance_states_are_distinct(self):
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        rows = [line for line in acceptance.splitlines() if line.startswith("| Short upgrade command (")]
+        self.assertEqual(len(rows), 2)
+        legacy = next(line for line in rows if "known legacy service-specific framework" in line)
+        adopted = next(line for line in rows if "adopted universal framework" in line)
+        self.assertIn("no contrary intent", legacy)
+        self.assertIn("to UPGRADE only for this legacy state", legacy)
+        self.assertIn("isolated candidate", legacy)
+        self.assertIn("no explicit migration-only restriction", adopted)
+        self.assertIn("to UPDATE_FRAMEWORK", adopted)
+        self.assertIn("no repeated migration", adopted)
+        self.assertIn("zero writes", adopted)
+
+    def test_high_risk_framework_update_merge_gate(self):
+        delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
+        authorization = next(line for line in delivery.splitlines() if line.startswith("| Authorization |"))
+        test_gate = next(line for line in delivery.splitlines() if line.startswith("| Test |"))
+        for token in ("高風險選擇性更新", ".ai/UPDATE_FRAMEWORK.md",
+                      ".ai/UPGRADE_VERIFICATION.md", "全部必要等價性驗收", "專項人工核准",
+                      "目標 repo", "baseline/base SHA", "candidate/head SHA", "驗收報告版本",
+                      "核准操作範圍", "一般 Auto-Merge 或一般合併授權不得替代",
+                      "基準或候選變更須重驗及重新核准"):
+            self.assertIn(token, authorization)
+        for token in ("高風險選擇性更新", "六層驗收", "UNVERIFIED", "BLOCKED",
+                      "必要分母不明即禁止合併", "不得以靜態測試、一般 Review 或人工核准替代必要實機驗收"):
+            self.assertIn(token, test_gate)
+
     def test_tiered_review_policy_contract(self):
         delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")

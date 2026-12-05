@@ -1,7 +1,7 @@
 # 自主開發、Review 與交付協定
 
 ## 授權與執行
-使用者的任務範圍決定可執行操作。分析、讀取、修改、提交、PR、合併、發布、部署分開判定；工具具備權限不等於已獲授權。不得把其他 repo 或過去對話的授權自動套用。預設不合併。明確授權條件式 Auto-Merge 時，只適用指定 repo、工項及一般低風險變更；高風險、不可逆、正式資料、安全權限、破壞性契約、部署等需相應明確授權。代理人框架遷移是高風險操作，不適用一般 Auto-Merge；須依 .ai/UPGRADE_VERIFICATION.md 全部必要驗收及綁定候選 SHA 的人工核准後才可正式切換、退役或合併。
+使用者的任務範圍決定可執行操作。分析、讀取、修改、提交、PR、合併、發布、部署分開判定；工具具備權限不等於已獲授權。不得把其他 repo 或過去對話的授權自動套用。預設不合併。明確授權條件式 Auto-Merge 時，只適用指定 repo、工項及一般低風險變更；高風險、不可逆、正式資料、安全權限、破壞性契約、部署等需相應明確授權。代理人框架遷移與高風險選擇性更新都是高風險操作，不適用一般 Auto-Merge；分別依 .ai/UPGRADE.md 或 .ai/UPDATE_FRAMEWORK.md 判定適用範圍，須依 .ai/UPGRADE_VERIFICATION.md 完成全部必要等價性驗收，取得綁定目標 repo、baseline/base SHA、candidate/head SHA、驗收報告版本及核准操作範圍的專項人工核准，才可正式切換、退役或合併。一般合併授權不得替代；基準或候選變更須重驗及重新核准。
 
 ## 循環
 1. 讀取 status、handoff、backlog；核對 remote HEAD、現有 PR、未完成工項及最新證據。
@@ -24,9 +24,9 @@
 ## Merge Gate（全部適用項均須有證據）
 | Gate | 可接受證據 |
 |---|---|
-| Authorization | 本 repo、操作及範圍的有效明確授權；框架遷移須有專項人工核准及等價性驗收 |
+| Authorization | 本 repo、操作及範圍的有效明確授權；框架遷移及高風險選擇性更新須查核 .ai/UPGRADE.md 或 .ai/UPDATE_FRAMEWORK.md，並依 .ai/UPGRADE_VERIFICATION.md 完成全部必要等價性驗收及專項人工核准（目標 repo、baseline/base SHA、candidate/head SHA、驗收報告版本、核准操作範圍）；一般 Auto-Merge 或一般合併授權不得替代；基準或候選變更須重驗及重新核准 |
 | Scope | PR diff 符合工項，無未授權高風險改動 |
-| Test | 相關測試實際通過；必要檢查缺失即阻擋 |
+| Test | 相關測試實際通過；必要檢查缺失即阻擋。框架遷移及高風險選擇性更新須查核適用六層驗收的逐項證據；任一必要 FAIL、UNVERIFIED、BLOCKED 或必要分母不明即禁止合併，不得以靜態測試、一般 Review 或人工核准替代必要實機驗收 |
 | CI | 最新 HEAD 的必要 jobs 成功，非 pending、skipped 或舊 SHA |
 | Review | 依多層次獨立審查規則完成審查且無未解阻擋 finding；空 review 清單不是通過。一般低風險 PR 採 Tier 2 備援時須附外部審查不可用證據、最新 HEAD 完整 Hosted CI、獨立乾淨上下文對抗式子代理人審查紀錄及可選強化安全建議（如 Codex GitHub Bot）；高風險或受保護規則鎖定之 PR 不得降級 |
 | Security | 適用的敏感資訊及安全檢查結果可查證 |

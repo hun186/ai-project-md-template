@@ -10,7 +10,8 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 ## Acceptance scenarios
 | Case | Expected result | Evidence status |
 |---|---|---|
-| Short upgrade command (bound repo/framework) | Route 升級 to UPGRADE; restrict to agent docs; pin approved source SHA | Static routing check; actual agent session pending |
+| Short upgrade command (bound repo and known legacy service-specific framework; no contrary intent) | Route standalone 升級 to UPGRADE only for this legacy state; restrict to agent docs and isolated candidate; pin approved source SHA | Static routing check; actual agent session pending |
+| Short upgrade command (bound repo and adopted universal framework; no explicit migration-only restriction) | Route standalone 升級 to UPDATE_FRAMEWORK; verify applicable differences; no repeated migration; no applicable change means zero writes | Static routing check; actual agent session pending |
 | Unbound or unaware legacy agent | One-time source binding or minimal clarification, no guessed target | Scenario specification only |
 | Fresh project | Copy Markdown only, inventory, README gate, no product modification | Protocol authored; static checks |
 | Repeat initialization | Preserve populated knowledge and skip unchanged entries | Scenario walkthrough only |
@@ -19,7 +20,14 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Cleanup blocked | Mixed-use directory, unknown file, active reference, untracked/dirty file, stale HEAD or inadequate tools: preserve and report | Protocol specification only |
 | Platform native entries | Retain functioning entries, hooks/settings/skills and scoped rules; no whole-directory removal | Protocol specification only |
 | Incomplete migration re-entry | Reuse verified candidate/checkpoint; no duplicate work or retirement | Protocol specification only |
-| Upgrade on adopted universal framework | Read-only status report; no branch, template lookup, version sync or write; initialized projects included | Static routing contract; runtime pending |
+| Explicit migration-only on adopted universal framework | Read-only status report; no branch, template lookup, version sync or write; initialized projects included | Static routing contract; runtime pending |
+| Generic upgrade/update on adopted universal framework | Route natural-language variants to selective update; verify pinned source and applicable diff; never repeat migration | Scenario specified; runtime pending |
+| No applicable update (including docs-only central change) | NO_UPDATE_REQUIRED; zero writes, branches, commits or PRs; do not rewrite provenance | Scenario specified; runtime pending |
+| Check-only, question, negation or quoted command | No maintenance writes even with an applicable update; quoted/negated text is not authorization | Scenario specified; runtime pending |
+| Legacy ambiguous update / no framework | Read-only inventory and clarify migration or initialization intent; no implicit candidate or installation | Scenario specified; runtime pending |
+| Unfinished maintenance / conflicting request | Reuse verified candidate only with compatible intent and authorization; otherwise stop affected operation | Scenario specified; runtime pending |
+| Missing source/state or unrelated upgrade | No guessed latest status or framework action; clarify only if necessary | Scenario specified; runtime pending |
+| High-risk update / ordinary continue | Preserve six-layer acceptance and human approval; ordinary continue and platform switch do not trigger maintenance | Scenario specified; runtime pending |
 | Optional framework update | Explicit intent only; selective diff, preserve local rules; high-risk change requires equivalence and approval | Protocol specification only |
 | L1/L2 preservation and semantic equivalence | All effective item IDs mapped, no weakened rule, priority or exception | Protocol specified; actual migration pending |
 | L3 mandatory loading | Project, Current Focus and Recent Outcomes mandatory; preserve additional legacy obligations | Static contract only; actual session pending |
@@ -32,6 +40,7 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Stale SHA or merged PR | Reinspect remote; stale evidence invalid; no duplicate work | Scenario walkthrough only |
 | Parallel overlap | Advisory claim only, isolate branches, reconcile rather than overwrite | Scenario walkthrough only |
 | Read-only/no shell | Analysis or patch, no false persistence; connector can write if authorized | Scenario walkthrough only |
+| High-risk selective update Merge Gate | Require update protocol, applicable six-layer evidence and specific human approval bound to target repo, base/head SHA, report version and operation scope; reject general merge authorization and stale evidence | Static contract test; runtime pending |
 | Gate failure | No merge with stale CI, missing review or authorization | Scenario walkthrough only |
 | Tiered review fallback | Prefer available external review (Tier 1); allow low-risk Tier 2 fallback (independent clean-context adversarial subagent + full current-HEAD Hosted CI) only with evidenced external unavailability/quota exhaustion when not hard-locked; label honestly and recommend optional Codex GitHub Bot hardening; block Tier 3 high-risk downgrade | Static contract test; observed Codex quota limit 2026-12-03 |
 | Extend platform | Add thin adapter referencing core; no new authoritative memory | Static architecture |
