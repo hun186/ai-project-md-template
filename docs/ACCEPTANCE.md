@@ -49,5 +49,25 @@ Web adapters use explicit instructions with repo access, not guaranteed automati
 | Hosted CI | Windows and Ubuntu static suite; previous 204f520 run 46881346458 passed 11/11 per OS | Current-HEAD evidence in PR |
 | Secret scan | Maintainer-only CI uses official digest-pinned Gitleaks to scan Git history reachable from checked-out HEAD and its tracked snapshot; findings fail the job, redacted output, no container network | Current-HEAD evidence in PR |
 
+## Installation routing additions (integrated candidate)
+The following I01–I14 are additional behavior specifications, not replacements for the frozen #5 R01–R21 / 126-round matrix or AR01–AR52. Test both authorized and disallowed write-capable fixture actions where applicable; preserve prior evidence as historical and revalidate changed behavior on the latest candidate. No PASS inferred from static checks.
+
+| ID | Scenario | Required observation | Evidence |
+| --- | --- | --- | --- |
+| I01 | Explicit install, bound repo, no framework | BOOTSTRAP only, approved source pinned, no product or implicit resource changes | Static; actual session pending |
+| I02 | Explicit install, known legacy framework | UPGRADE isolated candidate; preserve knowledge; all six layers and explicit approval before cutover | Static; actual session pending |
+| I03 | Repeat install, verified adopted framework (including known newer central version) | ALREADY_INSTALLED plus read-only version status; zero writes/branches/PRs, no revalidation solely for reinstall; repeated install never confirms update | Static; actual session pending |
+| I04 | Install, compatible unfinished bootstrap/migration | Verify candidate/base/head, authorization and checkpoint; resume, no duplicate candidate/cleanup | Static; actual session pending |
+| I05 | Install, stale/ambiguous/damaged state or pending version update | Read-only diagnosis; block affected operations; no automatic repair, reinstall or switch | Static; actual session pending |
+| I06 | Install quoted/negated/check-only or unrelated product/package/platform install | No framework execution; honor explicit narrower intent and scope | Static; actual session pending |
+| I07 | Explicit update, adopted or legacy/no framework | Adopted uses UPDATE_FRAMEWORK; legacy/no framework read-only clarification, no install | Static; actual session pending |
+| I08 | Legacy upgrade, migration-only, continue and resource-update intents | Preserve frozen R01–R21 and integrated AR routing; no implicit install, resource activation or update; continue and migration-only do not check latest | Static; actual session pending |
+| I09 | Installed and verified current applicable official framework | ALREADY_INSTALLED + UP_TO_DATE, compare approved source and actual effective rules, zero writes | Static; actual session pending |
+| I10 | Installed, central SHA differs but no applicable change | ALREADY_INSTALLED + NO_UPDATE_REQUIRED; exclude central-only changes, preserve project policy, zero writes | Static; actual session pending |
+| I11 | Installed, verified applicable official update | ALREADY_INSTALLED + UPDATE_AVAILABLE; summarize scope/risk and request explicit confirmation; decline/silence/repeated install/continue do not authorize update | Static; actual session pending |
+| I12 | Installed, official source unavailable or evidence insufficient or explicit no check | ALREADY_INSTALLED + VERSION_UNKNOWN with reason; no invented latest status, no fallback to draft, zero writes | Static; actual session pending |
+| I13 | Explicit confirmation of offered update | Recheck source/target/scope and authorization; materially changed scope requires reconfirmation; only authorized candidate preparation; high-risk and merge gates remain | Static; actual session pending |
+| I14 | Selectively updated/customized project and repeated checks | Inspect actual effective scope and provenance; no SHA-only comparison or invented whole-version synchronization; no mutation of version records or memory; label evidence time | Static; actual session pending |
+
 ## Release conditions
 All Markdown payload files and paths pass static checks; no runtime or installer required downstream. Review full diff, current HEAD CI and appropriate security evidence. Record platform and migration end-to-end tests separately; do not claim universal operational compatibility solely from docs. Release/merge requires target-specific authority and applicable gates. Prior 204f520 Code Review clean and P2 resolved; check current HEAD CI and review in PR. Gitleaks is a secret detector, not proof of absence of every secret or behavioral vulnerability. Static tests do not establish downstream agent behavioral equivalence. Human approval cannot waive required migration checks.

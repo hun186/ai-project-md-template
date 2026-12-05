@@ -1,10 +1,15 @@
 # Platform-neutral prompts
 Always specify repository if not already bound. Use platform entry then CORE.md. Prompts grant only their stated scope; no implicit merge or deployment.
+- 安裝（推薦）：依 .ai/CORE.md 判斷已明確綁定的 repo 與本框架狀態；無框架走 .ai/BOOTSTRAP.md，舊框架走 .ai/UPGRADE.md，已完成採用回報 ALREADY_INSTALLED，依 .ai/UPDATE_FRAMEWORK.md 唯讀查核版本（明確不要查則略過）、零寫入，有適用更新才詢問是否更新；未獲明確更新授權不執行；未完成相容安裝接續有效候選。未知、失效或衝突先唯讀查證。首次遷移仍須六層驗收及正式切換人工核准；安裝不授權產品、套件、資源、付費或合併。
 - 初始化新專案：依 .ai/BOOTSTRAP.md 盤點並初始化共用文件，不修改產品程式。
 - 升級：依 .ai/CORE.md 自然語意路由；明確要求遷移或已綁定舊框架語境的獨立升級指令，才一次性將舊服務專用框架遷移為通用框架，依 .ai/UPGRADE.md 執行隔離候選保全式遷移及自動回歸驗收，依 .ai/UPGRADE_VERIFICATION.md 產出報告；正式切換與舊框架退役待人工核准。已採用通用框架時泛稱升級則依更新流程，明確只要求遷移則回報已採用、不寫入；不授權產品升級或其他刪除。
-- 更新框架：已採用通用框架時，明確維護意圖（包括泛稱升級）依 .ai/UPDATE_FRAMEWORK.md 比對並選擇性採用新版通用規範；不重做遷移，不覆蓋專案知識，不自動追版。舊框架泛稱更新先確認遷移意圖；無框架不擅自初始化。
-- 檢查 AI 框架有沒有新版：僅唯讀查核與回報，不修改、不建分支或 PR；無適用變更回報不需更新。
+- 更新（推薦；更新框架）：已採用通用框架時，明確維護意圖（包括泛稱升級）依 .ai/UPDATE_FRAMEWORK.md 比對並選擇性採用新版通用規範；不重做遷移，不覆蓋專案知識，不自動追版。舊框架泛稱更新先確認遷移意圖；無框架不擅自初始化。
+- 檢查更新／檢查 AI 框架有沒有新版：僅唯讀查核與回報，不修改、不建分支或 PR；無適用變更回報不需更新。
 - 導入既有專案：依 .ai/UPGRADE.md 先盤點比對，保留現有知識與指引，提出衝突清單；明確要求升級時依同一清理閘門準備隔離候選，正式退役須人工核准。
+- 檢查 AI 資源／匯出 AI 資源設定：依 .ai/RESOURCE_MANAGEMENT.md 唯讀查核或產出安全可攜提詞；不寫入、不啟用服務。
+- 初始化／更新／匯入 AI 資源設定：依 .ai/RESOURCE_MANAGEMENT.md，僅在明確授權時保存指定層級的安全差異；設定不等於框架升級、購買或操作授權，保留專案硬性限制。
+- 檢查 AI 協作環境：依 .ai/RESOURCE_MANAGEMENT.md 的 ACO 診斷，唯讀回報阻擋與最小設定指引。
+- 執行協作任務／執行所有專案的協作任務：依 .ai/ADAPTIVE_COLLABORATION.md 僅限已核准範圍、不可變任務版本與執行界線；只查詢則唯讀；不自動排程、擴權或合併。
 - 繼續／接續專案工作（含切換 AI 平台）：依 .ai/RESUME.md 核對 HEAD、狀態及交接，接續最近有效檢查點。
 - 自主開發：依 .ai/DELIVERY.md 認領已授權工項，實作、測試、Review、修正；符合授權與 Gate 才合併。
 - Code Review：依當前 PR HEAD 檢查缺陷及安全，提供證據。
