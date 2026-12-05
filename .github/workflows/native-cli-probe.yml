@@ -5,6 +5,8 @@ on:
       - '.github/workflows/native-cli-probe.yml'
       - 'tools/runtime_preflight.py'
       - 'tools/runtime_entry_render.py'
+      - 'tools/runtime_native_mcp.py'
+      - 'tests/test_runtime_native_mcp.py'
       - 'tests/test_runtime_entry_render.py'
       - 'docs/RUNTIME_ACCEPTANCE.md'
 permissions:
@@ -73,3 +75,11 @@ jobs:
             --clear-groups --no-new-privs \
             env -i PATH="$PATH" HOME="$RUNNER_TEMP" LANG=C.UTF-8 \
             "$(command -v python)" -m tools.runtime_entry_render --source "$GITHUB_WORKSPACE"
+      - name: Offline native MCP discovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- setpriv --reuid "$(id -u)" --regid "$(id -g)" \
+            --clear-groups --no-new-privs \
+            env -i PATH="$PATH" HOME="$RUNNER_TEMP" LANG=C.UTF-8 \
+            "$(command -v python)" -m tools.runtime_native_mcp --discover
