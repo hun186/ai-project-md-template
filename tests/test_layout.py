@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -26,7 +26,7 @@ class LayoutTests(unittest.TestCase):
             for target in ("BOOTSTRAP", "UPGRADE", "UPDATE_FRAMEWORK", "DELIVERY", "RESUME"):
                 self.assertIn(".ai/" + target + ".md", content)
     def test_subtemplates(self):
-        for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry", "upgrade-baseline", "upgrade-test-matrix", "upgrade-report"):
+        for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry", "upgrade-baseline", "upgrade-test-matrix", "upgrade-report", "resource-profile"):
             self.assertTrue((ROOT / ".ai/templates" / (name + ".template.md")).is_file())
 
     def test_short_upgrade_route(self):

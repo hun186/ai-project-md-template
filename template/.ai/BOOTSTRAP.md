@@ -9,5 +9,7 @@
 4. 依現行程式與測試填寫 project、workflows、architecture、contracts；只記錄已證實的決策、已知問題及已接受 backlog。status 記錄初始化狀態及查證基準；memory、handoff、evidence 各自分流。沒有資訊時標示待確認或不適用，不植入來源模板的開發歷史。
 5. 在 project.md 記錄實際來源 repository 與導入 Commit SHA（無法證實時待確認），核對指引、路徑、README、命令、敏感資訊及完整 diff。只在明確授權時提交或建立 PR；尚未驗證的項目不得列為通過。
 6. 已初始化的專案只補缺、查證及局部更新，不重設狀態、不覆寫知識。只有完成驗證後才標記 INITIALIZED，並將正式 project.md 框架狀態標記 UNIVERSAL_ACTIVE；若部分完成記錄 BLOCKED 或 IN_PROGRESS 與接續位置。
+## 選用 AI 資源設定
+只導入已核准正式版本內的資源與協作規範及空白 .ai/templates/resource-profile.template.md；初始化框架不建立有效 .ai/resource-profile.md、不要求訂閱清冊、不自動連線或啟用協作。已有專案資源設定與專屬限制必須保留。使用者另有明確資源初始化意圖且通用框架已正式採用，才依 .ai/RESOURCE_MANAGEMENT.md 安全準備；協作依 .ai/ADAPTIVE_COLLABORATION.md，未配置維持原流程。
 ## 交付
 回報專案目的、README 判定、文件差異、證據及未驗證項、可用的最新 checkpoint SHA（若未提交，明說）。無法存取來源或目標時停止寫入並說明最小所需資訊。
