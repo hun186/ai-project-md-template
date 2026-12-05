@@ -4,6 +4,8 @@ on:
     paths:
       - '.github/workflows/native-cli-probe.yml'
       - 'tools/runtime_preflight.py'
+      - 'tools/runtime_entry_render.py'
+      - 'tests/test_runtime_entry_render.py'
       - 'docs/RUNTIME_ACCEPTANCE.md'
 permissions:
   contents: read
@@ -16,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -57,3 +60,16 @@ jobs:
           env -i PATH="$PATH" HOME="$home" CODEX_HOME="$home/.codex" \
             timeout 15s "$cli" debug prompt-input --help
           echo 'Native CLI help observed; model access, native input render, MCP negotiation, isolation and runtime acceptance remain UNVERIFIED.'
+      - name: Offline native A/B entry render and negative controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Fetch-depth 0 must contain both frozen commits; no fallback refs.
+          git cat-file -e 9569bb775f3c543e5ef1f16660a80601a4105e08^{commit}
+          git cat-file -e 3b10231709722a6b5f1b50c58999bf36bea1f433^{commit}
+          # Disable networking for the whole diagnostic, then drop root.
+          # Failure to create the namespace blocks this job.
+          sudo unshare --net -- setpriv --reuid "$(id -u)" --regid "$(id -g)" \
+            --clear-groups --no-new-privs \
+            env -i PATH="$PATH" HOME="$RUNNER_TEMP" LANG=C.UTF-8 \
+            "$(command -v python)" -m tools.runtime_entry_render --source "$GITHUB_WORKSPACE"
