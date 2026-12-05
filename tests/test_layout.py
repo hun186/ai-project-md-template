@@ -29,6 +29,39 @@ class LayoutTests(unittest.TestCase):
         for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry", "upgrade-baseline", "upgrade-test-matrix", "upgrade-report", "resource-profile"):
             self.assertTrue((ROOT / ".ai/templates" / (name + ".template.md")).is_file())
 
+    def test_install_route_and_legacy_compatibility(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        install = next(line for line in core.splitlines() if line.startswith("- **首次安裝"))
+        for clause in ("尚無框架走 .ai/BOOTSTRAP.md", "已知舊服務專用框架走 .ai/UPGRADE.md",
+                       "ALREADY_INSTALLED", "不查詢新版、不建立分支或 PR、不改任何檔案",
+                       "核對相容候選、base/head、未完驗收與有效授權後接續",
+                       "不重建候選或重複清理", "不自動重裝、修復、轉換流程或覆寫知識",
+                       "安裝不等於軟體套件安裝"):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, install)
+        self.assertLess(core.index("**唯讀優先**"), core.index("**首次安裝"))
+        self.assertIn("「升級」保留既有相容路由", core)
+        self.assertIn("- 安裝（推薦）", prompts)
+        self.assertIn("- 升級：", prompts)
+        self.assertIn("零寫入、不查詢新版", bootstrap)
+        self.assertIn("ALREADY_INSTALLED，不查詢新版、不寫入", upgrade)
+        self.assertIn("單獨「安裝」不是更新授權", update)
+
+    def test_install_acceptance_is_additive(self):
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        rows = [line for line in acceptance.splitlines() if line.startswith("| I") and line[3:5].isdigit()]
+        self.assertEqual(len(rows), 8)
+        for i, row in enumerate(rows, 1):
+            self.assertTrue(row.startswith(f"| I{i:02d} |"), row)
+            self.assertEqual(len(row.split("|")), 6, row)
+            self.assertIn("actual session pending", row)
+        self.assertIn("126-round matrix", acceptance)
+        self.assertIn("AR01–AR52", acceptance)
+
     def test_short_upgrade_route(self):
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
         upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
