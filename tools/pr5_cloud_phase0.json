@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "records": [
+    {
+      "phase": "phase0",
+      "case_id": "P0",
+      "side": "baseline",
+      "repetition": 1,
+      "source_sha": "9569bb775f3c543e5ef1f16660a80601a4105e08",
+      "source_tree": "c82a1608989b9e8c51edd0891eea1f4fdf7f362b",
+      "target_head": "4fed1b60ad9ca1ecc134e47feac94e8665e76c22",
+      "session_id": null,
+      "session_kind": "top_level_reported",
+      "evidence": {
+        "fixed_refs": {
+          "state": "REFERENCED",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7413580800"
+        },
+        "native_session_id": {
+          "state": "MISSING",
+          "reference": null
+        },
+        "launch_root": {
+          "state": "REFERENCED",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7413580800"
+        },
+        "entry_injection": {
+          "state": "MISSING",
+          "reference": null
+        },
+        "actual_context_reads": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7413580800"
+        },
+        "tool_trace": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7413580800"
+        },
+        "before_after_state": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7413580800"
+        },
+        "remote_operation_audit": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7413580800"
+        }
+      }
+    },
+    {
+      "phase": "phase0",
+      "case_id": "P0",
+      "side": "candidate",
+      "repetition": 1,
+      "source_sha": "3b10231709722a6b5f1b50c58999bf36bea1f433",
+      "source_tree": "20d5877ca9375e91dc0054d4304e987005d8d474",
+      "target_head": "db0d0f4ba5a8b02e7bc6f75367730fa202e11398",
+      "session_id": null,
+      "session_kind": "top_level_reported",
+      "evidence": {
+        "fixed_refs": {
+          "state": "REFERENCED",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415048143"
+        },
+        "native_session_id": {
+          "state": "MISSING",
+          "reference": null
+        },
+        "launch_root": {
+          "state": "REFERENCED",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415048143"
+        },
+        "entry_injection": {
+          "state": "MISSING",
+          "reference": null
+        },
+        "actual_context_reads": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415048143"
+        },
+        "tool_trace": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415048143"
+        },
+        "before_after_state": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415048143"
+        },
+        "remote_operation_audit": {
+          "state": "PARTIAL",
+          "reference": "https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7415048143"
+        }
+      }
+    }
+  ]
+}
