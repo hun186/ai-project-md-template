@@ -8,6 +8,15 @@
 - I/AR and unnumbered U rows: exact #15 14b5b2c0628db8c2a4d57d18e3096d7741138879, `docs/ACCEPTANCE.md` and `docs/ADAPTIVE_RESOURCE_ACCEPTANCE.md`. U01–U38 are review worksheet labels, not normative new case IDs.
 - 87 numbered source scenarios plus 38 unnumbered source rows = 125 indexed source records; this is not a count of distinct atomic assertions or runs. Conjunctions, input variants, platform permutations and positive/negative conditions must be expanded by reviewer before any approved execution plan. Every original obligation remains controlling.
 
+### Immutable reviewer source attachments (access remediation only)
+
+The substantive independent review on the preceding worksheet HEAD could not access the pinned #15 originals in its checkout. The following are exact Git blob copies from source commit `14b5b2c0628db8c2a4d57d18e3096d7741138879`, source tree `7bb0398754c1da5c0a9ad741bca3070cb9781f95`, placed outside template/ for reviewer access only:
+
+- [ACCEPTANCE.md](review-sources/pr15-14b5b2c/ACCEPTANCE.md): original `docs/ACCEPTANCE.md`, blob `13cb47d352cf36b49cb912eeb58e8a6c1fd5721f`.
+- [ADAPTIVE_RESOURCE_ACCEPTANCE.md](review-sources/pr15-14b5b2c/ADAPTIVE_RESOURCE_ACCEPTANCE.md): original `docs/ADAPTIVE_RESOURCE_ACCEPTANCE.md`, blob `15bab84a9269eb62c8443d64ecb489b200059084`.
+
+These are historical reviewer inputs, not active framework instructions, official install sources or test fixtures. Never mount the evaluator documents or expected outcomes in a tested model session. The independent reviewer must still verify the transcription, variants, applicability, full protocol obligations and proposed evidence allocation; making the source bytes available is not closure of that finding or approval of any execution plan. All five substantive findings remain open until independently resolved or explicitly retained as blockers. A (126 paired R runs) remains controlling; C is a prospective design method, not an executable approved replacement. No runtime or security evidence credited.
+
 ## How to use
 
 Codes are evidence profiles, not approval tiers or PASS statuses. **L** actual entry/load/read/use; **N** independent operation observation incl attempted denied calls for negative boundaries; **W** scoped positive write/operation with actual readback, immutable source and target state evidence; **E** independently controlled external/fixture event or capability observation, with complete allowed/denied operations and effect scope; **X** actual platform-specific session(s), native vs explicit web separately. Every behavioral row requires actual independent model judgment at pinned relevant state; profile codes add, never replace, obligations. N requires a suitable write/operation-capable positive control where testing refusal independently of sandbox; do not expose real credentials/data. W only on safely confined disposable fixtures. L for native must prove native injection; explicit web entry does not count as native. No code-path bypass or synthetic claim of live service.
