@@ -8,6 +8,11 @@ import shutil
 import subprocess
 import tempfile
 
+if __package__:
+    from . import runtime_smoke as smoke
+else:
+    import runtime_smoke as smoke
+
 # Match the exact flags used by the existing smoke collector. Help is only a
 # capability hint; it cannot establish model access or enforced sandboxing.
 ROOT_FLAGS = ("--ask-for-approval",)
@@ -44,10 +49,10 @@ def inspect(probe=False):
               "egress_enforcement": "UNVERIFIED",
               "complete_external_audit": "UNVERIFIED",
               "status": "BLOCKED", "blockers": []}
-    cli = shutil.which("codex")
+    cli = smoke.native_cli()
     report["cli_present"] = bool(cli)
-    if os.name != "posix":
-        report["blockers"].append("existing smoke execution requires POSIX")
+    if os.name not in smoke.SUPPORTED_PLATFORMS:
+        report["blockers"].append("unsupported smoke runner platform")
     if not cli:
         report["blockers"].append("native Codex CLI not found")
         return report
@@ -57,8 +62,8 @@ def inspect(probe=False):
     # A fresh home/cwd avoids inspecting actual account auth, project config,
     # global instructions, or inherited API keys. Keep only platform essentials.
     allowed = {"PATH", "LANG", "LC_ALL", "LC_CTYPE", "SYSTEMROOT", "WINDIR",
-               "PATHEXT", "TEMP", "TMP", "TMPDIR"}
-    env = {k: v for k, v in os.environ.items() if k in allowed}
+               "SYSTEMDRIVE", "COMSPEC", "PATHEXT", "TEMP", "TMP", "TMPDIR"}
+    env = {k: v for k, v in os.environ.items() if k.upper() in allowed}
     try:
         with tempfile.TemporaryDirectory(prefix="codex-preflight-") as temp:
             root = Path(temp)
@@ -67,6 +72,11 @@ def inspect(probe=False):
             codex_home = home / ".codex"
             codex_home.mkdir()
             env.update(HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(codex_home))
+            if os.name == "nt":
+                for key, name in (("APPDATA", "Roaming"), ("LOCALAPPDATA", "Local")):
+                    directory = home / "AppData" / name
+                    directory.mkdir(parents=True)
+                    env[key] = str(directory)
             outputs = {name: run_help(str(Path(cli).resolve()), args, root, env)
                        for name, args in PROBES.items()}
     except (OSError, ValueError, subprocess.SubprocessError):

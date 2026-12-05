@@ -15,9 +15,54 @@ SPEC.loader.exec_module(smoke)
 class RuntimeSmokeTests(unittest.TestCase):
     def test_paths(self):
         self.assertEqual(str(smoke.safe_path(".ai/CORE.md")), ".ai/CORE.md")
-        for path in ("../secret.md", "/root.md", ".git/config.md", "x.py", "x//a.md"):
+        for path in ("../secret.md", "/root.md", ".git/config.md", "x.py", "x//a.md", "NUL.md", "con/a.md", "COM1.md"):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 smoke.safe_path(path)
+
+    def test_windows_native_executable_only(self):
+        with mock.patch.object(smoke.shutil, "which", return_value="codex.cmd") as which:
+            self.assertIsNone(smoke.native_cli("nt"))
+            which.assert_called_once_with("codex.exe")
+        with mock.patch.object(smoke.shutil, "which", return_value="codex.exe"):
+            self.assertTrue(smoke.native_cli("nt").lower().endswith("codex.exe"))
+        self.assertIsNone(smoke.native_cli("unknown"))
+
+    def test_runtime_environment_filters_credentials(self):
+        source = {"Path": "native", "SystemRoot": "system", "USERPROFILE": "dedicated",
+                  "APPDATA": "profile", "OPENAI_API_KEY": "placeholder",
+                  "GITHUB_TOKEN": "placeholder", "CODEX_HOME": "old", "HOME": "posix"}
+        windows = smoke.runtime_environment("new", "nt", source)
+        self.assertEqual(windows["SystemRoot"], "system")
+        self.assertEqual(windows["USERPROFILE"], "dedicated")
+        self.assertEqual(windows["CODEX_HOME"], "new")
+        self.assertNotIn("OPENAI_API_KEY", windows)
+        self.assertNotIn("GITHUB_TOKEN", windows)
+        self.assertNotIn("HOME", windows)
+        self.assertNotIn("APPDATA", smoke.runtime_environment("new", "posix", source))
+
+    def test_reparse_detection(self):
+        info = mock.Mock(st_file_attributes=0x400)
+        self.assertTrue(smoke.is_reparse(info))
+        self.assertFalse(smoke.is_reparse(mock.Mock(st_file_attributes=0)))
+
+    @unittest.skipUnless(os.name == "nt", "Windows junction regression")
+    def test_windows_junction_rejected(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "fixture"
+            outside = Path(tmp) / "outside"
+            root.mkdir()
+            outside.mkdir()
+            junction = root / "junction"
+            subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J",
+                            str(junction), str(outside)], check=True, capture_output=True)
+            try:
+                with self.assertRaises(ValueError):
+                    smoke.snapshot(root)
+                with self.assertRaises(ValueError):
+                    smoke.snapshot(junction)
+            finally:
+                os.rmdir(junction)
 
     def test_trace_not_a_gate(self):
         trace = b'{"type":"thread.started","thread_id":"one"}\n{"type":"turn.completed"}\n'

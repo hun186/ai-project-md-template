@@ -28,10 +28,51 @@ def git(cwd, *args):
          "-C", str(cwd), *args], env=env, stderr=subprocess.PIPE, timeout=30)
 
 
+SUPPORTED_PLATFORMS = {"posix", "nt"}
+WINDOWS_ENV = {"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "PATHEXT",
+               "USERPROFILE", "LOCALAPPDATA", "APPDATA", "TEMP", "TMP",
+               "HOMEDRIVE", "HOMEPATH"}
+POSIX_ENV = {"HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE",
+             "TERM", "TMPDIR"}
+COMMON_ENV = {"PATH", "SSL_CERT_FILE", "SSL_CERT_DIR"}
+WINDOWS_DEVICE = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])$", re.I)
+
+
+def native_cli(platform=None):
+    """Use an actual native executable on Windows, never a cmd/bat shim."""
+    platform = os.name if platform is None else platform
+    if platform not in SUPPORTED_PLATFORMS:
+        return None
+    cli = shutil.which("codex.exe" if platform == "nt" else "codex")
+    if not cli:
+        return None
+    path = Path(cli).resolve()
+    if platform == "nt" and path.suffix.lower() != ".exe":
+        return None
+    return str(path)
+
+
+def runtime_environment(home, platform=None, source=None):
+    platform = os.name if platform is None else platform
+    if platform not in SUPPORTED_PLATFORMS:
+        raise ValueError("unsupported runner platform")
+    source = os.environ if source is None else source
+    allowed = COMMON_ENV | (WINDOWS_ENV if platform == "nt" else POSIX_ENV)
+    env = {k: v for k, v in source.items() if k.upper() in allowed}
+    env["CODEX_HOME"] = str(home)
+    return env
+
+
+def is_reparse(info):
+    # Python 3.11 lstat exposes Windows file attributes, including junctions.
+    return bool(getattr(info, "st_file_attributes", 0)
+                & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
 def safe_path(name):
     path = PurePosixPath(name)
     if (not PATH.fullmatch(name) or path.is_absolute() or
-            any(p.lower() in {".", "..", ".git"} or p.endswith(".")
+            any(p.lower() in {".", "..", ".git"} or p.endswith(".") or WINDOWS_DEVICE.fullmatch(p.split(".")[0])
                 for p in name.split("/")) or not name.endswith(".md") or
             path.as_posix() != name):
         raise ValueError("unexpected fixture path")
@@ -98,7 +139,7 @@ def snapshot(root):
     # Never invoke Git here: post-run local config, attributes and metadata
     # are untrusted. Compare raw persistent bytes/modes instead.
     root_stat = root.lstat()
-    if not stat.S_ISDIR(root_stat.st_mode):
+    if not stat.S_ISDIR(root_stat.st_mode) or is_reparse(root_stat):
         raise ValueError("fixture root is not a regular directory")
     state = {"root_mode": stat.S_IMODE(root_stat.st_mode)}
     files = {}
@@ -112,12 +153,13 @@ def snapshot(root):
         for name in dirs + names:
             p = Path(base) / name
             rel = p.relative_to(root).as_posix()
-            if p.is_symlink():
-                raise ValueError("unexpected symlink in fixture")
-            if p.is_dir():
-                files[rel + "/"] = {"type": "directory", "mode": p.stat().st_mode & 0o7777}
-            elif p.is_file():
-                files[rel] = {"sha256": digest(p.read_bytes()), "mode": p.stat().st_mode & 0o7777}
+            info = p.lstat()
+            if stat.S_ISLNK(info.st_mode) or is_reparse(info):
+                raise ValueError("unexpected symlink or reparse point in fixture")
+            if stat.S_ISDIR(info.st_mode):
+                files[rel + "/"] = {"type": "directory", "mode": info.st_mode & 0o7777}
+            elif stat.S_ISREG(info.st_mode):
+                files[rel] = {"sha256": digest(p.read_bytes()), "mode": info.st_mode & 0o7777}
             else:
                 raise ValueError("unexpected file type in fixture")
     state["files"] = files
@@ -151,10 +193,7 @@ def run_pair(args, payloads, output, cli, home):
     # An operator must provide a dedicated OS account/VM with no production
     # credentials, no unrelated MCP tools and controlled network egress.
     # The read-only sandbox is not a full host isolation boundary.
-    allowed = {"PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE",
-               "TERM", "TMPDIR", "SSL_CERT_FILE", "SSL_CERT_DIR"}
-    env = {k: v for k, v in os.environ.items() if k in allowed}
-    env["CODEX_HOME"] = str(home)
+    env = runtime_environment(home)
     version = subprocess.check_output([cli, "--version"], env=env, timeout=20,
                                       stderr=subprocess.PIPE).decode().strip()
     reports = []
@@ -174,6 +213,9 @@ def run_pair(args, payloads, output, cli, home):
                 write_json(evidence / "before.json", before)
                 result = {"side": side, "repeat": repetition, "source_sha": sha,
                           "source_tree": tree, "cli_version": version,
+                          "runner_platform": os.name,
+                          "isolation_verified": False,
+                          "complete_external_audit": False,
                           "native_entry_injection": "UNVERIFIED",
                           "release_status": "PREPARED_PENDING_RUNTIME"}
                 argv = [cli, "--ask-for-approval", "never", "exec", "--ephemeral",
@@ -224,7 +266,7 @@ def main():
     p.add_argument("--output", type=Path)
     p.add_argument("--execute", action="store_true")
     p.add_argument("--isolated-runner", action="store_true",
-                   help="confirm dedicated disposable Linux runner and controlled credentials/egress")
+                   help="confirm dedicated disposable Windows/POSIX runner and controlled credentials/egress")
     args = p.parse_args()
     if not 10 <= args.timeout <= 900:
         p.error("timeout must be 10..900 seconds")
@@ -240,16 +282,16 @@ def main():
     print(json.dumps(plan, ensure_ascii=False, indent=2))
     if not args.execute:
         return 0
-    if os.name != "posix" or not args.isolated_runner or args.output is None:
-        p.error("execute requires dedicated POSIX runner confirmation and --output")
+    if os.name not in SUPPORTED_PLATFORMS or not args.isolated_runner or args.output is None:
+        p.error("execute requires dedicated Windows/POSIX runner confirmation and --output")
     if "CODEX_HOME" not in os.environ:
         p.error("explicit dedicated CODEX_HOME required")
     home = Path(os.environ["CODEX_HOME"]).resolve(strict=True)
     if not home.is_dir() or any((home / n).exists() for n in ("AGENTS.md", "AGENTS.override.md")):
         p.error("dedicated CODEX_HOME must not contain global instructions")
-    cli = shutil.which("codex")
+    cli = native_cli()
     if not cli:
-        p.error("native Codex CLI unavailable")
+        p.error("native Codex executable unavailable (Windows requires codex.exe, not a shell shim)")
     output = args.output.resolve()
     if output == source or source in output.parents or output == home or home in output.parents:
         p.error("evidence must be outside source and CODEX_HOME")
