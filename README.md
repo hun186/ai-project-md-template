@@ -14,6 +14,10 @@
 
 代理人入口：[安裝協定（BOOTSTRAP）](template/.ai/BOOTSTRAP.md)。先核對已核准且已合併的正式來源及目前目標專案，再依協定自動辨識、導入並初始化，或保全式遷移；不需另下初始化指令。若已安裝，只查核版本，有適用更新才詢問，不重裝。
 
+### 一句話安裝流程
+
+<p align="center"><img src="docs/images/one-prompt-install.svg" width="440" alt="一句話安裝流程：自動辨識、初始化、保全式遷移或唯讀版本查核"></p>
+
 ## 更新
 
 ```text
