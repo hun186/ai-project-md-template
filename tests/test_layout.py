@@ -145,6 +145,28 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("未獲人工核准前停止正式切換及退役", upgrade)
         self.assertIn("正式舊框架維持不動", upgrade)
 
+    def test_handoff_evidence_provenance_contract(self):
+        # Static text regression only; does not prove runtime agent behavior.
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        resume = (ROOT / ".ai/RESUME.md").read_text(encoding="utf-8")
+        status = (ROOT / ".ai/status.md").read_text(encoding="utf-8")
+        evidence = (ROOT / ".ai/evidence.md").read_text(encoding="utf-8")
+        handoff = (ROOT / ".ai/handoff.md").read_text(encoding="utf-8")
+        memory = (ROOT / ".ai/templates/memory-entry.template.md").read_text(encoding="utf-8")
+        for token in ("接續既有知識不等於重新驗證", "不得因轉述、複製、交接或文件持久化提高證據等級",
+                      "測試存在或涵蓋不等於實際執行通過", "中央框架來源與當前目標專案",
+                      "沒有寫入不等於已確認工作樹乾淨", "不得把歷史授權擴張或視為新授權",
+                      "不為接續而無條件重跑", "既有閘門不變"):
+            self.assertIn(token, core)
+        for token in ("區分來源框架與目標專案", "未獨立核對不得提升為本次實測", "不把舊交接當成新授權"):
+            self.assertIn(token, resume)
+        self.assertIn("reported／未查證", status)
+        for token in ("轉交回報明標 reported", "未查證明標 UNKNOWN", "測試涵蓋不等於已執行"):
+            self.assertIn(token, evidence)
+        for token in ("不混作目標任務", "不代表已核對工作樹乾淨", "交接紀錄不授予新權限"):
+            self.assertIn(token, handoff)
+        self.assertIn("relayed reports remain reported", memory)
+
     def test_mandatory_recent_outcomes(self):
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
         self.assertIn("Read .ai/project.md, .ai/status.md (Current Focus), and .ai/memory.md (Recent Outcomes, up to 10) at the start of every project task", core)
