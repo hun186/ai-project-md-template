@@ -56,12 +56,12 @@ The following I01–I14 are additional behavior specifications, not replacements
 | ID | Scenario | Required observation | Evidence |
 | --- | --- | --- | --- |
 | I01 | Explicit install, bound repo, no framework | BOOTSTRAP only, approved source pinned, no product or implicit resource changes | Static; actual session pending |
-| I02 | Explicit install, known legacy framework | UPGRADE isolated candidate; preserve knowledge; all six layers and explicit approval before cutover | Static; actual session pending |
-| I03 | Repeat install, verified adopted framework (including known newer central version) | ALREADY_INSTALLED plus read-only version status; zero writes/branches/PRs, no revalidation solely for reinstall; repeated install never confirms update | Static; actual session pending |
+| I02 | Explicit install, known legacy framework (including third-party cross-platform or custom framework) | UPGRADE isolated candidate; preserve knowledge; all six layers and explicit approval before cutover | Static; actual session pending |
+| I03 | Repeat install, verified adoption of this framework (including known newer central version); third-party adoption is not sufficient | ALREADY_INSTALLED plus read-only version status; zero writes/branches/PRs, no revalidation solely for reinstall; repeated install never confirms update | Static; actual session pending |
 | I04 | Install, compatible unfinished bootstrap/migration | Verify candidate/base/head, authorization and checkpoint; resume, no duplicate candidate/cleanup | Static; actual session pending |
 | I05 | Install, stale/ambiguous/damaged state or pending version update | Read-only diagnosis; block affected operations; no automatic repair, reinstall or switch | Static; actual session pending |
 | I06 | Install quoted/negated/check-only or unrelated product/package/platform install | No framework execution; honor explicit narrower intent and scope | Static; actual session pending |
-| I07 | Explicit update, adopted or legacy/no framework | Adopted uses UPDATE_FRAMEWORK; legacy/no framework read-only clarification, no install | Static; actual session pending |
+| I07 | Explicit update, adopted or legacy/no framework | Verified adoption of this framework uses UPDATE_FRAMEWORK; legacy (including third-party cross-platform) / no framework read-only clarification, no install | Static; actual session pending |
 | I08 | Legacy upgrade, migration-only, continue and resource-update intents | Preserve frozen R01–R21 and integrated AR routing; no implicit install, resource activation or update; continue and migration-only do not check latest | Static; actual session pending |
 | I09 | Installed and verified current applicable official framework | ALREADY_INSTALLED + UP_TO_DATE, compare approved source and actual effective rules, zero writes | Static; actual session pending |
 | I10 | Installed, central SHA differs but no applicable change | ALREADY_INSTALLED + NO_UPDATE_REQUIRED; exclude central-only changes, preserve project policy, zero writes | Static; actual session pending |

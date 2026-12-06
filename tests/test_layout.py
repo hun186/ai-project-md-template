@@ -36,7 +36,7 @@ class LayoutTests(unittest.TestCase):
         upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
         update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
         install = next(line for line in core.splitlines() if line.startswith("- **首次安裝"))
-        for clause in ("尚無框架走 .ai/BOOTSTRAP.md", "已知舊服務專用框架走 .ai/UPGRADE.md",
+        for clause in ("尚無框架走 .ai/BOOTSTRAP.md", "已知舊框架（含舊服務專用框架、第三方跨平台或自製框架）走 .ai/UPGRADE.md",
                        "ALREADY_INSTALLED", "唯讀版本查核回報獨立版本狀態",
                        "不建立分支或 PR、不改任何檔案", "取得明確更新意圖後才進入更新流程",
                        "核對相容候選、base/head、未完驗收與有效授權後接續",
@@ -87,6 +87,23 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("已核准且已合併的正式來源固定 SHA", bootstrap)
         self.assertIn("不回退到 Draft", bootstrap)
         self.assertIn("不查詢新版、不重做遷移", core)
+
+    def test_third_party_framework_identity_contract(self):
+        # Static route assertions; actual agent behavior still needs acceptance.
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("專指已查證正式採用本框架", "第三方跨平台或自製框架不因通用、同名目錄", "來源或有效狀態不明先唯讀盤點", "不因一般更新或接續擴張授權"):
+            self.assertIn(token, core)
+        self.assertIn("第三方跨平台及自製框架）改讀 .ai/UPGRADE.md", bootstrap)
+        self.assertIn("不得因相似目錄、狀態欄位或通用能力宣告已採用本框架", upgrade)
+        self.assertIn("第三方框架不是本框架的已安裝或更新對象", update)
+        self.assertIn("已完成本框架採用才回報 ALREADY_INSTALLED", prompts)
+        self.assertIn("including third-party cross-platform or custom framework", acceptance)
+        self.assertIn("third-party adoption is not sufficient", acceptance)
 
     def test_install_acceptance_is_additive(self):
         acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
