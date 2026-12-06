@@ -1,37 +1,41 @@
 # AI Project Markdown Template
-跨平台 AI 代理人共用工作規範、專案知識與交接範本。Markdown-first、Agent-driven、Platform-independent。開發中，平台實機驗收待完成。
-## 快速使用指南
-| 情境 | 指令 |
-|---|---|
-| 新專案或尚無代理人框架 | 依 hun186/ai-project-md-template 初始化 XXXX 專案 |
-| 舊服務專用框架轉通用（只需一次） | 依 hun186/ai-project-md-template 升級 XXXX 專案的代理人輔助系統為通用框架 |
-| 已採用通用框架，選擇性同步新版規範 | 更新框架（非必要，不自動追版） |
-| 日常開發、切換 AI 平台 | 繼續（指定 repo，若尚未綁定） |
 
-## 使用方式
-1. 將已核准版本的 template/ 內容（含隱藏目錄）複製至新專案根目錄；既有專案先逐檔比較，不覆寫原有內容。也可直接要求具備 GitHub 讀寫能力的代理人完成。
-2. 向代理人說：「請參考 hun186/ai-project-md-template，導入目前專案並依 .ai/BOOTSTRAP.md 完成初始化。」
-3. 已綁定本框架與目前專案的代理人，只需輸入「升級」，即依 .ai/UPGRADE.md 判斷是否需要一次性遷移；已採用通用框架則只回報，不寫入或同步版本。既有記憶及有效規則保留，產品程式不變；代理人自主準備隔離候選、進行等價性驗收並提交報告；正式切換及清理待使用者一次核准。
-4. 日常只需說「接續專案工作」，明確指定 repository（若尚未綁定）。核對 status 與 handoff，按需載入其他文件。
-不需要 Python、Shell、安裝器或額外套件。網頁版代理人須明確提供 repo 與入口，不能假設自動載入。
-## 舊 Codex 與通用框架共用接續入口
-無需先升級既有專案，也無需複製本 Repository 到既有專案。
-- [短提詞（直接複製到對話）](docs/QUICK_RESUME_PROMPT.md)
-- [完整通吃版中央規範 V3](docs/UNIVERSAL_RESUME_PROMPT.md)
+跨平台 AI 代理人輔助框架：專案記憶、持續開發、跨代理人接續與選用協作。Markdown-first，無須額外安裝程式。
 
-兩份文件均為選用外部入口，不屬於下游固定載入規範。只有使用者明確引用中央規範才適用；若使用者直接貼上自己的完整長提詞，依當前提詞及專案正式規範執行，不主動載入或混合中央版本。一般「繼續」只恢復目前任務，不自行引入本文件。引用文件不授予 Merge 權限，仍需使用者明確授權。任何提詞均不得放寬專案必要安全與交付閘門。
+> 開發中：下列為本候選的目標使用體驗；未合併或未核准的候選不是正式安裝來源。各平台實機驗收尚待完成。
 
-## 極簡升級入口
-「升級」僅指舊服務專用框架的一次性跨平台遷移；不是例行版本更新。尚未認識本框架的舊 Codex、Claude 或其他專案，第一次可在代理人專案指示設定：「升級＝依 hun186/ai-project-md-template 已合併 main 的 template/.ai/UPGRADE.md 升級目前專案。」遷移完成前可用「升級」接續未完成驗收；完成後日常只說「繼續」，換平台也不需要再次升級。若未綁定 repo，補充 repo 名稱即可；不假設所有新對話都已知道本框架。來源未合併時停止寫入，不自動選取開發分支。
-## 升級會清理哪些檔案？
-首次可說「請依 hun186/ai-project-md-template 升級現有 XXXX 專案的代理人輔助系統為通用框架。」升級適用 Codex、Claude、Gemini 或其他舊框架：先遷移有效知識、記憶、規則、工作紀錄與歷史，再切換各平台入口，在隔離候選依 UPGRADE.md 清理閘門逐檔移除已被取代且無有效引用的舊框架 Markdown，正式分支保留原狀；保留 Git 歷史及仍有效的原生入口。不需要另下清理提詞。代理人依 .ai/UPGRADE_VERIFICATION.md 自動產生專案專屬案例、測試舊基準及新候選、修正、重測並提交驗收報告；資訊保全、規則語意、載入等價、行為回歸及乾淨會話實機驗收皆為必要閘門。只有必要項全數通過，且使用者核准指定候選 SHA，才正式切換及退役。無實機測試能力時保留舊版並回報未驗證，不能由使用者核准跳過必要驗收。用途不明、混合用途或未驗證文件必須保留並回報，禁止整個平台目錄盲刪。升級不授權產品程式、平台功能設定、資料刪除或 PR 合併。
-## 選擇性更新框架
-已採用通用框架後不必追隨模板每次更新。只有使用者明確要求「更新框架」才依 .ai/UPDATE_FRAMEWORK.md 比較來源正式版本及專案實際規範，選擇性整合有價值的變更；保留專屬知識與更成熟的指南，不重做首次遷移。風險較高的變更仍需等價性驗收及人工核准。
-## 平台入口
-Codex: AGENTS.md；Claude Code: CLAUDE.md；Gemini CLI: GEMINI.md；Copilot: .github/copilot-instructions.md；ChatGPT、Claude、Gemini 網頁版與其他代理人：.ai/platforms/ 下各入口。所有入口指向 .ai/CORE.md。
-## 共用操作規範
-初始化：.ai/BOOTSTRAP.md；遷移：.ai/UPGRADE.md；升級驗收：.ai/UPGRADE_VERIFICATION.md；選擇性更新：.ai/UPDATE_FRAMEWORK.md；接續：.ai/RESUME.md；自主開發及 Merge Gate：.ai/DELIVERY.md；提詞：.ai/PROMPTS.md。所有平台共用同一套規範。
+## 安裝
 
-## 維護
-僅 template/ 是下游範本，docs/、tests/、根 CI 為本框架開發維護所用，不導入下游。維護者可選用 Python 標準函式庫執行靜態驗證：python -m unittest discover -s tests -v。
-參閱 [來源對照](docs/MIGRATION.md)、[架構](docs/ARCHITECTURE.md)、[升級說明](docs/UPGRADE.md)、[Backlog](docs/BACKLOG.md)、[驗收矩陣](docs/ACCEPTANCE.md)。不自行推定授權。
+在已開啟目標專案的 AI 代理人對話中輸入：
+
+```text
+安裝 https://github.com/hun186/ai-project-md-template
+```
+
+代理人入口：[安裝協定（BOOTSTRAP）](template/.ai/BOOTSTRAP.md)。先核對已核准且已合併的正式來源及目前目標專案，再依協定自動辨識、導入並初始化，或保全式遷移；不需另下初始化指令。若已安裝，只查核版本，有適用更新才詢問，不重裝。
+
+### 一句話安裝流程
+
+<p align="center"><img src="docs/images/one-prompt-install.svg" width="440" alt="一句話安裝流程：自動辨識、初始化、保全式遷移或唯讀版本查核"></p>
+
+## 更新
+
+```text
+更新 AI 框架
+```
+
+依已記錄的正式來源選擇性更新，保留專案知識與有效規則；無適用變更不寫入。
+
+## 繼續
+
+```text
+繼續
+```
+
+接續目前專案的工作與記憶，切換平台亦同。「繼續」不查新版。
+
+## 適用條件
+
+目標專案須明確，代理人須具備相應讀寫權限及入口能力；網頁版若未自動載入，須明確讀取專案入口。只有必要資訊不足、權限或驗收受阻、正式切換或其他必要授權時才要求介入；不繞過交付閘門，不自動啟用外部資源。
+
+[完整使用與相容口令](docs/FRAMEWORK_USAGE.md) · [架構](docs/ARCHITECTURE.md) · [遷移與保全](docs/UPGRADE.md) · [驗收](docs/ACCEPTANCE.md) · [通用接續提詞](docs/UNIVERSAL_RESUME_PROMPT.md)

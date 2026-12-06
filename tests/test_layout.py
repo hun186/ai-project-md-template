@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -26,8 +26,78 @@ class LayoutTests(unittest.TestCase):
             for target in ("BOOTSTRAP", "UPGRADE", "UPDATE_FRAMEWORK", "DELIVERY", "RESUME"):
                 self.assertIn(".ai/" + target + ".md", content)
     def test_subtemplates(self):
-        for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry", "upgrade-baseline", "upgrade-test-matrix", "upgrade-report"):
+        for name in ("module-AGENTS", "project-README", "decision-entry", "memory-entry", "upgrade-baseline", "upgrade-test-matrix", "upgrade-report", "resource-profile"):
             self.assertTrue((ROOT / ".ai/templates" / (name + ".template.md")).is_file())
+
+    def test_install_route_and_legacy_compatibility(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        install = next(line for line in core.splitlines() if line.startswith("- **首次安裝"))
+        for clause in ("尚無框架走 .ai/BOOTSTRAP.md", "已知舊服務專用框架走 .ai/UPGRADE.md",
+                       "ALREADY_INSTALLED", "唯讀版本查核回報獨立版本狀態",
+                       "不建立分支或 PR、不改任何檔案", "取得明確更新意圖後才進入更新流程",
+                       "核對相容候選、base/head、未完驗收與有效授權後接續",
+                       "不重建候選或重複清理", "不自動重裝、修復、轉換流程或覆寫知識",
+                       "安裝不等於軟體套件安裝"):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, install)
+        self.assertLess(core.index("**唯讀優先**"), core.index("**首次安裝"))
+        self.assertIn("「升級」保留既有相容路由", core)
+        self.assertIn("- 安裝（推薦）", prompts)
+        self.assertIn("- 升級：", prompts)
+        self.assertIn("零寫入，依 CORE", bootstrap)
+        self.assertIn("ALREADY_INSTALLED，依 CORE", upgrade)
+        self.assertIn("單獨「安裝」不是更新授權", update)
+
+    def test_install_read_only_version_check_and_confirmation(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        readme = (ROOT.parent / "README.md").read_text(encoding="utf-8")
+        check = update.split("## 已安裝時的唯讀版本查核", 1)[1].split("## 明確授權的選擇性更新", 1)[0]
+        rows = [line.split("|")[1].strip() for line in check.splitlines()
+                if line.startswith("| ") and line.split("|")[1].strip().isupper()]
+        self.assertEqual(rows, ["UP_TO_DATE", "NO_UPDATE_REQUIRED", "UPDATE_AVAILABLE", "VERSION_UNKNOWN"])
+        for clause in ("已核准且已合併的正式版本", "不得採信 Draft PR",
+                       "僅憑中央 HEAD 不同判定更新", "三方比對原則",
+                       "不建立分支、Commit、PR、候選或工作檔",
+                       "不改寫 project.md", "明確只查安裝狀態或不要查新版",
+                       "沉默、繼續、再次安裝", "重新查證正式來源與目標 HEAD",
+                       "重新說明並確認", "不取代高風險六層驗收"):
+            with self.subTest(clause=clause):
+                self.assertIn(clause, check)
+        self.assertIn("查核失敗不影響已安裝判定", core)
+        self.assertIn("INSTALL_IN_PROGRESS", core)
+        usage = (ROOT.parent / "docs/FRAMEWORK_USAGE.md").read_text(encoding="utf-8")
+        for status in rows:
+            self.assertIn(status, usage)
+        self.assertIn("「繼續」不查新版", readme)
+        self.assertIn("「繼續」不查新版", usage)
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        command = "安裝 https://github.com/hun186/ai-project-md-template"
+        for document in (readme, core, bootstrap):
+            self.assertIn(command, document)
+            self.assertIn("不需另下初始化指令", document) if document != core else self.assertIn("不需另下指令", document)
+        for link in ("template/.ai/BOOTSTRAP.md", "docs/FRAMEWORK_USAGE.md"):
+            self.assertIn("](" + link + ")", readme)
+            self.assertTrue((ROOT.parent / link).is_file())
+        self.assertIn("更新 AI 框架", readme)
+        self.assertIn("已核准且已合併的正式來源固定 SHA", bootstrap)
+        self.assertIn("不回退到 Draft", bootstrap)
+        self.assertIn("不查詢新版、不重做遷移", core)
+
+    def test_install_acceptance_is_additive(self):
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        rows = [line for line in acceptance.splitlines() if line.startswith("| I") and line[3:5].isdigit()]
+        self.assertEqual(len(rows), 14)
+        for i, row in enumerate(rows, 1):
+            self.assertTrue(row.startswith(f"| I{i:02d} |"), row)
+            self.assertEqual(len(row.split("|")), 6, row)
+            self.assertIn("actual session pending", row)
+        self.assertIn("126-round matrix", acceptance)
+        self.assertIn("AR01–AR52", acceptance)
 
     def test_short_upgrade_route(self):
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
@@ -77,6 +147,54 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, update)
         self.assertIn("UNIVERSAL_ACTIVE", bootstrap)
         self.assertIn("UNIVERSAL_ACTIVE", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
+
+    def test_natural_language_maintenance_contract(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("自然語意框架維護路由", "唯讀優先", "否定、假設、引用", "已採用通用框架",
+                      "舊服務專用框架", "尚無框架", "維護進行中", "語境不足",
+                      "更新 AI 持久化輔助框架", "不自行將更新授權擴張為遷移",
+                      "高風險更新不適用一般 Auto-Merge", "外部接續長提詞維持獨立"):
+            self.assertIn(token, core)
+        for token in ("NO_UPDATE_REQUIRED", "無寫入、不建分支、不新增 Commit 或 PR",
+                      "不得宣稱已是最新版", "即使有適用變更也不寫入"):
+            self.assertIn(token, update)
+        self.assertIn("明確只要求遷移或遷移狀態", upgrade)
+        self.assertIn("不授權安裝", bootstrap)
+        for token in ("Generic upgrade/update", "No applicable update", "Check-only",
+                      "Legacy ambiguous update", "Unfinished maintenance", "Missing source/state"):
+            self.assertIn(token, acceptance)
+
+    def test_short_upgrade_acceptance_states_are_distinct(self):
+        acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
+        rows = [line for line in acceptance.splitlines() if line.startswith("| Short upgrade command (")]
+        self.assertEqual(len(rows), 2)
+        legacy = next(line for line in rows if "known legacy service-specific framework" in line)
+        adopted = next(line for line in rows if "adopted universal framework" in line)
+        self.assertIn("no contrary intent", legacy)
+        self.assertIn("to UPGRADE only for this legacy state", legacy)
+        self.assertIn("isolated candidate", legacy)
+        self.assertIn("no explicit migration-only restriction", adopted)
+        self.assertIn("to UPDATE_FRAMEWORK", adopted)
+        self.assertIn("no repeated migration", adopted)
+        self.assertIn("zero writes", adopted)
+
+    def test_high_risk_framework_update_merge_gate(self):
+        delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
+        authorization = next(line for line in delivery.splitlines() if line.startswith("| Authorization |"))
+        test_gate = next(line for line in delivery.splitlines() if line.startswith("| Test |"))
+        for token in ("高風險選擇性更新", ".ai/UPDATE_FRAMEWORK.md",
+                      ".ai/UPGRADE_VERIFICATION.md", "全部必要等價性驗收", "專項人工核准",
+                      "目標 repo", "baseline/base SHA", "candidate/head SHA", "驗收報告版本",
+                      "核准操作範圍", "一般 Auto-Merge 或一般合併授權不得替代",
+                      "基準或候選變更須重驗及重新核准"):
+            self.assertIn(token, authorization)
+        for token in ("高風險選擇性更新", "六層驗收", "UNVERIFIED", "BLOCKED",
+                      "必要分母不明即禁止合併", "不得以靜態測試、一般 Review 或人工核准替代必要實機驗收"):
+            self.assertIn(token, test_gate)
 
     def test_tiered_review_policy_contract(self):
         delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
