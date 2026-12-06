@@ -70,9 +70,22 @@ class LayoutTests(unittest.TestCase):
                 self.assertIn(clause, check)
         self.assertIn("查核失敗不影響已安裝判定", core)
         self.assertIn("INSTALL_IN_PROGRESS", core)
+        usage = (ROOT.parent / "docs/FRAMEWORK_USAGE.md").read_text(encoding="utf-8")
         for status in rows:
-            self.assertIn(status, readme)
+            self.assertIn(status, usage)
         self.assertIn("「繼續」不查新版", readme)
+        self.assertIn("「繼續」不查新版", usage)
+        bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
+        command = "安裝 https://github.com/hun186/ai-project-md-template"
+        for document in (readme, core, bootstrap):
+            self.assertIn(command, document)
+            self.assertIn("不需另下初始化指令", document) if document != core else self.assertIn("不需另下指令", document)
+        for link in ("template/.ai/BOOTSTRAP.md", "docs/FRAMEWORK_USAGE.md"):
+            self.assertIn("](" + link + ")", readme)
+            self.assertTrue((ROOT.parent / link).is_file())
+        self.assertIn("更新 AI 框架", readme)
+        self.assertIn("已核准且已合併的正式來源固定 SHA", bootstrap)
+        self.assertIn("不回退到 Draft", bootstrap)
         self.assertIn("不查詢新版、不重做遷移", core)
 
     def test_install_acceptance_is_additive(self):
