@@ -9,9 +9,9 @@
 | AI-006 | Blocked | Actual platform acceptance and release evidence | AI-005, AI-007 |
 | AI-007 | Review | P0: six-layer migration equivalence protocol, independent baseline/candidate tests, mandatory human cutover, no legacy retirement before verified approval | AI-004 |
 | AI-008 | Done | Maintainer-only runtime acceptance harness; PR #7 merged, post-merge CI passed | AI-005 |
-| AI-009 | Blocked | Natural-language framework maintenance; frozen PR #5, required native behavior evidence 0/126 | AI-006, AI-007 |
-| AI-010 | Review | Adaptive resource management and collaboration (ARPM); isolated Draft PR #6 | AI-003 |
-| AI-011 | Blocked | Integrated ARPM and install/update/resume routing; Draft PR #15, capability-gated behavior and release acceptance | AI-009, AI-010 |
+| AI-009 | Blocked | Natural-language framework maintenance; historical PR #5 archived, tracked in #29; required native behavior evidence 0/126 | AI-006, AI-007 |
+| AI-010 | Review | Adaptive resource management and collaboration (ARPM); historical PR #6 archived, tracked in #29; release acceptance pending | AI-003 |
+| AI-011 | Blocked | Integrated ARPM and install/update/resume routing; historical PR #15 archived, cumulative Draft PR #29; capability-gated behavior and release acceptance | AI-009, AI-010 |
 
 States are evidence-based. No merge authority inferred from source. Claims are not locks.
 
@@ -48,7 +48,28 @@ Historical maintainer record only; no effective template, release policy, denomi
 
 ### Resume conditions (current checkpoint)
 
-- Keep all ten open candidate/proposal PRs frozen at their existing refs; do not create another cumulative candidate or merge a stacked branch to main. Reconcile current approved main and affected evidence only when a real delivery path exists.
+- Keep #27 (independent slice) and #29 (primary cumulative candidate) frozen at their existing refs. Preserve archived candidate/research refs and evidence; do not create another cumulative candidate or merge a stacked branch to main. Reconcile current approved main and affected evidence only when a real delivery path exists.
 - Conclude bounded #27 usefulness study; do not rerun H4, unchanged-head CI/Review, F0, generic capability probes, hooks or sandbox instrumentation solely to pursue a different verdict. No formal gate waiver or retrospective denominator reduction.
 - Resume formal acceptance only with concrete qualifying native launch/operation evidence or capability, including applicable independent attempt/effect observation and controls, fixed roots/versions, retained findings and actual branch requirements. Use existing fixtures/receipts within their valid scope. Explicit candidate-bound owner approval is still required for central merge; release and downstream adoption are separate.
 - Resume new functional development only for an actual defect or owner-accepted requirement with a feasible independent delivery path. Do not invent backlog items or mark blocked work Done. Maintain this historical checkpoint in docs/ only, not downstream template/.
+
+### Historical PR and experiment consolidation — 2026-12-09
+
+Administrative archive, not release, merge, acceptance or cancellation of underlying requirements. Following owner-directed cleanup, eight historical PRs were closed unmerged, with pinned heads and branches retained. Candidate content was checked against the cumulative lineage: #5/#6 are ancestors of #15; #23 previously verified all 18 integration paths; #24, #28 and #29 are successive descendants; the seven changed-file patches of #26 and #29 have identical added/deleted lines (excluding hunk context). The 24 changed paths of #29 versus approved main encompass prior functional paths. These are static integration observations, not evidence of complete runtime equivalence.
+
+| Archived PR | Disposition | Archive receipt |
+|---|---|---|
+| #5 | Superseded by #29; original 0/126 retained | [7543945923](https://github.com/hun186/ai-project-md-template/pull/5#issuecomment-7543945923) |
+| #6 | Superseded by #29; #17 0/8 retained | [7543949196](https://github.com/hun186/ai-project-md-template/pull/6#issuecomment-7543949196) |
+| #15 | Superseded via #23/#29 | [7543951171](https://github.com/hun186/ai-project-md-template/pull/15#issuecomment-7543951171) |
+| #23 | Superseded by #29 | [7543953612](https://github.com/hun186/ai-project-md-template/pull/23#issuecomment-7543953612) |
+| #24 | Superseded by #29; installation evidence gaps retained | [7543966236](https://github.com/hun186/ai-project-md-template/pull/24#issuecomment-7543966236) |
+| #25 | Non-operative research archive, not included in #29; [pinned plan](https://github.com/hun186/ai-project-md-template/blob/0db8b3bfa4a11b88782cc93b3a93a7dbdf123758/docs/PR24_SCOPED_VALIDATION_PLAN.md) and five archived review-source JSON files retained at that SHA | [7543968381](https://github.com/hun186/ai-project-md-template/pull/25#issuecomment-7543968381) |
+| #26 | Superseded by #27 and #29 | [7543970638](https://github.com/hun186/ai-project-md-template/pull/26#issuecomment-7543970638) |
+| #28 | Superseded by #29; preserve branch fix/third-party-framework-install-identity as current #29 base | [7543972942](https://github.com/hun186/ai-project-md-template/pull/28#issuecomment-7543972942) |
+
+Open candidate PRs: #27 and #29 (both Draft/M1 PASS/M2 HOLD). #29 still targets the preserved #28 branch; before any eventual release, evaluate its full cumulative diff against then-approved main and all applicable gates. Do not merge into the archived base or retarget automatically. #30 is the separate maintainer-only checkpoint, not a functional candidate.
+
+Historical experimental issues closed: [#8](https://github.com/hun186/ai-project-md-template/issues/8#issuecomment-7543982109), [#9](https://github.com/hun186/ai-project-md-template/issues/9#issuecomment-7543984139), [#11](https://github.com/hun186/ai-project-md-template/issues/11#issuecomment-7543987925), [#13](https://github.com/hun186/ai-project-md-template/issues/13#issuecomment-7543996996), [#14](https://github.com/hun186/ai-project-md-template/issues/14#issuecomment-7543999182), [#16](https://github.com/hun186/ai-project-md-template/issues/16#issuecomment-7544001310), [#20](https://github.com/hun186/ai-project-md-template/issues/20#issuecomment-7544004332) as completed historical studies, with original scoped limitations and unresolved findings retained. [#10](https://github.com/hun186/ai-project-md-template/issues/10#issuecomment-7543986053) (PREEXISTING) and [#12](https://github.com/hun186/ai-project-md-template/issues/12#issuecomment-7543989828) (TIMEOUT) closed not planned; their original test objectives were not passed. #20 F05 literal enum gap remains. Keep [#17](https://github.com/hun186/ai-project-md-template/issues/17) open for operational acceptance/isolation/attempt-audit blocker (0/8) and [#21](https://github.com/hun186/ai-project-md-template/issues/21) open for unresolved positive-artifact gaps (W01 initialization, W03 semantic/chronology, W04 schema/enforcement; missing ephemeral artifacts). No automatic dispatch or reconstruction/retest solely to recover old evidence. Historical closure does not establish current-HEAD credit. The only open PRs verified after cleanup were #27, #29, #30; only open issues #17 and #21.
+
+No candidate or main ref was rewritten; no branch deletion, merge, deployment, release, new runtime execution, altered gate or denominator. Reopen a historical item only for a concrete independent need. The prior dated checkpoints remain historical; this consolidation supersedes their open-PR tracking status only.
