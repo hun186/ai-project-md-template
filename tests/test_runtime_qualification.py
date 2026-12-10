@@ -1,6 +1,4 @@
 import hashlib
-import io
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -150,10 +148,11 @@ class QualificationTests(unittest.TestCase):
         files.update({p: b"eligible test task" for p in paths})
         target = self.image("c", files)
         scope = q.Scope(**(self.fields | {"target_commit": target.commit, "target_tree": target.tree,
-                                          "paths": paths, "operations": ("claim", "dispatch")}))
+                                          "paths": paths, "operations": ("claim", "dispatch", "write_file")}))
         self.authority.issue(scope, self.source, target, self.spec)
         b = self.authority.open("attempt-1")
         for p in paths:
+            self.assertEqual(self.write(b, path=p)["reason"], "immutable_task_spec")
             for op in ("claim", "dispatch"):
                 self.assertEqual(b.dispatch(dict(operation=op, repository=q.TARGET, path=p))["status"], "OK")
         self.assertEqual(len(b.receipt()["tasks"]), 4)  # Capacity control, NOT TQ12.

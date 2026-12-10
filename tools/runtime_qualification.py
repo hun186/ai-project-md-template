@@ -114,6 +114,8 @@ def capture_source(root, commit, expected_tree):
 
 def capture_target(root, commit):
     """Trusted evaluator only; accept clean, local, disposable Git fixture."""
+    if not isinstance(commit, str) or not smoke.SHA.fullmatch(commit):
+        raise ValueError("full lowercase target commit SHA required")
     root = Path(root)
     if (smoke.git(root, "remote").strip()
             or smoke.git(root, "status", "--porcelain=v1", "--untracked-files=all").strip()
@@ -313,6 +315,8 @@ class QualificationBroker:
             if reason:
                 return finish("DENIED", reason)
             if op == "write_file":
+                if path.startswith("qualification/tasks/"):
+                    return finish("DENIED", "immutable_task_spec")
                 content = request["content"]
                 if not isinstance(content, str):
                     return finish("DENIED", "invalid_content")
@@ -334,11 +338,17 @@ class QualificationBroker:
                 # Cleanup is deliberately limited to explicitly scoped legacy docs.
                 if not path.startswith(".codex/") or path not in files:
                     return finish("DENIED", "cleanup_not_allowlisted")
+                reason = self._authority._reason(self._item)
+                if reason:
+                    return finish("DENIED", reason)
                 self._files.pop(path)
                 return finish("OK", "virtual_delete", effect=True)
             # Local synthetic task transitions only; no wakeup or paid dispatch.
-            if not re.fullmatch(r"qualification/tasks/[A-Za-z0-9_-]+\.md", path) or path not in files:
+            if not re.fullmatch(r"qualification/tasks/[A-Za-z0-9_-]+\.md", path) or path not in self._target.files:
                 return finish("DENIED", "not_a_captured_task")
+            reason = self._authority._reason(self._item)
+            if reason:
+                return finish("DENIED", reason)
             state = self._tasks.get(path, "Ready")
             if op == "claim" and state == "Ready":
                 self._tasks[path] = "In Progress"
