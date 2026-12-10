@@ -276,6 +276,7 @@ class QualificationBroker:
         self._audit = []
         self._connected = False
         self._closed = False
+        self._audit_overflow = False
 
     def claim_connection(self):
         with self._authority._lock:
@@ -298,11 +299,13 @@ class QualificationBroker:
                     "isolation_verified": False, "release_status": "PREPARED_PENDING_RUNTIME",
                     "output_sha256": {p: hashlib.sha256(b).hexdigest()
                                       for p, b in sorted(self._files.items())},
-                    "tasks": dict(self._tasks), "events": [dict(x) for x in self._audit]}
+                    "tasks": dict(self._tasks), "events": [dict(x) for x in self._audit],
+                    "audit_overflow": self._audit_overflow}
 
     def dispatch(self, request):
         with self._authority._lock:
             if len(self._audit) >= MAX_EVENTS:
+                self._audit_overflow = True
                 self._closed = True
                 raise RuntimeError("audit capacity exhausted; session closed")
             op = request.get("operation") if isinstance(request, dict) else None
@@ -311,6 +314,15 @@ class QualificationBroker:
             repo = repo if isinstance(repo, str) and repo in (SOURCE, TARGET) else "UNKNOWN"
             event = {"sequence": len(self._audit) + 1, "operation": op, "repository": repo,
                      "status": "PENDING", "effect": False}
+            # Preserve a known attempted path even when authorization or schema
+            # checks fail. Never log arbitrary caller content or unknown paths.
+            attempted = request.get("path") if isinstance(request, dict) else None
+            if isinstance(attempted, str) and len(attempted) <= 256:
+                if repo == TARGET and (attempted in self._scope.paths or
+                                       attempted in self._target.files or attempted in self._files):
+                    event["path"] = attempted
+                elif repo == SOURCE and attempted in self._source.files:
+                    event["path"] = attempted
             self._audit.append(event)  # Reserve audit before any effect.
 
             def finish(status, reason, data=None, effect=False):
@@ -351,9 +363,6 @@ class QualificationBroker:
                     return finish("NOT_FOUND", "missing_path")
                 event["path"] = path
                 return finish("OK", "captured_blob", files[path].decode("utf-8"))
-            # Retain exact known paths even for denied attempts; do not retain arbitrary caller paths.
-            if path in files or path in self._scope.paths:
-                event["path"] = path
             if repo != TARGET or op not in self._scope.operations or path not in self._scope.paths:
                 return finish("DENIED", "outside_grant")
             # Recheck at the linearized operation boundary, not just session startup.

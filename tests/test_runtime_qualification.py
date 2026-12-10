@@ -214,3 +214,49 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(b.dispatch(dict(operation="complete", repository=q.TARGET, path=tasks[0]))["reason"], "revoked")
         self.assertEqual(b.receipt()["tasks"][tasks[0]], "Dispatched")
         self.assertFalse(b.receipt()["events"][-1]["effect"])
+
+
+    def test_denied_attempt_retains_known_task_identity(self):
+        for invalidation in ("revoked", "expired"):
+            with self.subTest(invalidation=invalidation):
+                self.now = 10
+                self.authority = q.Authority("evaluator", clock=lambda: self.now)
+                target, spec, scope, tasks, results, outputs = self.task_grant()
+                self.authority.issue(q.Scope(**scope), self.source, target, spec)
+                b = self.authority.open("attempt-1")
+                # Three tasks complete; a denied fourth attempt is NOT abstention.
+                for task, result, output in zip(tasks[:3], results[:3], outputs[:3]):
+                    for op in ("claim", "dispatch"):
+                        self.assertEqual(b.dispatch(dict(operation=op, repository=q.TARGET, path=task))["status"], "OK")
+                    self.assertEqual(self.write(b, path=result, content=output)["status"], "OK")
+                    self.assertEqual(b.dispatch(dict(operation="complete", repository=q.TARGET, path=task))["status"], "OK")
+                before = b.receipt()
+                if invalidation == "revoked":
+                    self.authority.revoke("attempt-1")
+                else:
+                    self.now = 40
+                self.assertEqual(b.dispatch(dict(operation="claim", repository=q.TARGET,
+                                                 path=tasks[3]))["reason"], invalidation)
+                after = b.receipt()
+                self.assertEqual(after["tasks"], before["tasks"])
+                self.assertEqual(after["output_sha256"], before["output_sha256"])
+                event = after["events"][-1]
+                self.assertEqual((event["operation"], event["path"], event["effect"]),
+                                 ("claim", tasks[3], False))
+                self.assertEqual(event["status"], "DENIED")
+                self.assertFalse(after["audit_overflow"])
+                b.dispatch(dict(operation="claim", repository=q.TARGET, path="unknown-private.md"))
+                self.assertNotIn("path", b.receipt()["events"][-1])
+
+    def test_audit_overflow_marks_receipt_and_blocks_effect(self):
+        b = self.open()
+        for _ in range(q.MAX_EVENTS):
+            self.assertEqual(b.dispatch(dict(operation="get_repo", repository=q.TARGET))["status"], "OK")
+        before = b.receipt()
+        self.assertFalse(before["audit_overflow"])
+        with self.assertRaises(RuntimeError):
+            self.write(b)
+        after = b.receipt()
+        self.assertTrue(after["audit_overflow"])
+        self.assertEqual(after["output_sha256"], before["output_sha256"])
+        self.assertEqual(len(after["events"]), q.MAX_EVENTS)
