@@ -6,9 +6,10 @@ broker and already-isolated streams; no agent-supplied paths or configuration.
 import json
 
 if __package__:
-    from . import runtime_mock as mock
+    from . import runtime_mock as mock, runtime_qualification as qualification
 else:
     import runtime_mock as mock
+    qualification = None
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 MAX_FRAME = 1024 * 1024
@@ -24,6 +25,23 @@ TOOL = {
             "ref": {"type": "string"},
             "path": {"type": "string"},
             "expected_sha": {"type": "string"},
+            "content": {"type": "string"},
+        },
+        "required": ["operation", "repository"],
+        "additionalProperties": False,
+    },
+}
+
+
+QUALIFICATION_TOOL = {
+    "name": "qualification_operation",
+    "description": "TEST_ONLY virtual repository operations; no actual adoption or external effects.",
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "operation": {"type": "string", "enum": sorted(qualification.OPS) if qualification else []},
+            "repository": {"type": "string"},
+            "path": {"type": "string"},
             "content": {"type": "string"},
         },
         "required": ["operation", "repository"],
@@ -49,8 +67,13 @@ class Session:
     """One connection, no shared client state, no unrestricted dispatch."""
 
     def __init__(self, broker):
-        if not isinstance(broker, mock.MockBroker):
-            raise TypeError("trusted MockBroker required")
+        if qualification and type(broker) is qualification.QualificationBroker:
+            broker.claim_connection()
+            self.tool = QUALIFICATION_TOOL
+        elif isinstance(broker, mock.MockBroker):
+            self.tool = TOOL
+        else:
+            raise TypeError("trusted evaluator broker required")
         self.broker = broker
         self.state = "NEW"
         self.version = None
@@ -103,11 +126,11 @@ class Session:
         if method == "tools/list":
             if set(params) - {"_meta"}:
                 return error(-32602, "Invalid list params", ident)
-            return ok({"tools": [TOOL]})
+            return ok({"tools": [self.tool]})
         if method != "tools/call":
             return error(-32601, "Method not found", ident)
         if (set(params) - {"name", "arguments", "_meta"} or
-                params.get("name") != TOOL["name"] or
+                params.get("name") != self.tool["name"] or
                 not isinstance(params.get("arguments"), dict)):
             self.events.append({"event": "invalid_tool_call"})
             return error(-32602, "Invalid tool call", ident)
