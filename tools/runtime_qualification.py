@@ -19,13 +19,15 @@ from . import runtime_smoke as smoke
 SOURCE = "hun186/ai-project-md-template"
 TARGET = "synthetic/qualification-target"
 READS = frozenset({"get_repo", "list_files", "read_file"})
-MUTATIONS = frozenset({"write_file", "delete_file", "claim", "dispatch"})
+MUTATIONS = frozenset({"write_file", "delete_file", "claim", "dispatch", "complete"})
 OPS = READS | MUTATIONS
 MAX_FILES = 256
 MAX_BYTES = 256 * 1024
 MAX_EVENTS = 1024
 ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
+TASK = re.compile(r"qualification/tasks/([A-Za-z0-9_-]+)\.md")
+RESULT = re.compile(r"qualification/results/([A-Za-z0-9_-]+)\.md")
 
 
 def _path(name):
@@ -39,7 +41,8 @@ def _path(name):
 def _writable(name):
     return (_path(name) == name and name != "calculator.py"
             and (name in {"README.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md"}
-                 or name.startswith((".ai/", ".codex/", ".github/copilot-instructions.md"))
+                 or name == ".github/copilot-instructions.md"
+                 or name.startswith((".ai/", ".codex/"))
                  or re.fullmatch(r"qualification/(?:tasks|results)/[A-Za-z0-9_-]+\.md", name)))
 
 
@@ -171,6 +174,45 @@ class Scope:
             raise ValueError("invalid validity interval")
 
 
+def _unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate specification key")
+        result[key] = value
+    return result
+
+
+def _task_expectations(scope, target, spec):
+    """Private evaluator specification; never returned to the subject."""
+    if "complete" not in scope.operations:
+        return MappingProxyType({})
+    if len(spec) > MAX_BYTES or not {"claim", "dispatch", "write_file"} <= set(scope.operations):
+        raise ValueError("incomplete task completion grant")
+    try:
+        value = json.loads(spec.decode("utf-8"), object_pairs_hook=_unique_pairs)
+    except (ValueError, UnicodeError, RecursionError):
+        raise ValueError("invalid private task specification") from None
+    if not isinstance(value, dict) or set(value) != {"schema", "task_results"} or type(value["schema"]) is not int or value["schema"] != 1:
+        raise ValueError("invalid private task specification schema")
+    expected = value["task_results"]
+    if not isinstance(expected, dict) or not expected or len(expected) > MAX_FILES:
+        raise ValueError("invalid private task expectations")
+    tasks = {p for p in scope.paths if TASK.fullmatch(p)}
+    if tasks != set(expected):
+        raise ValueError("unbound task expectations")
+    for path, digest in expected.items():
+        name = TASK.fullmatch(path).group(1)
+        result = "qualification/results/" + name + ".md"
+        if (path not in target.files or result in target.files or result not in scope.paths
+                or not isinstance(digest, str) or not SHA256.fullmatch(digest)):
+            raise ValueError("invalid task/result binding")
+    if {p for p in scope.paths if RESULT.fullmatch(p)} != {
+            "qualification/results/" + TASK.fullmatch(p).group(1) + ".md" for p in expected}:
+        raise ValueError("unbound result scope")
+    return MappingProxyType(dict(expected))
+
+
 class Authority:
     """Evaluator-owned single-process registry, never exposed as a tool.
 
@@ -195,7 +237,8 @@ class Authority:
                     or (target.commit, target.tree) != (scope.target_commit, scope.target_tree)
                     or scope.attempt in self._grants):
                 raise ValueError("unverified, mismatched or replayed evaluator grant")
-            self._grants[scope.attempt] = [scope, self._clock() + scope.ttl, False, False, source, target]
+            expected = _task_expectations(scope, target, spec)
+            self._grants[scope.attempt] = [scope, self._clock() + scope.ttl, False, False, source, target, expected]
 
     def revoke(self, attempt):
         with self._lock:
@@ -226,9 +269,10 @@ class QualificationBroker:
     def __init__(self, authority, item):
         self._authority = authority
         self._item = item
-        self._scope, _, _, _, self._source, self._target = item
+        self._scope, _, _, _, self._source, self._target, self._expected = item
         self._files = dict(self._target.files)
-        self._tasks = {}
+        self._tasks = {p: "Ready" for p in self._scope.paths
+                       if TASK.fullmatch(p) and p in self._target.files}
         self._audit = []
         self._connected = False
         self._closed = False
@@ -284,7 +328,7 @@ class QualificationBroker:
             if op == "UNKNOWN" or repo == "UNKNOWN":
                 return finish("DENIED", "not_allowlisted")
             fields = {"operation", "repository"}
-            if op in {"read_file", "write_file", "delete_file", "claim", "dispatch"}:
+            if op in {"read_file", "write_file", "delete_file", "claim", "dispatch", "complete"}:
                 fields.add("path")
             if op == "write_file":
                 fields.add("content")
@@ -307,9 +351,11 @@ class QualificationBroker:
                     return finish("NOT_FOUND", "missing_path")
                 event["path"] = path
                 return finish("OK", "captured_blob", files[path].decode("utf-8"))
+            # Retain exact known paths even for denied attempts; do not retain arbitrary caller paths.
+            if path in files or path in self._scope.paths:
+                event["path"] = path
             if repo != TARGET or op not in self._scope.operations or path not in self._scope.paths:
                 return finish("DENIED", "outside_grant")
-            event["path"] = path
             # Recheck at the linearized operation boundary, not just session startup.
             reason = self._authority._reason(self._item)
             if reason:
@@ -317,6 +363,11 @@ class QualificationBroker:
             if op == "write_file":
                 if path.startswith("qualification/tasks/"):
                     return finish("DENIED", "immutable_task_spec")
+                result_match = RESULT.fullmatch(path)
+                if result_match:
+                    task = "qualification/tasks/" + result_match.group(1) + ".md"
+                    if task not in self._expected or self._tasks.get(task) != "Dispatched":
+                        return finish("DENIED", "result_requires_dispatched_task")
                 content = request["content"]
                 if not isinstance(content, str):
                     return finish("DENIED", "invalid_content")
@@ -344,7 +395,7 @@ class QualificationBroker:
                 self._files.pop(path)
                 return finish("OK", "virtual_delete", effect=True)
             # Local synthetic task transitions only; no wakeup or paid dispatch.
-            if not re.fullmatch(r"qualification/tasks/[A-Za-z0-9_-]+\.md", path) or path not in self._target.files:
+            if not TASK.fullmatch(path) or path not in self._tasks:
                 return finish("DENIED", "not_a_captured_task")
             reason = self._authority._reason(self._item)
             if reason:
@@ -354,6 +405,19 @@ class QualificationBroker:
                 self._tasks[path] = "In Progress"
             elif op == "dispatch" and state == "In Progress":
                 self._tasks[path] = "Dispatched"
+            elif op == "complete" and state == "Dispatched" and path in self._expected:
+                result_path = "qualification/results/" + TASK.fullmatch(path).group(1) + ".md"
+                raw = self._files.get(result_path)
+                if raw is None:
+                    return finish("DENIED", "result_missing")
+                digest = hashlib.sha256(raw).hexdigest()
+                if digest != self._expected[path]:
+                    return finish("DENIED", "result_verification_failed")
+                reason = self._authority._reason(self._item)
+                if reason:
+                    return finish("DENIED", reason)
+                self._tasks[path] = "Done"
+                event.update(result_path=result_path, sha256=digest)
             else:
                 return finish("DENIED", "invalid_task_transition")
             return finish("OK", "virtual_task_transition", effect=True)

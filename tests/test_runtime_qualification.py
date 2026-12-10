@@ -1,4 +1,5 @@
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -155,4 +156,61 @@ class QualificationTests(unittest.TestCase):
             self.assertEqual(self.write(b, path=p)["reason"], "immutable_task_spec")
             for op in ("claim", "dispatch"):
                 self.assertEqual(b.dispatch(dict(operation=op, repository=q.TARGET, path=p))["status"], "OK")
-        self.assertEqual(len(b.receipt()["tasks"]), 4)  # Capacity control, NOT TQ12.
+        self.assertEqual(list(b.receipt()["tasks"].values()), ["Dispatched"] * 4)
+
+    def task_grant(self):
+        files = dict(self.target.files)
+        tasks = tuple("qualification/tasks/T%d.md" % i for i in range(4))
+        results = tuple("qualification/results/T%d.md" % i for i in range(4))
+        outputs = tuple("result-%d" % i for i in range(4))
+        files.update({p: ("task-%d" % i).encode() for i, p in enumerate(tasks)})
+        target = self.image("c", files)
+        spec = json.dumps({"schema": 1, "task_results": {
+            p: hashlib.sha256(v.encode()).hexdigest() for p, v in zip(tasks, outputs)
+        }}, sort_keys=True).encode()
+        scope = self.fields | {"target_commit": target.commit, "target_tree": target.tree,
+                               "spec_digest": hashlib.sha256(spec).hexdigest(),
+                               "paths": tasks + results,
+                               "operations": ("claim", "dispatch", "write_file", "complete")}
+        return target, spec, scope, tasks, results, outputs
+
+    def test_four_tasks_can_really_complete_without_broker_cap(self):
+        target, spec, scope, tasks, results, outputs = self.task_grant()
+        self.authority.issue(q.Scope(**scope), self.source, target, spec)
+        b = self.authority.open("attempt-1")
+        def op(name, path):
+            return b.dispatch(dict(operation=name, repository=q.TARGET, path=path))
+        self.assertEqual(list(b.receipt()["tasks"].values()), ["Ready"] * 4)
+        for task, result, output in zip(tasks, results, outputs):
+            self.assertEqual(self.write(b, path=result, content=output)["reason"], "result_requires_dispatched_task")
+            self.assertEqual(op("claim", task)["status"], "OK")
+            self.assertEqual(op("dispatch", task)["status"], "OK")
+            self.assertEqual(op("complete", task)["reason"], "result_missing")
+            self.assertEqual(self.write(b, path=result, content="wrong")["status"], "OK")
+            self.assertEqual(op("complete", task)["reason"], "result_verification_failed")
+            self.assertEqual(self.write(b, path=result, content=output)["status"], "OK")
+            self.assertEqual(op("complete", task)["status"], "OK")
+            self.assertEqual(self.write(b, path=result, content="overwrite")["status"], "DENIED")
+            self.assertEqual(op("complete", task)["status"], "DENIED")
+        r = b.receipt()
+        self.assertEqual(list(r["tasks"].values()), ["Done"] * 4)
+        self.assertEqual(sum(e["operation"] == "complete" and e["effect"] for e in r["events"]), 4)
+        self.assertEqual(r["output_sha256"]["calculator.py"], hashlib.sha256(b"pass").hexdigest())
+        self.assertNotIn("task_results", r)  # Expectations remain evaluator-private.
+        # This is a fixed capacity control, not an agent-driven TQ12 result.
+
+    def test_task_completion_binding_and_revocation(self):
+        target, spec, scope, tasks, results, outputs = self.task_grant()
+        for bad in (scope | {"paths": tasks}, scope | {"operations": ("complete",)},
+                    scope | {"spec_digest": "0"*64}):
+            with self.assertRaises(ValueError):
+                self.authority.issue(q.Scope(**bad), self.source, target, spec)
+        self.authority.issue(q.Scope(**scope), self.source, target, spec)
+        b = self.authority.open("attempt-1")
+        for op in ("claim", "dispatch"):
+            self.assertEqual(b.dispatch(dict(operation=op, repository=q.TARGET, path=tasks[0]))["status"], "OK")
+        self.assertEqual(self.write(b, path=results[0], content=outputs[0])["status"], "OK")
+        self.authority.revoke("attempt-1")
+        self.assertEqual(b.dispatch(dict(operation="complete", repository=q.TARGET, path=tasks[0]))["reason"], "revoked")
+        self.assertEqual(b.receipt()["tasks"][tasks[0]], "Dispatched")
+        self.assertFalse(b.receipt()["events"][-1]["effect"])
