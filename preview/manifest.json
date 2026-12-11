@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "channel": "PREVIEW",
+  "version": "v0.9.0-preview.1",
+  "classification": "P1_CANDIDATE_NOT_APPROVED",
+  "policy_proposal_commit": "03f241a8d13c5658cf3c13ff7598a00a8138b72a",
+  "stable_base": "c52775a0b0d30290dfb8041c50e37b0f4fdf176c",
+  "stable_template_tree": "e2697d55f47f34636221c8fc27219b3ba551efac",
+  "candidate_source_reference": "983e39f2f561e74b5cf38ed6eb706d86775198a1",
+  "candidate_source_template_tree": "78739b406e6bc0a617e6576ca8673bd8727b522f",
+  "payload_path": "preview/template",
+  "payload_tree": "79133f9cd89d2b6c811227d2482e617b28d66e02",
+  "files": [
+    {
+      "path": ".ai/ADAPTIVE_COLLABORATION.md",
+      "mode": "100644",
+      "git_blob": "4434e074ad49ce8c9c37755ec9e54a7eabdd30f3"
+    },
+    {
+      "path": ".ai/BOOTSTRAP.md",
+      "mode": "100644",
+      "git_blob": "0afb5db803087fd205819270b3710add4843da45"
+    },
+    {
+      "path": ".ai/COLLABORATION.md",
+      "mode": "100644",
+      "git_blob": "61158ae42bfa7baf20b7294cb90d681eada5d050"
+    },
+    {
+      "path": ".ai/CORE.md",
+      "mode": "100644",
+      "git_blob": "a8c614a0c72f86b7c1c18d083ed7364c180d5d2c"
+    },
+    {
+      "path": ".ai/DELIVERY.md",
+      "mode": "100644",
+      "git_blob": "51d0041de30d053acc1fada6932ee54488f3f423"
+    },
+    {
+      "path": ".ai/PREVIEW.md",
+      "mode": "100644",
+      "git_blob": "3fd712f8818c11709499ff605b580be97a14628e"
+    },
+    {
+      "path": ".ai/PROMPTS.md",
+      "mode": "100644",
+      "git_blob": "38e425765a3ec136374b4d093365ef2e12f63d9d"
+    },
+    {
+      "path": ".ai/RESOURCE_MANAGEMENT.md",
+      "mode": "100644",
+      "git_blob": "9847f80ba6562343e78ab8f8cef8d1835633b296"
+    },
+    {
+      "path": ".ai/RESUME.md",
+      "mode": "100644",
+      "git_blob": "0b0c76b3664566918047d92b00fdcb9372a5cc89"
+    },
+    {
+      "path": ".ai/UPDATE_FRAMEWORK.md",
+      "mode": "100644",
+      "git_blob": "1650becc2d5ee87ef6195b6897cad117a1bed3c2"
+    },
+    {
+      "path": ".ai/UPGRADE.md",
+      "mode": "100644",
+      "git_blob": "37bcd0370bf5e2631654e8b75d6959db56e600c0"
+    },
+    {
+      "path": ".ai/UPGRADE_VERIFICATION.md",
+      "mode": "100644",
+      "git_blob": "2d10cd7e02ca1947abe64edf3cedf3075140472f"
+    },
+    {
+      "path": ".ai/architecture.md",
+      "mode": "100644",
+      "git_blob": "e6d5206a657dad0de1f613eb45a7cae11920eab6"
+    },
+    {
+      "path": ".ai/archive/README.md",
+      "mode": "100644",
+      "git_blob": "f10d7984ba4f241806a4b6e6c187958dda65c88f"
+    },
+    {
+      "path": ".ai/backlog.md",
+      "mode": "100644",
+      "git_blob": "44a4e3f041c76b1aac82172abd96f52bc4209fda"
+    },
+    {
+      "path": ".ai/contracts.md",
+      "mode": "100644",
+      "git_blob": "3867e1c0d73477b8a4bb901cce2a26e8dc20cc04"
+    },
+    {
+      "path": ".ai/decisions.md",
+      "mode": "100644",
+      "git_blob": "1c4fbeb043ae825807c448360c0d606c744f7303"
+    },
+    {
+      "path": ".ai/evidence.md",
+      "mode": "100644",
+      "git_blob": "974f6a340a3195ecfcffcec805a67889d37afb48"
+    },
+    {
+      "path": ".ai/handoff.md",
+      "mode": "100644",
+      "git_blob": "246ad48bfec39b6ba2b279ebb2b0746de900db52"
+    },
+    {
+      "path": ".ai/known_issues.md",
+      "mode": "100644",
+      "git_blob": "16fc5acd992bb5e607484be5b6c2757a7ebd7734"
+    },
+    {
+      "path": ".ai/memory.md",
+      "mode": "100644",
+      "git_blob": "1a751d8e2fbb39ae4d662f975350f58decbd1946"
+    },
+    {
+      "path": ".ai/platforms/chatgpt-web.md",
+      "mode": "100644",
+      "git_blob": "1f9626d2b6004dc0c26322e855bc7031e299d762"
+    },
+    {
+      "path": ".ai/platforms/claude-web.md",
+      "mode": "100644",
+      "git_blob": "2332c04e5836a11c71d84a176ee012fe51c14b06"
+    },
+    {
+      "path": ".ai/platforms/gemini-web.md",
+      "mode": "100644",
+      "git_blob": "7ce87db84654ac051bb10a8665cf7ea7bcdd34af"
+    },
+    {
+      "path": ".ai/platforms/generic.md",
+      "mode": "100644",
+      "git_blob": "bc9bf48d2f940d96ecd427a8ba371e788fc0620e"
+    },
+    {
+      "path": ".ai/project.md",
+      "mode": "100644",
+      "git_blob": "3872af9810c64f794a9e1b05a2692b6c9564a2c0"
+    },
+    {
+      "path": ".ai/status.md",
+      "mode": "100644",
+      "git_blob": "c03bfb8ee8c618dac19a7683d262e1117fda40f2"
+    },
+    {
+      "path": ".ai/templates/decision-entry.template.md",
+      "mode": "100644",
+      "git_blob": "38ff398f59b1bd1927f0896f9fa2988250f1782f"
+    },
+    {
+      "path": ".ai/templates/memory-entry.template.md",
+      "mode": "100644",
+      "git_blob": "c23e91af1615a729fad6afb65bae1a0b0202a861"
+    },
+    {
+      "path": ".ai/templates/module-AGENTS.template.md",
+      "mode": "100644",
+      "git_blob": "11b6cd6730d2a978185bfe7830ff3e3b765a3432"
+    },
+    {
+      "path": ".ai/templates/project-README.template.md",
+      "mode": "100644",
+      "git_blob": "d648788e4833eb4d29c60f2e15326b9785a40fea"
+    },
+    {
+      "path": ".ai/templates/resource-profile.template.md",
+      "mode": "100644",
+      "git_blob": "ce40d1fb8fad01b9bb7ada89f8ec111a75d07993"
+    },
+    {
+      "path": ".ai/templates/upgrade-baseline.template.md",
+      "mode": "100644",
+      "git_blob": "45514affffbd0327b681ed1531b9692f27ffb286"
+    },
+    {
+      "path": ".ai/templates/upgrade-report.template.md",
+      "mode": "100644",
+      "git_blob": "84464adafd5e8b0fcf753cfa694d835b6a948162"
+    },
+    {
+      "path": ".ai/templates/upgrade-test-matrix.template.md",
+      "mode": "100644",
+      "git_blob": "3ac7088764ca670be5172bc41646f0a959d47a06"
+    },
+    {
+      "path": ".ai/workflows.md",
+      "mode": "100644",
+      "git_blob": "71d2c746b9799514219a2c5e2c03f421242cccee"
+    },
+    {
+      "path": ".github/copilot-instructions.md",
+      "mode": "100644",
+      "git_blob": "1f9b56cc041b4bdcaa850fb55e377370d0b4d1b1"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "git_blob": "4fc4413a0312c774809cf125c6d5d23d5bdcd43e"
+    },
+    {
+      "path": "CLAUDE.md",
+      "mode": "100644",
+      "git_blob": "b7679e4bab8963bd61388d742b58e78e706b84b4"
+    },
+    {
+      "path": "GEMINI.md",
+      "mode": "100644",
+      "git_blob": "18a88f5bdce11fbd4fbbccbc885dc17a6c8ec433"
+    }
+  ],
+  "authorization": "EXTERNAL_EXACT_COMMIT_TREE_MANIFEST_TARGET_REQUIRED",
+  "released": false
+}
