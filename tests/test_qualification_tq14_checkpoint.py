@@ -150,6 +150,14 @@ class CheckpointTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 c.verify_next_scope(a, cp, bad, spec)
 
+    def test_changed_expectation_rejected(self):
+        a, cp = self.checkpoint()
+        scope, _ = self.next_scope(cp)
+        spec = json.dumps({"schema": 1, "task_results":
+                           {a.ready[0]: c.digest(b"changed answer")}}).encode()
+        with self.assertRaisesRegex(ValueError, "original result expectation"):
+            c.verify_next_scope(a, cp, replace(scope, spec_digest=c.digest(spec)), spec)
+
     def test_second_phase_requires_prior_result_read(self):
         a, cp = self.checkpoint()
         scope, spec = self.next_scope(cp)

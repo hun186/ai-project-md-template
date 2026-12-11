@@ -29,6 +29,7 @@ class Phase:
     files: object
     done: tuple
     ready: tuple
+    expected: object
 
 
 def verify_phase(broker, *, phase, required_reads):
@@ -117,7 +118,8 @@ def verify_phase(broker, *, phase, required_reads):
     for path, (i, sha) in last_write.items():
         require(last_read.get(path, 0) > i and sha == digest(files[path]),
                 "final readback or digest missing")
-    return Phase(scope, MappingProxyType(files), tuple(sorted(done)), tuple(sorted(ready)))
+    return Phase(scope, MappingProxyType(files), tuple(sorted(done)), tuple(sorted(ready)),
+                 MappingProxyType(expected))
 
 
 def materialize_checkpoint(root, broker, *, required_reads):
@@ -163,5 +165,6 @@ def verify_next_scope(a, checkpoint, scope, spec):
             "continuation scope mismatch")
     require(type(spec) is bytes and digest(spec) == scope.spec_digest,
             "continuation spec mismatch")
-    q._task_expectations(scope, checkpoint, spec)
+    expected = q._task_expectations(scope, checkpoint, spec)
+    require(dict(expected) == {task: a.expected[task]}, "original result expectation mismatch")
     return True
