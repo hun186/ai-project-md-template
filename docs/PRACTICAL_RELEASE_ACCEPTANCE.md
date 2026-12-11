@@ -44,3 +44,6 @@ E2E-01：以明確「安裝 AARM」辨識對象，在專用測試 repo 依 TEST_
 
 ### 實測目標重用（2026-12-11）
 Owner 選擇既有私有 hun186/sandbox-repo，不另建 repo。僅三個明確核准 aarm/e2e-* 分支（精確名稱見 PRACTICAL_TEST_ENTRY.md），保留 main、pr29/* 及唯讀 Todo 基準。E2E-01/02 使用新增 Todo 產品，E2E-03 重用既有舊 Codex/Calculator 基準；均屬同一小型沙箱，原三組功能斷言不減少。目標修改需重新審查候選，不沿用舊 HEAD CI/Review；準備不算 E2E，正式授權未生效。
+
+### 獨立審查修正（owner 轉交）
+固定 ba66858b36828b4eb0dcdc0f0ecce908bd9583c8：精簡發布政策 PASS、分支設計 PASS、試用契約與 Log 清檔 FAIL、整體 BLOCKED。依三項具體 finding 修正 CORE T_SOURCE/T_ADOPTED/T_CONFIG 實際路由、E2E-03 唯一本地候選與原遠端寫入禁令、Log 最終路徑與待刪分檔摘要覆蓋驗證。E2E-01/02 自動移除 active 原檔與到期清檔關閉；E2E-03 僅核准 synthetic fixture 驗證封存中斷、最終讀回失敗、摘要貢獻缺漏、未結 Bug 可讀證據及正常清檔，不刪真實紀錄。原三組分母不變。修正後須適用獨立複審與當前 owner 精確綁定核准；先前 PASS 不移作新 HEAD 整體 PASS。E2E 0/3。

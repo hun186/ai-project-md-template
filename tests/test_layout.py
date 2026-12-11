@@ -304,5 +304,41 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("ARPM1:", (ROOT / ".ai/ADAPTIVE_COLLABORATION.md").read_text(encoding="utf-8"))
 
 
+    def test_practical_trial_predicates_at_routes_and_steps(self):
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        for token in ("T_SOURCE", "T_ADOPTED", "T_CONFIG",
+                      "普通安裝未批准來源負例不可進入例外", "E2E-01 與 E2E-02 關閉"):
+            self.assertIn(token, core)
+        for label, tokens in (("AI 資源設定／能力探索", ("T_ADOPTED", "T_CONFIG")),
+                              ("協作任務", ("T_ADOPTED", "T_CONFIG"))):
+            route = next(line for line in core.splitlines() if line.startswith("- **" + label + "**"))
+            for token in tokens:
+                self.assertIn(token, route)
+        for name, tokens in (("BOOTSTRAP", ("T_SOURCE", "T_ADOPTED")),
+                             ("UPGRADE", ("T_SOURCE", "T_ADOPTED")),
+                             ("UPDATE_FRAMEWORK", ("T_SOURCE", "T_ADOPTED")),
+                             ("RESOURCE_MANAGEMENT", ("T_ADOPTED", "T_CONFIG")),
+                             ("ADAPTIVE_COLLABORATION", ("T_ADOPTED", "T_CONFIG"))):
+            text = (ai / (name + ".md")).read_text(encoding="utf-8")
+            for token in tokens:
+                self.assertIn(token, text, name)
+
+    def test_practical_migration_and_log_removal_boundaries(self):
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        for token in ("該分支就是唯一候選工作線", "不 push", "禁止遠端寫入",
+                      "獨立本地副本", "禁止另建 repo", "摘要來源貢獻缺漏"):
+            self.assertIn(token, entry)
+        self.assertNotIn("在另一候選分支", entry)
+        seed = (ROOT.parent / "examples/todo-cli/README.md").read_text(encoding="utf-8")
+        self.assertIn("do not create another repository", seed)
+        log = (ROOT / ".ai/FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        for token in ("從最終封存路徑重新開啟", "原始位元組 SHA-256、事件數",
+                      "待刪分檔原始 SHA-256", "該檔所有事件已納入摘要",
+                      "來源貢獻缺漏/不明一律保留原檔", "仍可讀且可驗證的保留證據",
+                      "E2E-01/02 禁止自動移除", "不動真實活動紀錄"):
+            self.assertIn(token, log)
+
+
 if __name__ == "__main__":
     unittest.main()
