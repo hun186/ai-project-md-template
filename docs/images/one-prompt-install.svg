@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1080" viewBox="0 0 340 540" role="img" aria-labelledby="title desc">
+  <title id="title">真正的一句話安裝流程</title>
+  <desc id="desc">使用者直接要求安裝及中央 GitHub 連結。代理人驗證正式來源、目標專案及權限。新專案導入初始化，舊框架保全式遷移，已安裝只唯讀版本查核。依適用驗收及必要核准回報結果；候選版本尚待實機驗收。</desc>
+  <rect width="340" height="540" rx="9" fill="#ffffff"/>
+  <g font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle" fill="#202b3a">
+    <rect x="25" y="5" width="290" height="46" rx="8" fill="#e7f0fc" stroke="#377bc6"/>
+    <text x="170" y="23" font-size="14" font-weight="bold">安裝 ＋ GitHub 連結</text>
+    <text x="170" y="39" font-size="10">使用者唯一需要下達的安裝指令</text>
+    <path d="M170 51 V70" stroke="#748092" fill="none"/>
+    <rect x="45" y="70" width="250" height="38" rx="5" fill="#f4f6f8" stroke="#aab3bf"/>
+    <text x="170" y="85" font-size="11" font-weight="600">讀取正式來源及框架安裝入口</text>
+    <text x="170" y="99" font-size="10">辨識目標專案、權限與版本</text>
+    <path d="M170 108 V124" stroke="#748092" fill="none"/>
+    <path d="M170 124 L269 156 L170 188 L71 156 Z" fill="#fbf4e4" stroke="#b98526"/>
+    <text x="170" y="153" font-size="12" font-weight="600">辨識現有</text>
+    <text x="170" y="167" font-size="12" font-weight="600">框架狀態</text>
+    <path d="M71 156 H54 V209 M170 188 V209 M269 156 H286 V209" stroke="#748092" fill="none"/>
+    <rect x="3" y="209" width="102" height="69" rx="6" fill="#eaf6ef" stroke="#20845a"/><text x="54" y="226" font-size="11" font-weight="600">全新專案</text><text x="54" y="245" font-size="10.5">導入框架</text><text x="54" y="260" font-size="10.5">自動初始化</text>
+    <rect x="119" y="209" width="102" height="69" rx="6" fill="#eaf6ef" stroke="#20845a"/><text x="170" y="226" font-size="11" font-weight="600">既有舊框架</text><text x="170" y="245" font-size="10.5">保全式遷移</text><text x="170" y="260" font-size="10.5">知識整合</text>
+    <rect x="235" y="209" width="102" height="69" rx="6" fill="#eaf6ef" stroke="#20845a"/><text x="286" y="226" font-size="11" font-weight="600">已安裝</text><text x="286" y="245" font-size="10.5">唯讀版本查核</text><text x="286" y="260" font-size="10.5">不重複安裝</text>
+    <path d="M54 278 V294 H170 M170 278 V310 M286 278 V294 H330 V489 H295" stroke="#748092" fill="none"/>
+    <rect x="45" y="310" width="250" height="28" rx="5" fill="#f4f6f8" stroke="#aab3bf"/><text x="170" y="328" font-size="11">建立及整合跨平台代理人入口</text><path d="M170 338 v10" stroke="#748092" fill="none"/>
+    <rect x="45" y="348" width="250" height="28" rx="5" fill="#f4f6f8" stroke="#aab3bf"/><text x="170" y="366" font-size="11">建立專案知識、記憶與開發狀態</text><path d="M170 376 v10" stroke="#748092" fill="none"/>
+    <rect x="45" y="386" width="250" height="28" rx="5" fill="#f4f6f8" stroke="#aab3bf"/><text x="170" y="404" font-size="11">自動檢查、驗收及必要修正</text><path d="M170 414 v10" stroke="#748092" fill="none"/>
+    <rect x="45" y="424" width="250" height="28" rx="5" fill="#f4f6f8" stroke="#aab3bf"/><text x="170" y="442" font-size="11">必要時取得正式切換核准</text><path d="M170 452 v10" stroke="#748092" fill="none"/>
+    <rect x="45" y="462" width="250" height="53" rx="7" fill="#e3f4e9" stroke="#20845a"/>
+    <text x="170" y="482" font-size="13" font-weight="bold">回報實際安裝與驗收結果</text>
+    <text x="170" y="500" font-size="11" fill="#176841">完成後，日常只需說「繼續」</text>
+    <text x="170" y="530" font-size="9" fill="#647080">目標流程｜必要權限與驗收受阻時停止並回報</text>
+  </g>
+</svg>
