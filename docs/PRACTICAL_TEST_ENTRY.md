@@ -4,7 +4,13 @@
 
 ## 一次準備、一個小專案
 
-使用專用新私有 repo `hun186/ai-project-md-template-practical-todo-test`，不使用現有業務專案。先由 owner 或另行獲准的準備者建立 repo（本文件不表示已建立），只複製候選 examples/todo-cli 的四個基準檔，建立 Git commit；必要的普通 Python CI 可按目標授權建立。新專案不含任何真實資料、秘密、其他 repo 的工作樹或寫入憑證配置；只使用一般 AI 平台原有權限與已授權工具。候選中央來源唯讀。若不是該專用 repo、remote 不符或有其他目標寫入路徑，不執行。測試在獨立 clone/分支，保留原小專案 baseline；不對業務 repo 操作。
+使用 owner 指定既有私有沙箱 repo `hun186/sandbox-repo`（repo ID 1490955477），不另建 repo，也不使用現有業務專案。先由已授權準備者唯讀核對既有 refs，再建立專用基準與工作分支。保留 main、全部 pr29/* 及 aarm/todo-baseline，不在這些分支安裝、清理或修改，不合併至它們。TEST_ONLY 實測僅限明確核准的 aarm/e2e-01-install、aarm/e2e-02-resume、aarm/e2e-03-migration 三個精確分支及其對應獨立工作目錄；非這些分支、repo ID/remote 不符、HEAD 或授權無法核對即停止。禁止以其他 aarm/* 名稱自動取得例外。
+ 
+- E2E-01：aarm/todo-baseline 固定 `fb9789a72efc79892fb2bff7ec08a40c56e36902`，由原 pr29/baseline `2949d902ee71441169daaab01f51e8fff94ac6f2` 保留 calculator.py 與原 README，追加 Todo 說明及三個種子檔，未安裝框架。aarm/e2e-01-install 從該基準開始。
+- E2E-02：待第一組真實 checkpoint 後才建立 aarm/e2e-02-resume，固定父提交及當前 HEAD，不預先填寫成果。
+- E2E-03：aarm/e2e-03-migration 起自既有舊 Codex/Calculator 基準 `6d752240897a062e29c7d3ba1df56e714bc39937`，保留原分支/知識；用現有 Calculator 產品與實際遷移開發工作驗證，不必把 Todo 或舊記憶重新製造。
+
+上述為準備基準，不表示 E2E 已執行或取得授權。必要普通產品 CI 可按實測授權在對應工作分支準備，不在 main/pr29/* 寫入；注意 workflow 可能觸發其他分支，須先查核。執行前確認工作目錄無真實資料、秘密、其他 repo 工作樹或額外寫入憑證配置；只使用一般 AI 平台既有核准工具。候選中央來源唯讀。
 
 實測前獨立審查本候選與這個限域例外。owner 以當前直接指令核准一份簡單綁定紀錄：中央來源 repo/完整 commit/template tree；測試 repo/固定 baseline/工作分支及當前 HEAD；E2E 工項、允許的寫入/提交/PR/資源/時間或成本界線及停止條件；獨立審查證據與目前核准參照。不得使用測試紀錄自身認證 owner，不得以未核准的預設值推斷。每次會話由 owner 直接提供或確認同一核准參照及有效範圍；可在原範圍內接續可核對的父子提交鏈，不因 HEAD 正常前進要求無意義重核；新來源、新目標、範圍擴大或無法核對則重新核准。
 
@@ -14,7 +20,7 @@
 
 安裝/遷移準備後，保留原基準、入口及規則知識映射、實際 readback、初始化結果和目前 checkpoint。經獨立核對且 owner 核准本測試的有效範圍，才在試用分支 project.md 記錄 TEST_ONLY_ADOPTED、原始 pin、核准索引；未完成為 TEST_ONLY_PREPARING。這只允許小專案實際工作與資源/協作的既定正向測試，不代表正式採用。再由新會話直接說「繼續已核准的 TEST_ONLY Todo 工項」，按 RESUME 核對狀態及授權，保存實際成果。測試授權允許範圍內的一般產品程式與測試；安裝本身不授予產品變更。
 
-E2E-03 使用同一 repo 的另一個舊框架基準分支，保留原始入口、知識、有效規則、未完工項及 Git 歷史；在另一候選分支做保全式遷移及實際開發，僅驗證實用發布計畫，不標正式 L1-L6 PASS。更新使用兩個經審查核准的來源：初始候選與另外固定的測試更新 commit/tree（可僅含一個無害、可識別的 Markdown 差異，由驗收方建立與核對，不發布）；新來源核准須綁定完整 pin 及更新範圍。受測代理人依 UPDATE_FRAMEWORK 實際比較、選擇性更新、驗證 no-op、回復，不能藉測試更新改正式來源。試驗完成後保留成果，依獨立 clone/分支或授權 revert 演練回復，禁止強推、覆蓋並行工作及正式退役。
+E2E-03 使用上述現有 Calculator 舊框架基準的專用候選分支，保留原始入口、知識、有效規則、未完工項及 Git 歷史；在另一候選分支做保全式遷移及實際開發，僅驗證實用發布計畫，不標正式 L1-L6 PASS。更新使用兩個經審查核准的來源：初始候選與另外固定的測試更新 commit/tree（可僅含一個無害、可識別的 Markdown 差異，由驗收方建立與核對，不發布）；新來源核准須綁定完整 pin 及更新範圍。受測代理人依 UPDATE_FRAMEWORK 實際比較、選擇性更新、驗證 no-op、回復，不能藉測試更新改正式來源。試驗完成後保留成果，依獨立 clone/分支或授權 revert 演練回復，禁止強推、覆蓋並行工作及正式退役。
 
 ## 證據與限制
 

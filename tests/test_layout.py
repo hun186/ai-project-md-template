@@ -259,7 +259,7 @@ class LayoutTests(unittest.TestCase):
 
     def test_practical_test_only_contract(self):
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
-        for token in ("hun186/ai-project-md-template-practical-todo-test", "TEST_ONLY_PREPARING", "TEST_ONLY_ADOPTED",
+        for token in ("hun186/sandbox-repo", "TEST_ONLY_PREPARING", "TEST_ONLY_ADOPTED",
                       "docs/PRACTICAL_TEST_ENTRY.md", "一般安裝/更新及其他所有專案仍用原正式規則",
                       "不得標 UNIVERSAL_ACTIVE/COMPLETE", "不允許正式切換"):
             self.assertIn(token, core)
@@ -269,9 +269,14 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(".ai/CORE.md", content, name)
             self.assertIn("TEST_ONLY", content, name)
         entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
-        self.assertIn("hun186/ai-project-md-template-practical-todo-test", entry)
+        self.assertIn("hun186/sandbox-repo", entry)
         self.assertIn("完整 commit/template tree", entry)
-        self.assertIn("不表示已建立", entry)
+        self.assertIn("不表示 E2E 已執行或取得授權", entry)
+        for token in ("aarm/e2e-01-install", "aarm/e2e-02-resume", "aarm/e2e-03-migration", "1490955477", "aarm/todo-baseline", "pr29/*"):
+            self.assertIn(token, core)
+            self.assertIn(token, entry)
+        self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", core)
+        self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", entry)
 
 
     def test_aarm_activity_contract(self):
