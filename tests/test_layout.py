@@ -340,5 +340,27 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, log)
 
 
+    def test_aarm_local_self_check_contract(self):
+        ai = ROOT / ".ai"
+        repo = ROOT.parent
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        route = next(line for line in core.splitlines()
+                     if line.startswith("- **框架運作自檢／效益分析**"))
+        for token in ("FRAMEWORK_LOG.md", "唯讀", "不自動修復或上傳"):
+            self.assertIn(token, route)
+        section = log.split("## 專案自主自檢與效益分析", 1)[1]
+        for token in ("不需中央 repo", "最近 7 天 UTC", "Cloud 新 checkout",
+                      "沒有 Log 不證明沒有作動", "零寫入", "不推算 Token",
+                      "agent_reported", "independently_verified",
+                      "非敏感中央問題回報提詞", "非寫入或修正授權"):
+            self.assertIn(token, section)
+        for path in (repo / "README.md", repo / "docs/FRAMEWORK_USAGE.md",
+                     ai / "PROMPTS.md"):
+            body = path.read_text(encoding="utf-8")
+            for token in ("具體幫了什麼忙", "整理 AARM 問題回報提詞"):
+                self.assertIn(token, body, str(path))
+
+
 if __name__ == "__main__":
     unittest.main()

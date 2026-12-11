@@ -27,5 +27,7 @@ Always specify repository if not already bound. Use platform entry then CORE.md.
 
 ## AARM 名稱與活動紀錄
 - 「安裝 AARM／更新 AARM／檢查 AARM」：AARM = Adaptive AI Resource Management（hun186/ai-project-md-template），依 CORE 原路由，不改 ARPM schema。
-- 「檢查 AARM Log／驗收 AARM 作動情況」依 .ai/FRAMEWORK_LOG.md 唯讀查核已授權紀錄，不安裝、不更新、不清檔；中央按 docs/AARM_FIELD_ACCEPTANCE.md 查核指定專案。
+- 「檢查 AARM Log／驗收 AARM 作動情況／做一下 AI 框架的 Log 分析」依 .ai/FRAMEWORK_LOG.md 專案自主自檢與效益分析唯讀查核已授權紀錄；只掛載當前專案即可，不安裝、不更新、不清檔；中央按 docs/AARM_FIELD_ACCEPTANCE.md 查核指定專案。
+- 「AARM 具體幫了什麼忙」：按實際事件與產物說明觀測成果、證據類型、缺口，不把自述或規範存在當成功，不虛構節省數字。
+- 「整理 AARM 問題回報提詞」：產出可由使用者帶回中央的非敏感摘要，不自行開 Issue/PR、外傳或修正。
 - 「啟用 AARM Log／設定保留期限」依 .ai/FRAMEWORK_LOG.md 明確核准儲存、模式、寫入/到期清理權限；不授權外傳或修改其他 repo。

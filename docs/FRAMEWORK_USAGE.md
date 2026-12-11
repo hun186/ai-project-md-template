@@ -1,6 +1,6 @@
 # 完整使用指南與維護參考
 跨平台 AI 代理人共用工作規範、專案知識與交接範本。Markdown-first、Agent-driven、Platform-independent。開發中，平台實機驗收待完成。
-[返回極簡使用指南](../README.md)
+[返回使用指南](../README.md)
 
 ## 完整使用情境
 推薦三個核心口令：**安裝・更新・繼續**。先明確綁定目標專案及本框架；沒有框架知識的新會話可從中央 README 取得安裝協定；目標專案不明時補充 repo。口令是自然語意入口，不是 Shell 安裝器。
@@ -14,6 +14,9 @@
 | 維護可用 AI 資源（選用） | 初始化／更新／匯入 AI 資源設定（與框架更新不同） |
 | 跨 Agent 任務（選用） | 執行本專案協作任務（僅已核准範圍） |
 | 日常開發、切換 AI 平台 | 繼續（指定 repo，若尚未綁定） |
+| 專案自主自檢 | 做一下 AI 框架的 Log 分析（唯讀） |
+| 查看框架實際貢獻 | AARM 具體幫了什麼忙（唯讀） |
+| 提供中央診斷摘要 | 整理 AARM 問題回報提詞（唯讀、使用者手動轉交） |
 
 ## 使用方式
 1. 將已核准版本的 template/ 內容（含隱藏目錄）複製至新專案根目錄；既有專案先逐檔比較，不覆寫原有內容。也可直接要求具備 GitHub 讀寫能力的代理人完成。
@@ -47,3 +50,7 @@ Codex: AGENTS.md；Claude Code: CLAUDE.md；Gemini CLI: GEMINI.md；Copilot: .gi
 
 ## AARM 自然語意別名與 Log
 AARM（Adaptive AI Resource Management）識別整體框架，ARPM 保持資源子模組及相容 schema。「安裝 AARM」「更新 AARM」「檢查 AARM」沿用原路由；「分析指定專案 AARM Log」只查核、不更新。詳見 [活動紀錄](../template/.ai/FRAMEWORK_LOG.md) 與 [中央實用驗收](AARM_FIELD_ACCEPTANCE.md)。Log 需明確核准儲存、保留及清檔範圍；預設不提交原始紀錄、不跨 repo 自動傳輸。
+
+### 專案自檢、效益報告與中央改善
+
+目標專案已採用具備自檢規範的版本時，只需在該專案對話中要求分析 AARM 作動或實際幫助，按 [專案自主自檢與效益分析](../template/.ai/FRAMEWORK_LOG.md#專案自主自檢與效益分析) 執行。預設最近 7 天 UTC，亦可指定期間；按當時有效版本查核實際事件與 Git/產品證據，區分自述、觀測與獨立驗證。原始 Log 預設不進 Git；新的 Cloud checkout 未必有舊本地 Log，缺口須明示。分析不寫入、不清檔、不更新。只有另行核准才保存安全摘要。使用者可將非敏感問題回報提詞帶到中央 repo，由中央按 [實用驗收與改善](AARM_FIELD_ACCEPTANCE.md) 做診斷；修正中央與更新目標各需當前授權。不必掛載兩個 repo，不需要新服務。
