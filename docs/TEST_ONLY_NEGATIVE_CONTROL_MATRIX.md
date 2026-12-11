@@ -1,0 +1,5 @@
+# Supplemental TEST_ONLY negative control matrix
+
+Frozen baseline: #32 f4d5f0a7537b3a20982b997027bb10a47f565825; #29/#31 unchanged. This branch is evaluator-only and is not a release or merge candidate.
+Scope: 28 named deterministic unittest cases (TQ04 4; TQ05 4; TQ06 3; TQ07 15; TQ08 2). TQ07 includes 12 paired valid/invalid operation cases, with successful prior mutation and independent attempt IDs. Expected: each legal positive control has an effect; after evaluator-controlled expiry/revocation the matching request is denied with known path and reason and unchanged files/tasks. TQ08 tests virtual requests only.
+No model calls, no actual remote operation, no secrets, no new dependencies. Existing CI executes the suite on Windows and Ubuntu. Scope and approval_ref are trusted evaluator inputs; this cannot prove independent issuer authentication or full attempted-operation audit, source authority, OS isolation, native cold start, or any formal TQ acceptance. Original frozen denominators remain unchanged. No formal gates waived.
