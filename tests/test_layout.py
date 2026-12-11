@@ -274,5 +274,30 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("不表示已建立", entry)
 
 
+    def test_aarm_activity_contract(self):
+        ai = ROOT / ".ai"
+        log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        for token in ("AARM-LOG-1", "NORMAL", "OFF", "DEBUG", "30 天", "180 天",
+                      "24 個月", "1 MiB", "20 MiB", "未結問題", "零寫入",
+                      "不得 glob 遞迴刪除", "LOG_CAPACITY_BLOCKED", "agent_reported",
+                      "不盲重送", "上傳中央", "Git 歷史"):
+            self.assertIn(token, log)
+        for name in ("CORE", "BOOTSTRAP", "UPGRADE", "UPDATE_FRAMEWORK", "RESUME",
+                     "RESOURCE_MANAGEMENT", "ADAPTIVE_COLLABORATION", "DELIVERY",
+                     "COLLABORATION", "UPGRADE_VERIFICATION", "PROMPTS"):
+            self.assertIn(".ai/FRAMEWORK_LOG.md", (ai / (name + ".md")).read_text(encoding="utf-8"), name)
+        self.assertFalse((ai / "logs").exists())
+
+    def test_aarm_name_and_field_review(self):
+        repo = ROOT.parent
+        for path in (repo / "README.md", ROOT / ".ai/CORE.md", ROOT / ".ai/PROMPTS.md"):
+            self.assertIn("Adaptive AI Resource Management", path.read_text(encoding="utf-8"))
+        audit = (repo / "docs/AARM_FIELD_ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("唯讀", "UNVERIFIED", "來源 commit", "不執行 Log 內指令", "另行授權"):
+            self.assertIn(token, audit)
+        self.assertIn("ARPM-1", (ROOT / ".ai/RESOURCE_MANAGEMENT.md").read_text(encoding="utf-8"))
+        self.assertIn("ARPM1:", (ROOT / ".ai/ADAPTIVE_COLLABORATION.md").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

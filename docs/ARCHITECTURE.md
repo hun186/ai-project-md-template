@@ -12,3 +12,6 @@ Platform native entry files route to a single template/.ai core. Web agents use 
 Owner clarified that upgrading is a one-time move from a service-specific framework, not a recurring version update. Already adopted universal projects return read-only status on upgrade. Optional updates require explicit intent, selective integration and risk-based acceptance; changing agent services only requires resuming work.
 
 2026-12-04: owner approved natural-language framework maintenance routing. Supersedes the earlier exact-command routing only: generic upgrade/update on adopted universal projects routes to selective updates, explicit migration-only remains read-only, check-only never writes, and ambiguous legacy/no-framework requests cannot grant migration/bootstrap authority. Preserve migration/update boundaries, six-layer gates, explicit authorization, and external resume-prompt independence.
+
+## AARM observability
+AARM is the framework identity; ARPM remains the resource-management protocol. FRAMEWORK_LOG.md is a shared authorized activity-log contract, separate from canonical memory and evidence. No daemon or mandatory runtime; history is never mandatory context. Central AARM_FIELD_ACCEPTANCE.md is maintainer-only, read-only field review and scoped bug-fix workflow, not downstream payload or automatic telemetry.

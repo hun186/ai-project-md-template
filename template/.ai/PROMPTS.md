@@ -24,3 +24,8 @@ Always specify repository if not already bound. Use platform entry then CORE.md.
 
 ## 條件式 Auto-Merge（選用，須由使用者明確下達）
 本次授權範圍：指定 Repository 與一般低風險工項；單輪上限：由使用者指定。符合 .ai/DELIVERY.md 所有適用 Gate 才允許自動合併；不得跳過獨立審查、CI、安全或分支保護。未授權、高風險或證據不足即停止合併並回報。未指定上限時以單一工項為限。
+
+## AARM 名稱與活動紀錄
+- 「安裝 AARM／更新 AARM／檢查 AARM」：AARM = Adaptive AI Resource Management（hun186/ai-project-md-template），依 CORE 原路由，不改 ARPM schema。
+- 「檢查 AARM Log／驗收 AARM 作動情況」依 .ai/FRAMEWORK_LOG.md 唯讀查核已授權紀錄，不安裝、不更新、不清檔；中央按 docs/AARM_FIELD_ACCEPTANCE.md 查核指定專案。
+- 「啟用 AARM Log／設定保留期限」依 .ai/FRAMEWORK_LOG.md 明確核准儲存、模式、寫入/到期清理權限；不授權外傳或修改其他 repo。

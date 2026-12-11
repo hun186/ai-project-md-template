@@ -31,3 +31,6 @@
 ## D. 報告、核准及回復
 依 .ai/templates/upgrade-report.template.md 自動產生報告，提供來源/目標/候選 SHA、測試環境、覆蓋分子分母、每層結果、差異、證據、限制、保留/清理清單、回復方案、建議及人工決策。未通過時標記 BLOCKED 或 PREPARED_PENDING_RUNTIME，不要求人核准跳過。通過 L1-L5 且清理預檢通過才標記 READY_FOR_APPROVAL，停在人工閘門，不能自行核准。升級指令只允許候選準備與隔離測試清理，不授權正式切換；一般 Auto-Merge 授權不適用此高風險遷移。
 人工核准須綁定目標 repo、baseline SHA、候選 SHA、報告版本及正式退役/合併範圍；拒絕或要求修正則保留舊版，重新驗證後再提交報告。候選或基準變動須重驗及重新核准，不能以舊同意替代。核准後依 .ai/UPGRADE.md 與 .ai/DELIVERY.md 完成交付，在正式分支用新會話重測必要 smoke cases；若失敗，停止後續變更，保留證據，依 Git 基準及核准回復方案提出或執行安全 revert（須有相應授權），不可 reset/force-push 或覆蓋並行工作。只有正式切換、清理及最終 smoke 均成功才標記 COMPLETE。將必要報告與證據索引持久化，歷史資料按需載入，避免生成平行權威記憶。
+
+## AARM 活動紀錄
+依 .ai/FRAMEWORK_LOG.md 記錄必要驗收結果與證據索引；Log 自述不能抵扣實機證據、六層驗收或正式核准。

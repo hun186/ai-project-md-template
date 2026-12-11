@@ -36,3 +36,6 @@
 | Branch | 無衝突、符合保護規則；mergeable 不代表 Gate 通過 |
 | Evidence | PR、SHA、命令、結果及限制可追溯 |
 任一不明或失敗：記錄 BLOCKED/REVIEW，禁止宣稱完成或合併。工具無法觀測 Gate 也不得猜測。發布及部署另行判定授權與驗收。
+
+## AARM 活動紀錄
+依 .ai/FRAMEWORK_LOG.md 記錄 GATE/OUTCOME 的實際驗收、阻擋、交付及證據索引；失敗或缺證據不標通過，Log 不替代 CI、Review 或授權。

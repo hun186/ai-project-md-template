@@ -3,3 +3,6 @@ Each item has stable ID, scope, owner/session, status, base SHA, branch/PR, acce
 
 ## Persisted checkpoint rules
 Status is a concise pointer, not duplicate backlog. Handoff records only unfinished work and references evidence by task ID, tested SHA and link. When writing multiple related files use one commit if supported; otherwise mark partial checkpoint IN_PROGRESS and record final checkpoint only after all writes verified. A commit cannot include its own SHA; use verified work base in document and report actual resulting commit separately. If write fails, record what exists and what remains. See .ai/RESUME.md and .ai/DELIVERY.md.
+
+## AARM 活動紀錄
+依 .ai/FRAMEWORK_LOG.md 在既有持久化時機記錄 CHECKPOINT、交接與讀回結果；批次寫入、不同會話分檔、競爭時停止維護。Log 不是任務鎖或權威記憶。

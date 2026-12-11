@@ -19,3 +19,6 @@
 只導入已核准正式版本內的資源與協作規範及空白 .ai/templates/resource-profile.template.md；初始化框架不建立有效 .ai/resource-profile.md、不要求訂閱清冊、不自動連線或啟用協作。已有專案資源設定與專屬限制必須保留。使用者另有明確資源初始化意圖且通用框架已正式採用，才依 .ai/RESOURCE_MANAGEMENT.md 安全準備；協作依 .ai/ADAPTIVE_COLLABORATION.md，未配置維持原流程。
 ## 交付
 回報專案目的、README 判定、文件差異、證據及未驗證項、可用的最新 checkpoint SHA（若未提交，明說）。無法存取來源或目標時停止寫入並說明最小所需資訊。
+
+## AARM 活動紀錄
+依 .ai/FRAMEWORK_LOG.md 記錄 INIT 的來源、路由、初始化/保全結果及 Log 儲存能力；只在已授權寫入範圍初始化 Log，不將重複安裝或唯讀查詢變成寫入。

@@ -44,3 +44,6 @@ Codex: AGENTS.md；Claude Code: CLAUDE.md；Gemini CLI: GEMINI.md；Copilot: .gi
 ## 維護
 僅 template/ 是下游範本，docs/、tests/、根 CI 為本框架開發維護所用，不導入下游。維護者可選用 Python 標準函式庫執行靜態驗證：python -m unittest discover -s tests -v。
 參閱 [來源對照](MIGRATION.md)、[架構](ARCHITECTURE.md)、[升級說明](UPGRADE.md)、[Backlog](BACKLOG.md)、[驗收矩陣](ACCEPTANCE.md)。不自行推定授權。
+
+## AARM 自然語意別名與 Log
+AARM（Adaptive AI Resource Management）識別整體框架，ARPM 保持資源子模組及相容 schema。「安裝 AARM」「更新 AARM」「檢查 AARM」沿用原路由；「分析指定專案 AARM Log」只查核、不更新。詳見 [活動紀錄](../template/.ai/FRAMEWORK_LOG.md) 與 [中央實用驗收](AARM_FIELD_ACCEPTANCE.md)。Log 需明確核准儲存、保留及清檔範圍；預設不提交原始紀錄、不跨 repo 自動傳輸。

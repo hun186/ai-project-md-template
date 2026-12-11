@@ -10,3 +10,6 @@
 4. 按 next action 繼續，依 DELIVERY.md 驗收。若工具不足，明確記錄哪些事沒做；不把未持久化的草稿視為遠端成果。
 5. 每一個有意義的進度、PR/CI 狀態改變、預期中斷前，依 COLLABORATION.md 持久化 status/handoff 與必要 evidence；回報實際 checkpoint commit（不要求檔案包含自己的 SHA，記錄已驗證工作基準 SHA，交接提交 SHA 由 Git 查證）。
 6. 若突然中斷，以最後已存在的 Git 狀態及 PR/CI 為準，重新發現後續變動；不假設上一代理人仍執行，也不自動重啟高風險操作。
+
+## AARM 活動紀錄
+依 .ai/FRAMEWORK_LOG.md 記錄 RESUME 的實際 checkpoint、已查核讀取、續接/跳過與結果；新會話在已授權 checkpoint 按需維護，不載入歷史 Log。
