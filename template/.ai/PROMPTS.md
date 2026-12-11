@@ -1,4 +1,7 @@
 # Platform-neutral prompts
+
+**中央實用驗收 TEST_ONLY 限定前提。** 中央實用驗收的明示 TEST_ONLY 入口限 .ai/CORE.md 的專用測試 repo 與經核准精確來源/工項；請依中央同一固定 commit 的 docs/PRACTICAL_TEST_ENTRY.md。此入口不適用其他專案；下列普通指令保留正式路由。
+
 Always specify repository if not already bound. Use platform entry then CORE.md. Prompts grant only their stated scope; no implicit merge or deployment.
 - 安裝（推薦）：首次「安裝 https://github.com/hun186/ai-project-md-template」（目標專案已明確），從中央 README 讀取正式版本的 .ai/BOOTSTRAP.md 首次安裝入口；安裝包含適用導入與初始化，不需另下初始化指令。依 .ai/CORE.md 判斷已明確綁定的 repo 與本框架狀態；無框架走 .ai/BOOTSTRAP.md，依 CORE 的來源身分判定，其他已辨識的舊框架走 .ai/UPGRADE.md，已完成本框架採用才回報 ALREADY_INSTALLED，依 .ai/UPDATE_FRAMEWORK.md 唯讀查核版本（明確不要查則略過）、零寫入，有適用更新才詢問是否更新；未獲明確更新授權不執行；未完成相容安裝接續有效候選。未知、失效或衝突先唯讀查證。首次遷移仍須六層驗收及正式切換人工核准；安裝不授權產品、套件、資源、付費或合併。
 - 初始化新專案（相容／明確補缺入口，不是首次安裝的額外必須指令）：依 .ai/BOOTSTRAP.md 盤點並初始化共用文件，不修改產品程式。

@@ -1,5 +1,8 @@
 # Adaptive Resource Profile Management (ARPM)｜自適應 AI 資源管理
 
+**中央實用驗收 TEST_ONLY 限定前提。** 只有 .ai/CORE.md TEST_ONLY 例外已核對 TEST_ONLY_ADOPTED、當前資源工項及操作授權時，得在專用 repo 驗證下列 ARPM 行為；正式採用前提僅在此範圍替換為 TEST_ONLY_ADOPTED。正式設定版本的測試對應為 owner 明確核准並固定 commit/blob 的測試資源設定；仍須符合所有原安全與較嚴格限制、有效能力、成本及資料範圍。未核准候選或配置不生效，不開啟外部服務、排程、額外付費或跨 repo 寫入。
+
+
 ## 適用範圍與不變量
 此規範只在有效框架已正式採用、入口整合與適用驗收及核准完成後生效；隔離候選及未合併分支不得作為正式採用來源。路由由 .ai/CORE.md 判定，明確資源維護意圖與框架維護互斥；一般接續不自動初始化或開啟協作。
 本協定適用已正式採用通用框架的專案。GitHub 是預設軟體專案協作基礎設施；不指定任何 AI 廠商、模型、帳號、角色、付費方案或通訊組合。Markdown-first，不要求下游安裝程式、排程器、API 或本機 CLI。單 Agent 能獨立工作時，不強制多 Agent。所有現有 CORE、DELIVERY、COLLABORATION、UPGRADE_VERIFICATION、專案規範與分支保護仍有效。本協定不授予寫入、合併、部署、資料外傳或付費權限。

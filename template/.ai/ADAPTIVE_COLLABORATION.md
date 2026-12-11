@@ -1,4 +1,7 @@
 # Adaptive Collaboration｜自適應跨 Agent 協作
+
+**中央實用驗收 TEST_ONLY 限定前提。** 只有 .ai/CORE.md TEST_ONLY 例外已核對 TEST_ONLY_ADOPTED、當前協作工項及操作授權時，才在專用 repo 依下列協定實測；正式採用前提僅在此範圍替換為 TEST_ONLY_ADOPTED。信任錨點依 RESOURCE_MANAGEMENT 的已核准固定測試設定版本，保持任務版本、能力、權限、成本、去重、停止及獨立性規則。只允許該 repo 內明確核准的協作/交接，不自動派遣外部服務、排程、付費或跨 repo 寫入。
+
 ## 目標與邊界
 本協定只適用已正式採用且完成適用驗收的有效版本；隔離候選不得作為發布或自動派遣依據。入口由 .ai/CORE.md 判定；一般接續不自動啟動外部協作。
 採 GitHub 為預設軟體專案共享基礎設施；不限定服務組合、模型、主代理人、角色、觸發方式或拓撲。資源設定依 .ai/RESOURCE_MANAGEMENT.md；任務認領、交接與正式治理依 .ai/COLLABORATION.md 及 .ai/DELIVERY.md。所有規範與授權先於策略偏好。此文件為 Markdown 行為協定，不提供可執行的跨平台喚醒服務，也不保證任何消費者方案支援外部觸發。

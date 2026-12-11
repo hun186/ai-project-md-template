@@ -257,5 +257,22 @@ class LayoutTests(unittest.TestCase):
         for token in ("Tier 1", "Tier 2", "Tier 3", "獨立乾淨上下文對抗式子代理人審查", "Codex GitHub Bot"):
             self.assertIn(token, prompt)
 
+    def test_practical_test_only_contract(self):
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        for token in ("hun186/ai-project-md-template-practical-todo-test", "TEST_ONLY_PREPARING", "TEST_ONLY_ADOPTED",
+                      "docs/PRACTICAL_TEST_ENTRY.md", "一般安裝/更新及其他所有專案仍用原正式規則",
+                      "不得標 UNIVERSAL_ACTIVE/COMPLETE", "不允許正式切換"):
+            self.assertIn(token, core)
+        for name in ("BOOTSTRAP", "UPGRADE", "UPDATE_FRAMEWORK", "RESOURCE_MANAGEMENT",
+                     "ADAPTIVE_COLLABORATION", "RESUME", "PROMPTS", "DELIVERY", "UPGRADE_VERIFICATION"):
+            content = (ROOT / ".ai" / (name + ".md")).read_text(encoding="utf-8")
+            self.assertIn(".ai/CORE.md", content, name)
+            self.assertIn("TEST_ONLY", content, name)
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        self.assertIn("hun186/ai-project-md-template-practical-todo-test", entry)
+        self.assertIn("完整 commit/template tree", entry)
+        self.assertIn("不表示已建立", entry)
+
+
 if __name__ == "__main__":
     unittest.main()

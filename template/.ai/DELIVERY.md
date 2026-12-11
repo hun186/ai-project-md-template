@@ -1,5 +1,8 @@
 # 自主開發、Review 與交付協定
 
+**中央實用驗收 TEST_ONLY 限定前提。** TEST_ONLY 例外依 .ai/CORE.md 僅改來源與試用採用前提，不改本協定。測試 repo 的實際產品 PR/CI/Review 可在明確授權範圍內驗證，不自行合併正式分支、發布、部署、退役或跨 repo；CI/Review/高風險限制不因 TEST_ONLY 而降級。
+
+
 ## 授權與執行
 使用者的任務範圍決定可執行操作。分析、讀取、修改、提交、PR、合併、發布、部署分開判定；工具具備權限不等於已獲授權。不得把其他 repo 或過去對話的授權自動套用。預設不合併。明確授權條件式 Auto-Merge 時，只適用指定 repo、工項及一般低風險變更；高風險、不可逆、正式資料、安全權限、破壞性契約、部署等需相應明確授權。代理人框架遷移與高風險選擇性更新都是高風險操作，不適用一般 Auto-Merge；分別依 .ai/UPGRADE.md 或 .ai/UPDATE_FRAMEWORK.md 判定適用範圍，須依 .ai/UPGRADE_VERIFICATION.md 完成全部必要等價性驗收，取得綁定目標 repo、baseline/base SHA、candidate/head SHA、驗收報告版本及核准操作範圍的專項人工核准，才可正式切換、退役或合併。一般合併授權不得替代；基準或候選變更須重驗及重新核准。
 
