@@ -377,5 +377,19 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, log)
 
 
+    def test_aarm_entry_first_readonly_git_contract(self):
+        entry = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        preflight, platform = entry.split("Codex 原生入口：", 1)
+        for token in ("在任何 Git 工作區探查前", "唯讀檔案方式讀取本入口",
+                      "從第一條唯讀 Git 呼叫開始", "git --no-optional-locks",
+                      "GIT_OPTIONAL_LOCKS=0", "CORE 載入前", "前後狀態觀測",
+                      "受委派代理人", "不得修改持久化 Git 設定", "停用必要鎖",
+                      "未授權寫入", "先補讀根入口", "Markdown 不能阻止",
+                      "自主遵循與環境保護", "不宣稱強制隔離"):
+            self.assertIn(token, preflight)
+        self.assertIn(".ai/CORE.md", platform)
+        self.assertIn("不得以局部指令降低安全或授權要求", platform)
+
+
 if __name__ == "__main__":
     unittest.main()
