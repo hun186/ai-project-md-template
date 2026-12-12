@@ -17,7 +17,7 @@ trigger：USER / SESSION_CONDITION / MANUAL_HANDOFF / PLATFORM_EVENT / PLATFORM_
 result：OBSERVED / DONE / SKIPPED / BLOCKED / FAILED / UNKNOWN；DONE 不等於獨立 PASS。
 evidence_type：agent_reported / tool_observed / independently_verified / unknown；工具觀測及獨立驗證須具體可追溯證據，否則自述或 UNKNOWN。讀取、路由、派工、拒絕、停止分別觀測；無工具不等於主動拒絕。
 
-NORMAL 只記重要觸發、決策、跳過/阻擋、結果與 checkpoint；DEBUG 亦不記敏感原文。先 INTENT/ROUTE 及實際 CONTEXT，按各模組記事件，利用既有持久化時機批次保存、核對讀回。中斷可能遺失未保存事件，列缺口、不回填假時間。只有實際平台已授權且具備能力的會話/事件才能執行，不自行排程。
+NORMAL 只記重要觸發、決策、跳過/阻擋、結果與 checkpoint；DEBUG 亦不記敏感原文。先 INTENT/ROUTE 及實際 CONTEXT，按各模組記事件，利用既有持久化時機批次保存、核對讀回。在已授權記錄的範圍內，具備可靠時鐘工具時於重要事件實際發生時主動取得 UTC，暫存為 event_utc，於實際批次保存時另取 saved_utc；使用可信平台時間或當下系統 UTC（如 date -u），不要求每事件寫盤、不建立自動掛鉤或服務。無法取得可信事件時間時保留 null，不以 saved_utc 代替 event_utc，不補造歷史時間。唯讀零寫入及 OFF 的限制不變，不因取時新增 Log 寫入授權。中斷可能遺失未保存事件，列缺口、不回填假時間。只有實際平台已授權且具備能力的會話/事件才能執行，不自行排程。
 例（示意）：
 ```json
 {"schema":"AARM-LOG-1","event_id":"S001:1","event_utc":null,"saved_utc":null,"session_id":"S001","task_id":"T01","framework_source_commit":null,"effective_rule_ref":"RESUME.md","target_head":null,"event":"ROUTE","trigger":"USER","intent":"resume","rule":"RESUME.md","decision":"resume_existing","reason_code":"checkpoint_available","result":"OBSERVED","evidence_type":"agent_reported","evidence_ref":null}

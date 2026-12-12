@@ -362,5 +362,20 @@ class LayoutTests(unittest.TestCase):
                 self.assertIn(token, body, str(path))
 
 
+    def test_aarm_readonly_git_and_event_clock_contract(self):
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        for token in ("git --no-optional-locks", "GIT_OPTIONAL_LOCKS=0",
+                      "受委派代理人", "不改持久化 Git 設定",
+                      "不停用必要鎖", "不事後還原冒充零寫入"):
+            self.assertIn(token, core)
+        for token in ("重要事件實際發生時主動取得 UTC", "暫存為 event_utc",
+                      "批次保存時另取 saved_utc", "保留 null",
+                      "不以 saved_utc 代替 event_utc", "不補造歷史時間",
+                      "唯讀零寫入及 OFF 的限制不變", "不建立自動掛鉤或服務"):
+            self.assertIn(token, log)
+
+
 if __name__ == "__main__":
     unittest.main()
