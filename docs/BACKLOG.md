@@ -134,3 +134,18 @@ Owner direction (2026-12-13): README should explain AARM as a reusable enabling 
 Owner direction (2026-12-13): distinguish AARM from Agent Harness explicitly; README now separates model and compute layers, compares responsibilities and overlap, and clarifies default-branch homepage vs Stable Release installation. Reader-facing bootstrap selects approved release/pin before reading template, including explicit same pin for legacy migration; branch-local protocol link is documentation only. No automatic change to installed v1.0.0 rules; existing legacy behavior and real-agent adherence still require appropriate verification. Previous exact HEAD 0c25a737d398ef8aad05d9cbf68a74ff98f49249 CI 49100862848 success and Codex receipt no major findings. New HEAD requires fresh checks; no release, merge or downstream write authorized.
 
 Independent preflight relayed by owner (2026-12-13; frozen 107b57a1c8f66accfe0fd54b2d1ebcbbf9930fda): F-01 ordinary Release-first route requires actual fresh-session trace, since main and Stable coincide; F-02 same-pin PRACTICAL_TEST_ENTRY still said v1.0-only while v1.1 CORE referred to it; F-03 three-way comparison identified project-specific changes and whole-tree overwrite risk. F-02 minimal documentation consistency correction: prospective targeted reuse of existing exact sandbox/worklines only, fresh scoped source/target and preparation authorization, independent actual readback and separate activation; no change to template payload, prior grants, restrictions, historical evidence or release denominators. Static regression added. F-01/F-03 remain behavioral acceptance; no actual installation/update/rollback/product test run. Reported Cloud worktree is E2E-03 baseline, not E2E-02; no target writes or policy activation. Prior exact HEAD CI 49101815421 and Code Review clean; no distinct Security Review receipt or complete branch protection proof. New central HEAD needs fresh CI/review and exact-pin independent delta check before new owner grant.
+
+
+## v1.1.1 adaptive acceptance field correction (2026-12-13, candidate)
+Owner approved AG-012–017 development after actual auto-collector PR #73 (baseline 46b9a1d97120603827f3a3efa6ce6a1c82597c3d, candidate 4595a72189432cb126161a2069cf50c3c64e0785). Reported 409/409 product tests both sides, 15 independent readonly evaluator sessions, 19/19 obligations and 15/15 source blobs; actual latest Code Review clean, Hosted CI failure before execution reported (account/billing cause not independently confirmed). L3/L4/L5 remain UNVERIFIED, no merge. Source: https://github.com/hun186/text-category-profiler-auto-collector/pull/73 . Field evidence is not central runtime proof.
+
+| ID | State | Acceptance |
+|---|---|---|
+| AG-012 | Review | Effective impact/activation analysis; complete preservation and high-risk gates remain |
+| AG-013 | Review | Necessary platform scope frozen; retired vs required unavailable; future scope expansion validated |
+| AG-014 | Review | Format-neutral actual read/operation evidence; no self-report substitution |
+| AG-015 | Review | Traceable unchanged obligation evidence reuse; reject stale/changed or unverified evidence |
+| AG-016 | Review | Risk-based prospective repeats; critical minimum and necessary assertions preserved |
+| AG-017 | Review | Qualified independent external review, no vendor lock, no Tier 3 downgrade or target gate waiver |
+
+Candidate policy only; no downstream changes, merge or release approval. Preserve all previous field and formal results. Target PR #73 remains blocked under its effective rules until approved prospective transition and actual applicable evidence, including latest-head Hosted CI. Do not trigger repeated downstream tests merely to clear counts.
