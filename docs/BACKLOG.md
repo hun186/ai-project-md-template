@@ -110,7 +110,7 @@ Owner authorized minimal entry-first correction: add pre-Git read-only guidance 
 | AG-003 | Review | 功能 PR 內知識更新、緊急保存、合併後證據、無變更跳過、競爭/精確 HEAD Gate 不退化 |
 | AG-004 | Review | 第一小步：TEST_ONLY 詳細段落原文移入同版本按需協定，CORE 保留限域入口、拒絕與必要載入；靜態保全及路由測試候選，實際平台選讀/缺檔負例及行為等價性待獨立驗收；不得省略授權或安全規則 |
 | AG-005 | Review | 既有自檢增加治理成本與漂移分析；缺 Log、缺分母、不可比與無實測量測例 |
-| AG-006 | Ready | 取得核准的實際專案前後觀測；固定來源、負載、版本與限制，不直接歸因或自動更新 |
+| AG-006 | Ongoing observation | 利用獲准的日常開發紀錄觀察具體問題與改善；固定可查證來源、版本及限制，不直接歸因。大型無框架/v1.0/v1.1 對照 benchmark 為選用研究，非發布閘門 |
 | AG-007 | Ready | 後續不同代理人/專案交叉驗證；保留平台限制，不宣稱通用成功率 |
 
 第一階段只修改既有 Markdown，不新增服務、強制 Gate 或常駐檔；測例為待驗收條件而非已執行結果。中央精確 HEAD CI、獨立審查、適用發布條件及候選綁定人工核准保持不變。下游更新/正式採用另行核准。原有未驗證能力與歷史候選 refs 不變。
@@ -126,3 +126,5 @@ AG-004 行為驗收待執行（非既有正式矩陣的替代或分母變更）�
 Static contract checks authored; actual independent agent version selection, channel isolation, rollback and evidence-preservation scenarios remain unrun. v1.0.0 remains latest Stable at observed source; no Preview/Development approval, release/tag, downstream install or policy activation authorized by this candidate. No change to frozen historical PRs or release denominators.
 
 AG-008–011 targeted consistency pass: fixed trial resume/repeated-install routing, unconditional Draft rejection conflict for explicitly approved Development pins, status evidence and working-line HEAD, product-only integration boundary and same-payload metadata-only transition. Proposed optional separately reviewed central policy publication to avoid candidate self-approval; not activated. Prior HEAD ddd7105605d1a649a51b4ad355ff16b7d95ba6f1 CI workflow 49096050932 success; no independent review observed. Retest affected behavior on exact new HEAD; no claims of live trial or rollback.
+
+Owner direction (2026-12-13): do not delay practical AARM progress for a high-variance three-arm cost/benefit experiment. Prefer existing real-world observations and concrete regression evidence; optional future research only, no mandatory extra logging, synthetic savings claims or change to necessary behavioral/CI/review/release gates. Exact prior HEAD 7d3e9b20a84f35b66ad4b0c29c0448e084dfff96 CI workflow 49098202122 success; official Codex review P2 (thread PRRT_kwDOWD_cEc7DcdU7, comment 4903550180): migration source selector contradicted channel rules. Candidate correction delegates source selection and carries verified channel pin through legacy migration, preserves existing gates and scoped trial states. New HEAD requires fresh CI and independent review; runtime remains unverified.

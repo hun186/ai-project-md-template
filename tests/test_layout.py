@@ -345,6 +345,23 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("central-only policy publication", policy)
         self.assertIn("do not bypass by citing the new policy", policy)
 
+    def test_migration_preserves_resolved_channel_pin(self):
+        ai = ROOT / ".ai"
+        upgrade = (ai / "UPGRADE.md").read_text(encoding="utf-8")
+        source = upgrade.split("## 來源辨識與版本選擇", 1)[1].split("## 執行流程", 1)[0]
+        for token in ("沿用 BOOTSTRAP 已核對的通道", "完整 commit SHA/template tree",
+                      ".ai/UPDATE_FRAMEWORK.md", "普通遷移預設最新核准 Stable 正式 Release",
+                      "不選 main 最新 HEAD", "Development 可為未合併 PR",
+                      "缺有效政策、核准、完整 pin 或來源存取即停止受影響寫入",
+                      "限定 TEST_ONLY 仍僅依", "前一階段已核對的 pin 不因分流而改選"):
+            self.assertIn(token, source)
+        self.assertNotIn("否則以來源 main", source)
+        self.assertIn("不標正式 READY_FOR_APPROVAL", upgrade)
+        self.assertIn("PREVIEW_TRIAL 或 DEVELOPMENT_TRIAL", upgrade)
+        self.assertIn("原正式分支與狀態不變", upgrade)
+        self.assertIn("未獲人工核准前停止正式切換及退役", upgrade)
+        self.assertIn("舊框架清理閘門", upgrade)
+
     def test_aarm_activity_contract(self):
         ai = ROOT / ".ai"
         log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
