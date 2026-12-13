@@ -279,6 +279,23 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", entry)
 
 
+    def test_v11_targeted_test_only_reuse_requires_fresh_grants(self):
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("v1.1.0 候選僅提議重用相同中央沙箱與三條精確工作線",
+                      "不擴張 TEST_ONLY 的 repo、分支、操作、資源或高風險邊界",
+                      "歷史授權不得沿用", "唯讀前置查核不構成候選準備或啟用核准",
+                      "不得重裝、重設遠端基準或整樹覆寫",
+                      "另核准新 T_SOURCE 與更新範圍",
+                      "準備中標 TEST_ONLY_PREPARING",
+                      "owner 另行明確核准啟用", "未核准啟用前不得以新版執行產品工作",
+                      "不把 v1.0 歷史證據改列 v1.1.0 實測結果"):
+            self.assertIn(token, entry)
+        for token in ("existing central sandbox and exact three worklines",
+                      "not an expansion of TEST_ONLY", "new direct owner grant",
+                      "separate owner activation", "mark unobserved results UNVERIFIED"):
+            self.assertIn(token, policy)
+
     def test_progressive_context_test_only_boundary(self):
         # Static contract checks, not actual agent loading/authorization evidence.
         ai = ROOT / ".ai"
