@@ -507,6 +507,44 @@ class LayoutTests(unittest.TestCase):
         self.assertIn(".ai/CORE.md", platform)
         self.assertIn("不得以局部指令降低安全或授權要求", platform)
 
+    def test_adaptive_acceptance_scope_and_platforms(self):
+        # Static normative regressions only; no runtime or independent acceptance claim.
+        ai = ROOT / ".ai"
+        verification = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        update = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        for token in ("自適應驗收範圍（AG-012–017）", "L1/L2 完整保全分母",
+                      "未知從嚴", "禁止拆分規避", "必要平台不可用仍 BLOCKED",
+                      "歷史平台若已明確停用", "平台相容性仍 UNVERIFIED",
+                      "不得因測試失敗", "不回溯改分", "不要求另購服務",
+                      "日後新增必要平台", "候選不得自我授權",
+                      "原專案明定不可替代平台", "不能相容則停止"):
+            self.assertIn(token, verification)
+        self.assertNotIn("原平台的新工作階段必須實際驗證新版", verification)
+        for token in ("選擇性更新不等於重做首次遷移", "所有必要實機證據及專項核准不得豁免",
+                      "最新 HEAD CI/Review 不變", "不回溯改分"):
+            self.assertIn(token, update)
+
+    def test_adaptive_acceptance_evidence_and_review_boundaries(self):
+        ai = ROOT / ".ai"
+        v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        for token in ("標記 REUSED", "不算本次執行", "舊 FAIL/UNVERIFIED/BLOCKED",
+                      "不具可比性者補測", "精確最新 HEAD", "不重用舊結果",
+                      "等效證據不綁定 transcript.jsonl", "不能證明讀取",
+                      "無等效可信證據仍 UNVERIFIED", "具可寫能力",
+                      "預設至少 3 次獨立執行每側", "所有必要斷言須通過",
+                      "不得以少跑代替必要斷言"):
+            self.assertIn(token, v)
+        for token in ("合格外部獨立審查不綁定品牌", "不得自動適用 Tier 2 降級合併",
+                      "不取消必要 CI", "專案明定不可替代的外部審查",
+                      "沒有合格外部審查仍阻擋"):
+            self.assertIn(token, delivery)
+        for name in ("upgrade-test-matrix.template.md", "upgrade-report.template.md"):
+            t = (ai / "templates" / name).read_text(encoding="utf-8")
+            self.assertIn("policy", t)
+            self.assertIn("platforms", t)
+            self.assertIn("evidence", t)
+
 
 if __name__ == "__main__":
     unittest.main()
