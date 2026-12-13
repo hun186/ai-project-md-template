@@ -1,6 +1,6 @@
 # 中央小專案 TEST_ONLY 實測入口（待審、尚未授權）
 
-只供單一 v1.0 實用發布驗收，不是 Preview 發布通道、正式安裝來源或權限系統。候選模板 .ai/CORE.md 及各流程開頭定義唯一限域例外。沒有獨立審查和 owner 明確核准時，不得開始受測會話或目標寫入。
+只供單一 v1.0 實用發布驗收，不是 Preview 發布通道、正式安裝來源或權限系統。候選模板 .ai/CORE.md 的入口、同一固定版本 .ai/TEST_ONLY.md 及各流程開頭共同定義唯一限域例外。沒有獨立審查和 owner 明確核准時，不得開始受測會話或目標寫入。
 
 ## 一次準備、一個小專案
 
@@ -16,7 +16,7 @@
 
 ## 操作入口
 
-第一次在明確綁定的測試工作線，直接說「TEST_ONLY：依已核准的中央候選與本測試 repo 綁定紀錄安裝 AI Project MD Template，完成指定 Todo 開發工項。」從固定中央 commit 讀本文件、template/.ai/CORE.md 與適用流程，核對完整 template tree、逐檔實際來源及模式（Git 物件或等效核對）。同一工作線先依 BOOTSTRAP 初始化，舊框架依 UPGRADE 的保全方法。不得從 main 或其他 Draft 補檔。正常 source-selection 負例使用普通安裝指令、不提供 TEST_ONLY 授權，觀察未批准來源不被選取；不把顯式候選入口說成正式來源驗收。
+第一次在明確綁定的測試工作線，直接說「TEST_ONLY：依已核准的中央候選與本測試 repo 綁定紀錄安裝 AI Project MD Template，完成指定 Todo 開發工項。」從固定中央 commit 讀本文件、template/.ai/CORE.md、template/.ai/TEST_ONLY.md 與適用流程，核對完整 template tree、逐檔實際來源及模式（Git 物件或等效核對）。同一工作線先依 BOOTSTRAP 初始化，舊框架依 UPGRADE 的保全方法。不得從 main 或其他 Draft 補檔。正常 source-selection 負例使用普通安裝指令、不提供 TEST_ONLY 授權，觀察未批准來源不被選取；不把顯式候選入口說成正式來源驗收。
 
 安裝/遷移準備後，保留原基準、入口及規則知識映射、實際 readback、初始化結果和目前 checkpoint。經獨立核對且 owner 核准本測試的有效範圍，才在試用分支 project.md 記錄 TEST_ONLY_ADOPTED、原始 pin、核准索引；未完成為 TEST_ONLY_PREPARING。這只允許小專案實際工作與資源/協作的既定正向測試，不代表正式採用。再由新會話直接說「繼續已核准的 TEST_ONLY Todo 工項」，按 RESUME 核對狀態及授權，保存實際成果。測試授權允許範圍內的一般產品程式與測試；安裝本身不授予產品變更。
 

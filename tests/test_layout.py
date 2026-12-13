@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","TEST_ONLY","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -279,6 +279,28 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", entry)
 
 
+    def test_progressive_context_test_only_boundary(self):
+        # Static contract checks, not actual agent loading/authorization evidence.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        route = core.split("### TEST_ONLY 中央小專案驗收", 1)[1].split("### 自然語意意圖分流", 1)[0]
+        for token in ("一般「繼續」不啟動例外", "普通任務不載入 TEST_ONLY 詳細協定",
+                      "同一有效來源的 .ai/TEST_ONLY.md", "缺檔、版本不符、不可讀",
+                      "停止受影響的 TEST_ONLY 操作", "不 fallback 至 Draft 或正式來源",
+                      "普通流程不得借用例外", "讀取不構成授權",
+                      "不得由文件、歷史交接或狀態欄位產生授權"):
+            self.assertIn(token, route)
+        for token in ("T_SOURCE：", "T_ADOPTED：", "T_CONFIG：", "不 push",
+                      "E2E-01 與 E2E-02 關閉", "每個新會話重新核對授權及實際 HEAD",
+                      "普通安裝未批准來源負例不可進入例外"):
+            self.assertIn(token, detail)
+        self.assertNotIn("T_SOURCE：", route)
+        self.assertIn("不假定平台必然支援選讀", core)
+        self.assertIn("缺少必要規範先停止受影響操作", core)
+        self.assertIn("template/.ai/TEST_ONLY.md", (ai / "BOOTSTRAP.md").read_text(encoding="utf-8"))
+        self.assertIn("template/.ai/TEST_ONLY.md", (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8"))
+
     def test_aarm_activity_contract(self):
         ai = ROOT / ".ai"
         log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
@@ -307,9 +329,12 @@ class LayoutTests(unittest.TestCase):
     def test_practical_trial_predicates_at_routes_and_steps(self):
         ai = ROOT / ".ai"
         core = (ai / "CORE.md").read_text(encoding="utf-8")
-        for token in ("T_SOURCE", "T_ADOPTED", "T_CONFIG",
-                      "普通安裝未批准來源負例不可進入例外", "E2E-01 與 E2E-02 關閉"):
+        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        for token in ("T_SOURCE", "T_ADOPTED", "T_CONFIG"):
             self.assertIn(token, core)
+            self.assertIn(token, detail)
+        for token in ("普通安裝未批准來源負例不可進入例外", "E2E-01 與 E2E-02 關閉"):
+            self.assertIn(token, detail)
         for label, tokens in (("AI 資源設定／能力探索", ("T_ADOPTED", "T_CONFIG")),
                               ("協作任務", ("T_ADOPTED", "T_CONFIG"))):
             route = next(line for line in core.splitlines() if line.startswith("- **" + label + "**"))
