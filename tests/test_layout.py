@@ -328,6 +328,23 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("a candidate cannot authorize itself", policy)
         self.assertIn("Preview is optional, never a prerequisite for stable release", policy)
 
+    def test_trial_channel_consistency_contract(self):
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        bootstrap = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
+        update = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
+        self.assertIn("不誤判為無框架或舊框架", core)
+        self.assertIn("已驗證試用工作線再次安裝同一版或普通安裝", bootstrap)
+        for token in ("Stable 不得採信 Draft PR", "Development 唯一可查核的未合併來源",
+                      "已驗證試用不當成舊框架", "試用授權已失效則停止進一步試用",
+                      "不聲稱開發最新版", "不可整支 merge 試用工作線",
+                      "metadata-only 版本切換", "不能把無差異查核當切換完成",
+                      "不改正式狀態"):
+            self.assertIn(token, update)
+        self.assertIn("central-only policy publication", policy)
+        self.assertIn("do not bypass by citing the new policy", policy)
+
     def test_aarm_activity_contract(self):
         ai = ROOT / ".ai"
         log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
