@@ -4,7 +4,7 @@ AARM（Adaptive AI Resource Management，自適應 AI 資源管理）是本 repo
 
 跨平台 AI 代理人輔助框架：讓 AI 理解專案、接續開發、管理資源、遵循驗收與保存成果，並讓使用者檢查這些機制是否真的有發揮作用。Markdown-first，無須額外安裝程式。
 
-> 開發中：下列為本候選的目標使用體驗；未合併或未核准的候選不是正式安裝來源。各平台實機驗收尚待完成。
+> 正式安裝請以 [GitHub Releases](https://github.com/hun186/ai-project-md-template/releases) 的已核准正式版本及固定 commit 為準；本分支的 v1.1.0 版本通道及回退規則為候選，尚未生效，不是安裝來源。各平台實機驗收仍有未驗證範圍。
 
 ## AARM 能幫我做什麼？
 
@@ -29,6 +29,9 @@ AARM（Adaptive AI Resource Management，自適應 AI 資源管理）是本 repo
 ```
 
 代理人入口：[安裝協定（BOOTSTRAP）](template/.ai/BOOTSTRAP.md)。先核對已核准且已合併的正式來源及目前目標專案，再依協定自動辨識、導入並初始化，或保全式遷移；不需另下初始化指令。若已安裝，只查核版本，有適用更新才詢問，不重裝。
+
+### 版本選擇（v1.1.0 候選，尚未生效）
+普通安裝預設 Stable 正式 Release；明確指定已核准舊版、Preview prerelease 或 Development 固定測試來源才進入對應路由。已安裝者指定不同版本是選擇性切換；回退框架不回退產品與知識。普通更新維持已採用通道，繼續不追版。預覽／測試須核對獨立生效的來源政策、精確 pin、試用範圍及原 Gate；本候選尚未核准任何 Preview/Development 來源。詳見 [版本來源與通道](template/.ai/UPDATE_FRAMEWORK.md)；舊版使用者可在明確維護意圖下唯讀查核已生效中央政策。
 
 ### 一句話安裝流程
 

@@ -8,6 +8,10 @@
 - 框架狀態：`UNINITIALIZED`（正式採用通用框架後為 UNIVERSAL_ACTIVE；候選或待驗收不得冒充正式狀態）
 - 已導入框架 Commit SHA：`待確認（完成初始化或遷移後記錄實際來源 SHA；選擇性更新另記變更來源及範圍）`
 
+- 目前有效通道／版本：`待確認`（Stable / Preview / Development；試用與正式採用分開；部分採用標 PARTIAL）
+- 目前有效來源 Commit SHA／template tree／採用範圍：`待確認`（混合來源須引用實際逐檔映射；原始導入 SHA 不覆寫）
+- 最近一次有效版本操作及回復索引：`待確認`（引用 decisions.md / evidence.md，不存流水帳）
+
 - 初始化狀態：`UNINITIALIZED`
 - 最後查證日期：`待初始化`
 - 查證基準：`待初始化，例如 commit / branch / workspace 狀態`

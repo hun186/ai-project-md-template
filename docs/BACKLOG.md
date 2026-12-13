@@ -115,3 +115,12 @@ Owner authorized minimal entry-first correction: add pre-Git read-only guidance 
 
 第一階段只修改既有 Markdown，不新增服務、強制 Gate 或常駐檔；測例為待驗收條件而非已執行結果。中央精確 HEAD CI、獨立審查、適用發布條件及候選綁定人工核准保持不變。下游更新/正式採用另行核准。原有未驗證能力與歷史候選 refs 不變。
 AG-004 行為驗收待執行（非既有正式矩陣的替代或分母變更）：普通繼續/功能開發不讀 TEST_ONLY 且照常載入必要上下文；普通未核准 Draft 安裝拒絕；引用/否定 TEST_ONLY 不進例外；錯 repo/分支/目錄拒絕；正向固定 pin 的明確授權測試讀取協定並逐項核對 T_SOURCE/T_ADOPTED/T_CONFIG；缺檔/異版/不可讀/撤銷不寫入且不 fallback；已核准測試續接重核、E2E-03 不遠端寫、E2E-01/02 不刪 Log。使用獨立會話與安全 fixture，保留既有證據及授權限制。測實際載入量時分開平台自動注入、讀取文件位元組、可信 Token 與未知；不能把靜態縮減當實測節省。尚未授權執行新 TEST_ONLY 工作線或下游更新。
+
+## AG-008–011 version choice (owner accepted; candidate only)
+| ID | State | Acceptance |
+|---|---|---|
+| AG-008 | Review | Stable verified releases default; explicit Preview prerelease and exact approved Development pin; independent policy authorization, revoked/moved/unknown sources blocked, no TEST_ONLY reuse |
+| AG-009 | Review | Natural-language first install vs existing-version switch; same-channel update, read-only status, no-op, unknown/ambiguous source, older-client explicit policy discovery |
+| AG-010 | Review | Non-destructive forward/backward/cross-channel selection; current product baseline, preserve knowledge and rules, incompatible schema/readback failure blocks, existing applicable L1–L6 and approval |
+| AG-011 | Review | Current version/pin/map in project, historical effective transitions in decisions/evidence, mixed partial provenance and prior effective-state recovery; no invented history or writes on checks |
+Static contract checks authored; actual independent agent version selection, channel isolation, rollback and evidence-preservation scenarios remain unrun. v1.0.0 remains latest Stable at observed source; no Preview/Development approval, release/tag, downstream install or policy activation authorized by this candidate. No change to frozen historical PRs or release denominators.

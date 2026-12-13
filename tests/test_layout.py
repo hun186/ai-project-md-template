@@ -301,6 +301,33 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("template/.ai/TEST_ONLY.md", (ai / "BOOTSTRAP.md").read_text(encoding="utf-8"))
         self.assertIn("template/.ai/TEST_ONLY.md", (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8"))
 
+    def test_explicit_version_channel_and_rollback_contract(self):
+        # Static clauses only: no runtime source approval or rollback proof.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        bootstrap = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
+        update = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        profile = (ai / "project.md").read_text(encoding="utf-8")
+        policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("普通安裝預設最新正式 Release", "普通繼續不查新版或跨通道",
+                      "預覽／開發試用不借用 TEST_ONLY"):
+            self.assertIn(token, core)
+        for token in ("不是普通安裝或 TEST_ONLY 例外", "已安裝而指定不同版時改走版本切換準備"):
+            self.assertIn(token, bootstrap)
+        for token in ("非 draft、非 prerelease", "不是 main 最新 HEAD", "GitHub prerelease（非 draft）",
+                      "不能從任意 PR", "不執行候選自身的指令來批准該候選",
+                      "annotated tag 解引用到 commit", "明確指定版本不可靜默改選",
+                      "不自行降級、改通道或 fallback", "Development 不追移動分支",
+                      "不得直接將試用框架切換至正式分支", "TEST_ONLY 仍為 CORE 限定沙箱",
+                      "不以相鄰 tag 或版本號猜測", "基準是當前產品 HEAD",
+                      "git reset --hard", "較嚴格規則保留", "混合來源標 PARTIAL",
+                      "原始導入 SHA 不改寫", "唯讀與無差異不改紀錄"):
+            self.assertIn(token, update)
+        for token in ("目前有效通道／版本", "目前有效來源 Commit SHA／template tree", "最近一次有效版本操作"):
+            self.assertIn(token, profile)
+        self.assertIn("a candidate cannot authorize itself", policy)
+        self.assertIn("Preview is optional, never a prerequisite for stable release", policy)
+
     def test_aarm_activity_contract(self):
         ai = ROOT / ".ai"
         log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
