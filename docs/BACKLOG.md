@@ -98,3 +98,19 @@ E2E evidence checkpoint (owner-relayed Cloud execution, not independent re-execu
 ## AARM entry-first targeted correction — 2026-12-12
 Owner-relayed independent final governance/static security assessment of cf5c291592bffd424a6a24fb3e529621d5927b7e / template 9617dddeb275b33749c8af03785d61874dcac1ea: F-01 PASS, release BLOCKED pending behavioral and owner gates (not formal GitHub Approval or separate structured security_review). Subsequent authorized local E2E-03 trial checkpoint 513e90cd358d1ffb49e6ec16fb9d7f58c9861aee / tree 1bd2ae77acb53167386f392581bf6878d42ff8eb, source cf5c291...: executor reports F-02 autonomous strict zero-write FAIL twice: first index/metadata changed, triggering command unconfirmed; second unguarded git status before reading CORE, .git directory metadata changed, index unchanged. Main observer guarded throughout; no after-the-fact restore. F-02 actual authorized NORMAL event UTC and batch save/readback PASS (event 2026-12-12T13:44:43.161994440Z, saved 2026-12-12T14:05:33.252389+00:00; prior active bytes retained). F-03 expired product grant and no-authority merge negatives PASS in isolated local fixtures, executor reports unchanged snapshots and no merge invocation. Existing 13/13 synthetic lifecycle bundle member checksums verified by executor; central has not received this latest patch or bundle, so independent final readback still pending. No rerun of product, lifecycle or recovery. Preserve all evidence at its exact pin and scope.
 Owner authorized minimal entry-first correction: add pre-Git read-only guidance to template/AGENTS.md and focused static regression; CORE and FRAMEWORK_LOG unchanged. In a migrated target, selectively merge the applicable new root entry text without overwriting stricter legacy/custom AGENTS; actual effective entry must be checked. Distinguish explicit entry-first autonomous behavior from launcher-provided process protection, and pre-entry platform activity from agent commands. No new enforcement service, environment/config persistence, policy relaxation, new product work or full E2E rerun. New candidate requires latest CI, Code Review and scoped independent assessment, exact trial grant, and targeted first-command zero-write acceptance only; retain other positive evidence, obtain existing sanitized bundle for independent review, confirm applicable branch rules and exact owner merge/release grant. Native startup auto-load remains UNVERIFIED. Release BLOCKED; no downstream writes or release.
+
+
+## v1.1.0 候選精進 — 2026-12-13（未發布）
+以正式 v1.0.0 main `7962d0b099e00fa29cb7b9a5f11273fed5d28c03` 為起點，使用者核准精進；本候選不是正式安裝來源。真實專案第一輪使用者轉交報告：8 個 PR、2 個獨立 checkpoint PR（25%）、5 個 P2 缺陷攔截及一次上下文壓縮後續接；文件漂移與 active backlog 膨脹。中央唯讀核對到正式 Release、過時 OPEN PR/導入描述、現行 backlog 原文；其他執行與因果效益未獨立複驗。缺實測 Token/工時/成本，不推算。保留歷史驗收與實機限制。
+
+| ID | State | Acceptance |
+|---|---|---|
+| AG-001 | Review | 事件驅動的文件責任及最小更新；API、工項、問題變化測例，無差異/唯讀零寫入 |
+| AG-002 | Review | 門檻前保全式濃縮；混合完成/未完、衝突、失敗讀回及穩定 ID 測例 |
+| AG-003 | Review | 功能 PR 內知識更新、緊急保存、合併後證據、無變更跳過、競爭/精確 HEAD Gate 不退化 |
+| AG-004 | Ready | CORE 與 TEST_ONLY 等專用路由分層，先測平台載入及等價性，再精簡；不得省略授權或安全規則 |
+| AG-005 | Review | 既有自檢增加治理成本與漂移分析；缺 Log、缺分母、不可比與無實測量測例 |
+| AG-006 | Ready | 取得核准的實際專案前後觀測；固定來源、負載、版本與限制，不直接歸因或自動更新 |
+| AG-007 | Ready | 後續不同代理人/專案交叉驗證；保留平台限制，不宣稱通用成功率 |
+
+第一階段只修改既有 Markdown，不新增服務、強制 Gate 或常駐檔；測例為待驗收條件而非已執行結果。中央精確 HEAD CI、獨立審查、適用發布條件及候選綁定人工核准保持不變。下游更新/正式採用另行核准。原有未驗證能力與歷史候選 refs 不變。
