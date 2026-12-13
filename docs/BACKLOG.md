@@ -149,3 +149,17 @@ Owner approved AG-012–017 development after actual auto-collector PR #73 (base
 | AG-017 | Review | Qualified independent external review, no vendor lock, no Tier 3 downgrade or target gate waiver |
 
 Candidate policy only; no downstream changes, merge or release approval. Preserve all previous field and formal results. Target PR #73 remains blocked under its effective rules until approved prospective transition and actual applicable evidence, including latest-head Hosted CI. Do not trigger repeated downstream tests merely to clear counts.
+
+## v1.1.2 候選觀察工項（2026-12-14；不啟動開發）
+
+| ID | State | Acceptance |
+|---|---|---|
+| AG-018 | Proposed (P2) | 自適應版本更新風險分級精進：先觀察 v1.1.1 AG-012–017 實際更新效果，再判定是否需要獨立中風險級別；若既有機制已足夠，記錄證據後結案，不必實作或發布 v1.1.2。 |
+
+需求來源：DME PR #98 的 [R2.6 獨立驗收採認](https://github.com/hun186/decision-model-engine/pull/98#issuecomment-7682612524) 及 [R3 原生冷啟動阻擋](https://github.com/hun186/decision-model-engine/pull/98#issuecomment-7682703196)。R2.6 保留 40 子項（24 有局部觀測、15 未執行、1 原生受阻），正式仍 39 UNVERIFIED / 1 BLOCKED；R3 原生試驗 0/1，HTTP 403，並非證實新版框架功能退化。這是目標專案現場回饋，不是中央實機通過或量化效益證據。另參考 [PR #37](https://github.com/hun186/ai-project-md-template/pull/37) AG-012–017 既有自適應驗收政策。
+
+前置條件：v1.1.1 正式發布後，利用 DME、Auto-Collector、SRAF、GLM 等有實際更新需求且已獲授權的日常紀錄，觀察小幅規範變更是否仍觸發過度驗收、重複有效測試、驗收成本與效益不相稱、非必要平台阻擋或跨代理人風險判定不一致。記錄實際版本、影響範圍、案例及必要性、重用/補測數量、阻擋原因、可查證成本及限制；無可信量測則標未知，不要求為觀察另行執行大規模 benchmark 或重跑已有效案例。
+
+若證據顯示仍有具體缺口，才另行提出最小必要規範精進及獨立審查、owner 核准：低風險非規範性文件沿用 Diff/CI/Review；評估中風險知識維護、Checkpoint 等策略的定向最小充分回歸；涉及強制載入、指令優先序、工作行為、記憶結構、安全、授權、交付閘門、退役等按現行高風險規則，不得因名稱或拆分降級；首次遷移保留完整適用六層驗收及人工核准。未知影響從嚴。優先重用 AG-012–017、補充判定範例及前瞻矩陣，不新增服務、子系統或常駐文件，不降低任何安全、知識保全、專案專屬及正式交付閘門。
+
+Owner 本輪僅核准記錄待評估工項，未核准實作、變更有效政策、版本發布、下游更新、重新驗收或正式切換；不改寫任何既有結果與分母。觀察結果足夠時可提出結案或另行開發決策，不以版本號為交付承諾。
