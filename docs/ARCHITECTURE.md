@@ -15,3 +15,7 @@ Owner clarified that upgrading is a one-time move from a service-specific framew
 
 ## AARM observability
 AARM is the framework identity; ARPM remains the resource-management protocol. FRAMEWORK_LOG.md is a shared authorized activity-log contract, separate from canonical memory and evidence. No daemon or mandatory runtime; history is never mandatory context. Central AARM_FIELD_ACCEPTANCE.md is maintainer-only, read-only field review and scoped bug-fix workflow, not downstream payload or automatic telemetry.
+
+
+## AG-004 candidate: progressive context loading
+CORE retains mandatory identity/intent/authorization and safety routing, project/status/Recent Outcomes and scoped instructions. Only the narrowly scoped TEST_ONLY detailed exception moves verbatim to an on-demand same-version Markdown protocol; ordinary development does not load it. Explicit/authorized test continuation must read and verify it before using any exception; unavailable or mismatched protocol blocks that operation, never widens authorization. Existing mandatory delivery/resume/migration gates stay intact. New file is justified by separate trust/intent boundary, not a new runtime. Byte/character counts are static payload observations, not measured context or token savings. Actual agent loading, missing-file negatives and equivalent behavior remain unverified until independent sessions.

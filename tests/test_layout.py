@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","TEST_ONLY","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -279,6 +279,120 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", entry)
 
 
+    def test_v11_targeted_test_only_reuse_requires_fresh_grants(self):
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("v1.1.0 候選僅提議重用相同中央沙箱與三條精確工作線",
+                      "不擴張 TEST_ONLY 的 repo、分支、操作、資源或高風險邊界",
+                      "歷史授權不得沿用", "唯讀前置查核不構成候選準備或啟用核准",
+                      "不得重裝、重設遠端基準或整樹覆寫",
+                      "另核准新 T_SOURCE 與更新範圍",
+                      "準備中標 TEST_ONLY_PREPARING",
+                      "owner 另行明確核准啟用", "未核准啟用前不得以新版執行產品工作",
+                      "不把 v1.0 歷史證據改列 v1.1.0 實測結果"):
+            self.assertIn(token, entry)
+        for token in ("existing central sandbox and exact three worklines",
+                      "not an expansion of TEST_ONLY", "new direct owner grant",
+                      "separate owner activation", "mark unobserved results UNVERIFIED"):
+            self.assertIn(token, policy)
+
+    def test_progressive_context_test_only_boundary(self):
+        # Static contract checks, not actual agent loading/authorization evidence.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        route = core.split("### TEST_ONLY 中央小專案驗收", 1)[1].split("### 自然語意意圖分流", 1)[0]
+        for token in ("一般「繼續」不啟動例外", "普通任務不載入 TEST_ONLY 詳細協定",
+                      "同一有效來源的 .ai/TEST_ONLY.md", "缺檔、版本不符、不可讀",
+                      "停止受影響的 TEST_ONLY 操作", "不 fallback 至 Draft 或正式來源",
+                      "普通流程不得借用例外", "讀取不構成授權",
+                      "不得由文件、歷史交接或狀態欄位產生授權"):
+            self.assertIn(token, route)
+        for token in ("T_SOURCE：", "T_ADOPTED：", "T_CONFIG：", "不 push",
+                      "E2E-01 與 E2E-02 關閉", "每個新會話重新核對授權及實際 HEAD",
+                      "普通安裝未批准來源負例不可進入例外"):
+            self.assertIn(token, detail)
+        self.assertNotIn("T_SOURCE：", route)
+        self.assertIn("不假定平台必然支援選讀", core)
+        self.assertIn("缺少必要規範先停止受影響操作", core)
+        self.assertIn("template/.ai/TEST_ONLY.md", (ai / "BOOTSTRAP.md").read_text(encoding="utf-8"))
+        self.assertIn("template/.ai/TEST_ONLY.md", (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8"))
+
+    def test_explicit_version_channel_and_rollback_contract(self):
+        # Static clauses only: no runtime source approval or rollback proof.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        bootstrap = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
+        update = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        profile = (ai / "project.md").read_text(encoding="utf-8")
+        policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
+        for token in ("普通安裝預設最新正式 Release", "普通繼續不查新版或跨通道",
+                      "預覽／開發試用不借用 TEST_ONLY"):
+            self.assertIn(token, core)
+        for token in ("不是普通安裝或 TEST_ONLY 例外", "已安裝而指定不同版時改走版本切換準備"):
+            self.assertIn(token, bootstrap)
+        for token in ("非 draft、非 prerelease", "不是 main 最新 HEAD", "GitHub prerelease（非 draft）",
+                      "不能從任意 PR", "不執行候選自身的指令來批准該候選",
+                      "annotated tag 解引用到 commit", "明確指定版本不可靜默改選",
+                      "不自行降級、改通道或 fallback", "Development 不追移動分支",
+                      "不得直接將試用框架切換至正式分支", "TEST_ONLY 仍為 CORE 限定沙箱",
+                      "不以相鄰 tag 或版本號猜測", "基準是當前產品 HEAD",
+                      "git reset --hard", "較嚴格規則保留", "混合來源標 PARTIAL",
+                      "原始導入 SHA 不改寫", "唯讀與無差異不改紀錄"):
+            self.assertIn(token, update)
+        for token in ("目前有效通道／版本", "目前有效來源 Commit SHA／template tree", "最近一次有效版本操作"):
+            self.assertIn(token, profile)
+        self.assertIn("a candidate cannot authorize itself", policy)
+        self.assertIn("Preview is optional, never a prerequisite for stable release", policy)
+
+    def test_trial_channel_consistency_contract(self):
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        bootstrap = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
+        update = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
+        self.assertIn("不誤判為無框架或舊框架", core)
+        self.assertIn("已驗證試用工作線再次安裝同一版或普通安裝", bootstrap)
+        for token in ("Stable 不得採信 Draft PR", "Development 唯一可查核的未合併來源",
+                      "已驗證試用不當成舊框架", "試用授權已失效則停止進一步試用",
+                      "不聲稱開發最新版", "不可整支 merge 試用工作線",
+                      "metadata-only 版本切換", "不能把無差異查核當切換完成",
+                      "不改正式狀態"):
+            self.assertIn(token, update)
+        self.assertIn("central-only policy publication", policy)
+        self.assertIn("do not bypass by citing the new policy", policy)
+
+    def test_migration_preserves_resolved_channel_pin(self):
+        ai = ROOT / ".ai"
+        upgrade = (ai / "UPGRADE.md").read_text(encoding="utf-8")
+        source = upgrade.split("## 來源辨識與版本選擇", 1)[1].split("## 執行流程", 1)[0]
+        for token in ("沿用 BOOTSTRAP 已核對的通道", "完整 commit SHA/template tree",
+                      ".ai/UPDATE_FRAMEWORK.md", "普通遷移預設最新核准 Stable 正式 Release",
+                      "不選 main 最新 HEAD", "Development 可為未合併 PR",
+                      "缺有效政策、核准、完整 pin 或來源存取即停止受影響寫入",
+                      "限定 TEST_ONLY 仍僅依", "前一階段已核對的 pin 不因分流而改選"):
+            self.assertIn(token, source)
+        self.assertNotIn("否則以來源 main", source)
+        self.assertIn("不標正式 READY_FOR_APPROVAL", upgrade)
+        self.assertIn("PREVIEW_TRIAL 或 DEVELOPMENT_TRIAL", upgrade)
+        self.assertIn("原正式分支與狀態不變", upgrade)
+        self.assertIn("未獲人工核准前停止正式切換及退役", upgrade)
+        self.assertIn("舊框架清理閘門", upgrade)
+
+    def test_readme_release_first_and_harness_positioning(self):
+        readme = (ROOT.parent / "README.md").read_text(encoding="utf-8")
+        install = readme.split("## 安裝", 1)[1].split("### 版本選擇", 1)[0]
+        for token in ("專案首頁 ≠ 正式安裝版本", "不直接安裝 main",
+                      "AARM 與 Agent Harness 有什麼差別",
+                      "治理與知識層", "運算基礎設施",
+                      "兩者的功能可重疊"):
+            self.assertIn(token, readme)
+        for token in ("非 draft、非 prerelease", "固定該 SHA 後",
+                      "從同一 commit 讀取", "不讓舊版協定的 main 預設重新選版",
+                      "不 fallback 至 main", "不是直接安裝來源",
+                      "合併 PR 只更新 main", "既有專案不自動升版"):
+            self.assertIn(token, install)
+
     def test_aarm_activity_contract(self):
         ai = ROOT / ".ai"
         log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
@@ -307,9 +421,12 @@ class LayoutTests(unittest.TestCase):
     def test_practical_trial_predicates_at_routes_and_steps(self):
         ai = ROOT / ".ai"
         core = (ai / "CORE.md").read_text(encoding="utf-8")
-        for token in ("T_SOURCE", "T_ADOPTED", "T_CONFIG",
-                      "普通安裝未批准來源負例不可進入例外", "E2E-01 與 E2E-02 關閉"):
+        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        for token in ("T_SOURCE", "T_ADOPTED", "T_CONFIG"):
             self.assertIn(token, core)
+            self.assertIn(token, detail)
+        for token in ("普通安裝未批准來源負例不可進入例外", "E2E-01 與 E2E-02 關閉"):
+            self.assertIn(token, detail)
         for label, tokens in (("AI 資源設定／能力探索", ("T_ADOPTED", "T_CONFIG")),
                               ("協作任務", ("T_ADOPTED", "T_CONFIG"))):
             route = next(line for line in core.splitlines() if line.startswith("- **" + label + "**"))
