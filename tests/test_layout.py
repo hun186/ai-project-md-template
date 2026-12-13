@@ -362,6 +362,20 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("未獲人工核准前停止正式切換及退役", upgrade)
         self.assertIn("舊框架清理閘門", upgrade)
 
+    def test_readme_release_first_and_harness_positioning(self):
+        readme = (ROOT.parent / "README.md").read_text(encoding="utf-8")
+        install = readme.split("## 安裝", 1)[1].split("### 版本選擇", 1)[0]
+        for token in ("專案首頁 ≠ 正式安裝版本", "不直接安裝 main",
+                      "AARM 與 Agent Harness 有什麼差別",
+                      "治理與知識層", "運算基礎設施",
+                      "兩者的功能可重疊"):
+            self.assertIn(token, readme)
+        for token in ("非 draft、非 prerelease", "固定該 SHA 後",
+                      "從同一 commit 讀取", "不讓舊版協定的 main 預設重新選版",
+                      "不 fallback 至 main", "不是直接安裝來源",
+                      "合併 PR 只更新 main", "既有專案不自動升版"):
+            self.assertIn(token, install)
+
     def test_aarm_activity_contract(self):
         ai = ROOT / ".ai"
         log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
