@@ -149,3 +149,18 @@ Owner approved AG-012–017 development after actual auto-collector PR #73 (base
 | AG-017 | Review | Qualified independent external review, no vendor lock, no Tier 3 downgrade or target gate waiver |
 
 Candidate policy only; no downstream changes, merge or release approval. Preserve all previous field and formal results. Target PR #73 remains blocked under its effective rules until approved prospective transition and actual applicable evidence, including latest-head Hosted CI. Do not trigger repeated downstream tests merely to clear counts.
+
+
+## v1.1.2 最少介入修訂（2026-12-14；候選）
+Owner 核准依 Auto-Collector PR #74 現場回饋開發；PR #38 已提案 AG-018（中風險分級觀察），保留原工項與證據，不重用其 ID、不直接改寫或合併該 PR。本次不新增中風險級別；先精簡既有流程。現場 #74 `1a84c679537c50c01185931ddfc5deb940ae6b85`：CI 49187226081 success、正式 Code Review clean；使用者轉交報告顯示實操 T-09 四副本及等效監測、反覆解析同一資料、Part A 要 owner 核准技術重用與 1× 重複方案、Part B 要精確合併核准。原有必要實機/重複要求及未通過狀態不得回溯改分；下游獨立驗收報告非中央實機證據。來源：https://github.com/hun186/text-category-profiler-auto-collector/pull/74 。
+
+| ID | State | Acceptance |
+|---|---|---|
+| AG-019 | Review | 直接明確同一 Stable 向前更新授權準備；已具有效交付授權及全部 Gate 通過才自主完成 |
+| AG-020 | Review | 最少人工介入；已核定不變範圍不重問，真正需求/權限變更才核准 |
+| AG-021 | Review | 代理人與獨立驗收者自決技術案例、方法及證據映射，維持必要重複與實機證據 |
+| AG-022 | Review | 已有效證據不重測、同資料不反覆分析、無法補缺時停止受影響操作 |
+| AG-023 | Review | 簡潔真實回報，完整證據留既有文件，必要限制與核准不省略 |
+| AG-024 | Review | 固定必要範圍及停止條件，不無限制擴張驗收或新增技術批准表單 |
+
+本次僅中央候選規範；不改下游，不新增執行服務或模板檔。高風險精確人工核准、六層必要驗收、CI/Review、專屬安全與舊治理前瞻合法轉換仍必要。靜態測試候選不代表行為實測；發布需獨立定向驗收及 owner 精確核准。
