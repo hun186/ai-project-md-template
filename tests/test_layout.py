@@ -559,6 +559,18 @@ class LayoutTests(unittest.TestCase):
                       "回退、跨通道、試用、metadata-only", "不將技術判定移交使用者"):
             self.assertIn(token, u)
 
+    def test_bounded_acceptance_evidence_and_preflight(self):
+        # Static contract only; actual monitoring is tool/environment-specific.
+        v = (ROOT / ".ai" / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        for token in ("有效義務/斷言而非整檔或整案為影響單位",
+                      "不得重複計為多次獨立執行", "基準與候選、靜態與實機的證據不得互代",
+                      "記錄累計會話/併發", "未知不臆造，先保守單一案例",
+                      "未啟用 ARPM 不必新建設定或服務", "最小可逆隔離副本做正負控制",
+                      "位於所有監控範圍外", "不讓工具輸出回觸發自身",
+                      "不能僅過濾便視為有效", "不能用資源停止豁免必要驗收",
+                      "預設至少 3 次獨立執行每側"):
+            self.assertIn(token, v)
+
     def test_minimum_intervention_acceptance_and_delivery(self):
         ai = ROOT / ".ai"
         v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
