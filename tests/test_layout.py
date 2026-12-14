@@ -631,5 +631,38 @@ class LayoutTests(unittest.TestCase):
 
 
 
+    def test_ag035_connector_isolation_and_consolidated_preflight(self):
+        # Normative text regression, not proof of actual connector isolation.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        self.assertIn("E2E-01/02 依同 pin 實測入口核定的 Connector 等效隔離工作線", core)
+        self.assertIn("E2E-03 本地及禁止遠端寫入限制不變", core)
+        for token in ("僅對 E2E-01/02 原允許遠端操作的範圍",
+                      "E2E-03 必須維持本地獨立工作目錄",
+                      "不使用預設分支 fallback", "原子條件式 ref 更新",
+                      "先查 HEAD 再無條件寫", "不自動覆寫、回復或切至其他分支",
+                      "不宣稱平台提供強制權限隔離",
+                      "不能以 Connector 遠端讀寫代替",
+                      "本段不得作為舊版隔離要求的自我豁免",
+                      "不能相容則維持 BLOCKED"):
+            self.assertIn(token, detail)
+        for token in ("合併可預見的前置審查", "同一審查安排",
+                      "未涵蓋或條件改變只補具體缺口",
+                      "不以實作者自評代替獨立核對",
+                      "實際準備後的候選讀回、啟用核准",
+                      "不能預先核准未存在的結果",
+                      "不能靠本文件批准自己", "原子預期 HEAD 條件"):
+            self.assertIn(token, entry)
+        for token in ("前置審查整合與工作環境中立",
+                      "一般 clean receipt 不推定未涵蓋義務通過",
+                      "合法有效且條件不變者逐項重用",
+                      "不豁免舊治理、必要實機"):
+            self.assertIn(token, v)
+
+
+
 if __name__ == "__main__":
     unittest.main()
