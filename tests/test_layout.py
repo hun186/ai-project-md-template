@@ -588,5 +588,25 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, d)
 
 
+    def test_plain_language_update_and_platform_neutrality(self):
+        # Static normative checks only; not native agent behavior or independent acceptance.
+        ai = ROOT / ".ai"
+        v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        u = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        for token in ("先授權、後實測", "不另設 Part A", "未核准不得派遣受影響的驗收",
+                      "用一般語言一次說明", "不等於授權新實質變更或正式合併",
+                      "不要求使用者為了更新而選定唯一 AI 平台",
+                      "共用框架、平台專屬、跨平台接續三類能力",
+                      "不新增三道閘門", "單平台 repo-state 檢查不能代替跨平台實測",
+                      "既有必要平台 L5", "不得將核准前的探索性證據整批改為 PASS",
+                      "原有效治理下已合法取得", "不能事後追認",
+                      "預設至少 3 次獨立執行每側"):
+            self.assertIn(token, v)
+        for token in ("核准前不啟動依賴該授權的實測", "有相容候選就接續",
+                      "一次必要的正式交付核准", "真正需要前瞻政策/需求核准等例外不得省略",
+                      "不將非必要清理變成合併前新增閘門"):
+            self.assertIn(token, u)
+
+
 if __name__ == "__main__":
     unittest.main()
