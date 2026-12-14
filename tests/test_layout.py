@@ -545,6 +545,36 @@ class LayoutTests(unittest.TestCase):
             self.assertIn("platforms", t)
             self.assertIn("evidence", t)
 
+    def test_minimum_intervention_direct_update(self):
+        # Static policy regression, not independent runtime evidence.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        u = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        for token in ("最少人工介入", "不要求使用者批准一般技術判斷",
+                      "不以文件自述建立授權", "高風險更新不適用一般 Auto-Merge"):
+            self.assertIn(token, core)
+        for token in ("只查詢不寫入", "普通重複安裝才詢問",
+                      "同一 Stable 通道向前", "不必再次詢問是否更新",
+                      "不取代高風險六層驗收", "無寫入、不建分支、不新增 Commit 或 PR",
+                      "回退、跨通道、試用、metadata-only", "不將技術判定移交使用者"):
+            self.assertIn(token, u)
+
+    def test_minimum_intervention_acceptance_and_delivery(self):
+        ai = ROOT / ".ai"
+        v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        d = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        for token in ("已明確且未改變者引用原證據", "不另要求使用者逐項批准",
+                      "不得改低已定必要要求", "不回溯改分",
+                      "同一觀測資料一次收集並摘要", "必要重複、實機證據及當前 CI/Review",
+                      "預設至少 3 次獨立執行每側", "不能自行核准",
+                      "未獲核准的實質政策或範圍變更"):
+            self.assertIn(token, v)
+        for token in ("高風險框架更新/遷移維持", "不適用一般 Auto-Merge",
+                      "全部 Gate 通過且授權仍有效", "授權撤銷",
+                      "不得用一般更新指令", "簡潔交付回報",
+                      "不能以簡短回報掩蓋失敗或未完成"):
+            self.assertIn(token, d)
+
 
 if __name__ == "__main__":
     unittest.main()
