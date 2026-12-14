@@ -608,5 +608,28 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, u)
 
 
+    def test_single_platform_self_sufficiency_contract(self):
+        # Static normative regression; not an actual web or native runtime test.
+        ai = ROOT / ".ai"
+        v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        b = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
+        u = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        for token in ("單一 AI 平台自主完備性（AG-035）",
+                      "不以訂閱第二家 AI 服務為前提",
+                      "從未要求且無有效義務/交付依賴",
+                      "不得為排除當前阻擋而縮減已知多平台需求",
+                      "不能以自我審查或普通子代理人自述",
+                      "真正全新獨立會話", "顯式入口工作流程實測",
+                      "不是原生自動載入通過", "不透露下游應讀文件",
+                      "不得以網頁顯式載入折抵", "現有 L1/L2 完整分母",
+                      "精確 HEAD CI/Review"):
+            self.assertIn(token, v)
+        self.assertIn("不以訂閱其他 AI 服務", b)
+        self.assertIn("不得省略實際必要驗收", b)
+        self.assertIn("不新增第二家 AI 服務為更新前提", u)
+        self.assertIn("排除既有必要平台或更嚴格專案閘門", u)
+
+
+
 if __name__ == "__main__":
     unittest.main()
