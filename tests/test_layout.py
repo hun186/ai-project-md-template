@@ -739,5 +739,37 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, detail)
 
 
+
+    def test_ag035_preflight_read_is_not_test_only_eligibility(self):
+        # Static F-02/P2 contract, not actual access, authorization or runtime evidence.
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8").split(
+            "### TEST_ONLY 中央小專案驗收", 1)[1].split("### 自然語意意圖分流", 1)[0]
+        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        read, prep, eligibility = core.split("- **隔離準備及實際資格核對**", 1)[0], *core.split(
+            "- **隔離準備及實際資格核對**", 1)[1].split("- **正式 TEST_ONLY 操作資格**", 1)
+        for token in ("當前直接明確 TEST_ONLY 意圖", "固定中央 commit/template tree",
+                      "當前適用前置授權", "原有效治理容許",
+                      "在實際目標資格核對前", "僅唯讀取得必要安全規範",
+                      "讀取不構成 T_SOURCE、T_ADOPTED、T_CONFIG 或任何額外寫入資格",
+                      "預期 repo、分支、HEAD 與隔離目錄不得取代實際查核"):
+            self.assertIn(token, read)
+        for token in ("當前明確準備授權", "實際剩餘資源足夠",
+                      "準備結束後才依階段 2", "不補寫設定"):
+            self.assertIn(token, prep)
+        for token in ("唯讀核對實際 repo", "精確分支", "對應獨立工作目錄",
+                      "E2E-03 本地及禁止遠端寫入限制不變",
+                      "完整核對 T_SOURCE、T_ADOPTED、T_CONFIG",
+                      "當前 owner 核准與獨立審查後才允許相應操作"):
+            self.assertIn(token, eligibility)
+        for body in (detail, entry):
+            self.assertIn("前置規範唯讀取得（F-02）", body)
+            self.assertIn("不構成 T_SOURCE、T_ADOPTED、T_CONFIG 或任何額外寫入資格", body)
+            self.assertIn("當前 owner 核准及獨立審查", body)
+        self.assertIn("不要求先完成階段 2 實際資格查核", detail)
+        self.assertIn("不以階段 2 實際目標資格查核完成為前提", entry)
+        self.assertIn("階段 2 已實際核對目標資格", entry)
+
+
 if __name__ == "__main__":
     unittest.main()
