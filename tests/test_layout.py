@@ -664,5 +664,45 @@ class LayoutTests(unittest.TestCase):
 
 
 
+
+    def test_ag035_all_platform_entry_root_bridge(self):
+        # Static normative regression: no claims about actual agent/tool order.
+        entries = [ROOT / "CLAUDE.md", ROOT / "GEMINI.md",
+                   ROOT / ".github/copilot-instructions.md"]
+        entries += sorted((ROOT / ".ai/platforms").glob("*.md"))
+        self.assertEqual(len(entries), 7)
+        for path in entries:
+            body = path.read_text(encoding="utf-8")
+            with self.subTest(path=path):
+                self.assertLess(body.index("AGENTS.md"), body.index(".ai/CORE.md"))
+                self.assertIn("BOOTSTRAP", body)
+        root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for token in ("共用啟動順序", "環境準備", "正式工作區探查", "從第一條 Git 呼叫",
+                      "不以準備名義先做 status、rev-parse、refs、remote",
+                      "正式唯讀查核不得修改持久化 Git 設定", "自主遵循須有實際入口讀取",
+                      "證據輸出在受測工作樹外"):
+            self.assertIn(token, root)
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        self.assertIn("repo root AGENTS.md 的共用啟動順序", core)
+        self.assertIn("未知剩餘資源不啟動受測工作", core)
+
+    def test_ag035_bundle_handoff_and_evidence_boundaries(self):
+        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        local = detail.split("### 本地 Bundle 移交前置", 1)[1].split("### TEST_ONLY 統一前提", 1)[0]
+        for token in ("原累計資源上限與實際剩餘量", "不啟動受測工作", "不重新計時",
+                      "明確核准的新 transport clone 環境準備階段", "push.default=nothing",
+                      "全部 push 目的地無可寫 fallback", "正式唯讀階段不補寫設定",
+                      "不需試 push", "GIT_ALLOW_PROTOCOL=file", "同 pin docs/PRACTICAL_TEST_ENTRY.md",
+                      "不能單獨證明遠端身分或中央來源", "FAIL/BLOCKED/UNVERIFIED",
+                      "不重做或自行開新工項", "不由事後補救追認"):
+            self.assertIn(token, local)
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        for token in ("本地 Bundle 移交前置", "不預先宣布必要分母或次數縮減",
+                      "每側預設至少三次獨立執行", "不整批重跑",
+                      "先由獨立審查者核定範圍與實際剩餘資源",
+                      "不在本次中央修正中更新沙箱"):
+            self.assertIn(token, entry)
+
+
 if __name__ == "__main__":
     unittest.main()

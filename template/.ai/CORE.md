@@ -1,5 +1,6 @@
 # Shared agent core
 ## Start
+啟動須先依 repo root AGENTS.md 的共用啟動順序及適用平台入口；若 CORE 被直接提供或先載入，先補足實際根入口與適用規範，未完成不得做正式工作區探查。首次未安裝依 BOOTSTRAP 與原有效規範、固定中央來源處理。環境準備與正式唯讀查核分開記錄；程序環境保護不等於自主遵循，前置失敗不得由事後補讀追認。TEST_ONLY 的本地 Bundle 移交另核對下述同 pin 協定，未知剩餘資源不啟動受測工作。
 ### TEST_ONLY 中央小專案驗收（唯一例外，不是正式發布通道）
 一般安裝/更新及其他所有專案仍用原正式規則；一般「繼續」不啟動例外。只在當前直接明確 TEST_ONLY 意圖或已明確接續其核准工作線，且唯讀核對實際 repo 為 `hun186/sandbox-repo`（ID 1490955477）、精確分支為 `aarm/e2e-01-install`、`aarm/e2e-02-resume` 或 `aarm/e2e-03-migration`、對應獨立工作目錄或 E2E-01/02 依同 pin 實測入口核定的 Connector 等效隔離工作線時，才按需讀取同一有效來源的 .ai/TEST_ONLY.md（首次未安裝讀固定中央候選 template/.ai/TEST_ONLY.md）及同一 pin 的 docs/PRACTICAL_TEST_ENTRY.md。不得在 main、pr29/*、aarm/todo-baseline 或其他分支進入例外。讀取不構成授權；Connector 路徑僅為核對入口，不以分支名替代隔離能力或舊治理前提，E2E-03 本地及禁止遠端寫入限制不變。完整核對 T_SOURCE、T_ADOPTED、T_CONFIG 各自適用前提、當前 owner 核准與獨立審查後才允許相應操作。缺檔、版本不符、不可讀、未知、未核准或撤銷均停止受影響的 TEST_ONLY 操作，不 fallback 至 Draft 或正式來源、不自動更新；普通流程不得借用例外。TEST_ONLY_PREPARING / TEST_ONLY_ADOPTED 不得標 UNIVERSAL_ACTIVE/COMPLETE，不允許正式切換、退役或降低任何正式 Gate。不得由文件、歷史交接或狀態欄位產生授權。普通任務不載入 TEST_ONLY 詳細協定。
 
