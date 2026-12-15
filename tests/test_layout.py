@@ -704,5 +704,40 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, entry)
 
 
+
+    def test_ag035_bundle_only_external_entry_and_order(self):
+        # F-01/F-02 static regression, not actual fresh-session evidence.
+        root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        doc = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        root = root.split("### 共用啟動順序", 1)[1].split("Codex 原生入口：", 1)[0]
+        doc = doc.split("#### Bundle-only 正常外部入口與操作時序（F-01/F-02）", 1)[1].split(
+            "### AG-035 入口修正的定向驗收安排", 1)[0]
+        detail = detail.split("### 本地 Bundle 移交前置", 1)[1].split(
+            "### TEST_ONLY 統一前提", 1)[0]
+        for body in (root, doc, detail):
+            with self.subTest(body=body[:80]):
+                starts = [body.index("階段 " + str(i)) for i in range(4)]
+                self.assertEqual(starts, sorted(starts))
+                before = body[starts[0]:starts[1]]
+                for token in ("第一條 Git 呼叫前", "非 Git 唯讀",
+                              "不執行 Git、不 fallback", "pin"):
+                    self.assertIn(token, before)
+        for token in ("置於 Bundle 外", "完整 commit/template tree",
+                      "同 pin 外部文件", "不 clone、不啟動受測工作",
+                      "git --version", "GIT_OPTIONAL_LOCKS=0",
+                      "不在此階段補寫設定", "不提供下游應讀文件",
+                      "不能觀測即 UNVERIFIED", "不新增治理閘門"):
+            self.assertIn(token, doc)
+        for token in ("當前查核授權", "準備階段已結束",
+                      "不能將預期值當實際值", "不能因此寫入或補設隔離",
+                      "全部適用必要前提已實際核對"):
+            self.assertIn(token, root)
+        for token in ("原有效來源與另核准準備候選分開",
+                      "不得 clone", "準備結束即停止設定寫入",
+                      "不在此階段補寫設定", "全部適用前提核對後"):
+            self.assertIn(token, detail)
+
+
 if __name__ == "__main__":
     unittest.main()
