@@ -160,7 +160,7 @@ def discover(cli, evidence=None, journal=None):
         # Fixed server implementation, not a caller-selected command. All
         # configuration is temporary; the server is read-only by default.
         script = str(Path(__file__).resolve())
-        audit_path = (evidence or root) / "broker-audit.jsonl"
+        audit_path = (evidence or root).resolve() / "broker-audit.jsonl"
         audit_path.touch(mode=0o600, exist_ok=False)
         config = ("[features]\nmcp_2026_07_28 = false\n"
                   f"[mcp_servers.{SERVER}]\n"
