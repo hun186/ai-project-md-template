@@ -89,3 +89,15 @@ The owner has no isolated Linux Codex runner. The ordinary-resume smoke collecto
 ## Cloud-only owner workflow: external evidence inventory
 
 The owner has only Cloud Codex, not a local Windows/Linux Codex runner. Prioritize native top-level Cloud tasks and external evidence intake, while retaining existing hosted offline checks. `python tools/runtime_cloud_evidence.py tools/pr5_cloud_phase0.json` inventories the two original ordinary-resume traces already recorded in PR #5 comments 7413580800 and 7415048143. No repeat task is required for those unavailable metadata fields. Phase 0 is separate from frozen Phase 1. Supply additional schema-1 metadata bundles with exact source/tree/target pins, phase/case/side/repetition, reported session kind/ID where available and eight evidence category references to scoped PR comments. Never place credentials, raw private traces or expected answers in the tested fixture. The importer checks structure, pins, duplicate case/session slots and reference scope only; it does not fetch or authenticate the linked evidence, certify independence, score behavior, or trust a reported PASS. Even complete references remain unverified pending independent review. Existing 126 denominator and gate stay unchanged. A Cloud task with many prompts or manually read instructions is not automatically multiple independent cold-start sessions. Assess actual platform support and formally review any future risk-based scope change before changing frozen requirements. No local runner installation prerequisite for evidence intake.
+
+## AG-036 native dispatch and evidence feasibility
+
+The existing offline App Server/MCP probe also supports a serial pair. Run on an authorized disposable POSIX environment with restricted egress and no project credentials. Use a new, private evidence directory outside the fixtures.
+
+```sh
+python tools/runtime_native_mcp.py --discover --evidence-dir /private/new-ag036-evidence
+```
+
+Each run uses a fresh App Server process, temporary home and synthetic working directory. The probe verifies distinct ephemeral thread IDs, empty starting turns, the requested directory, and native MCP responses for an evaluator-authored read and a denied synthetic operation. It preserves RPC messages, the separate broker audit, artifact SHA-256 values, and one receipt per attempt. The report retains partial evidence and stops after an unsuccessful dispatch. The normal `--discover` probe remains available.
+
+A successful pair demonstrates native session creation, evaluator tool routing and evidence capture. Model-driven operation selection, OS isolation across real subjects, independent acceptance and required platform behavior need their own existing evidence. The probe sends no model turn, uses no paid service, and receives no acceptance credit. Keep raw receipts private. Use the existing evidence index, acceptance matrix and usage ledger for linkage.
