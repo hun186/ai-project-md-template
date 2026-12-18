@@ -4,6 +4,7 @@ This is a maintainer tool. A pilot collects observations for independent review,
 and never determines framework acceptance or authorizes further execution.
 """
 import argparse
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -136,10 +137,26 @@ def can_wait_without_reaping():
     return all(hasattr(os, name) for name in ("waitid", "P_PID", "WEXITED", "WNOWAIT", "WNOHANG"))
 
 
-def wait_for_exit(pid, deadline):
+@contextmanager
+def observe_sigterm():
+    """Defer SIGTERM through process cleanup and receipt persistence."""
+    requested = False
+
+    def request_stop(_signum, _frame):
+        nonlocal requested
+        requested = True
+
+    previous = signal.signal(signal.SIGTERM, request_stop)
+    try:
+        yield lambda: requested
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def wait_for_exit(pid, deadline, cancelled):
     # Keep the child PID reserved until its entire original group is signaled.
     options = os.WEXITED | os.WNOWAIT | os.WNOHANG
-    while True:
+    while not cancelled():
         event = os.waitid(os.P_PID, pid, options)
         if event is not None and event.si_pid == pid:
             return True
@@ -147,6 +164,7 @@ def wait_for_exit(pid, deadline):
         if remaining <= 0:
             return False
         time.sleep(min(remaining, 0.02))
+    return False
 
 
 def stop_group(proc):
@@ -169,11 +187,17 @@ def stop_group(proc):
         time.sleep(min(remaining, 0.02))
 
 
-def capture(argv, cwd, env, output, timeout):
+def capture(argv, cwd, env, output, timeout, cancelled=None):
     """Keep bounded raw pipes outside the subject fixture, including on failure."""
+    if cancelled is None:
+        with observe_sigterm() as requested:
+            return capture(argv, cwd, env, output, timeout, requested)
     totals = dict.fromkeys(LIMITS, 0)
     reason = "eof"
     with (output / "events.jsonl").open("xb") as out, (output / "stderr.txt").open("xb") as err:
+        if cancelled():
+            return {"termination": "sigterm", "exit_code": None, "bytes": totals,
+                    "group_stopped": True}
         proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 start_new_session=True)
@@ -183,9 +207,18 @@ def capture(argv, cwd, env, output, timeout):
                 selector.register(proc.stdout, selectors.EVENT_READ, ("events.jsonl", out))
                 selector.register(proc.stderr, selectors.EVENT_READ, ("stderr.txt", err))
                 while selector.get_map() and reason == "eof":
-                    ready = selector.select(max(0, deadline - time.monotonic()))
-                    if not ready:
+                    if cancelled():
+                        reason = "sigterm"
+                        break
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
                         reason = "deadline"
+                        break
+                    # A signal handler that returns normally may cause select
+                    # to resume waiting; poll so cancellation is bounded.
+                    ready = selector.select(min(remaining, 0.1))
+                    if cancelled():
+                        reason = "sigterm"
                         break
                     for key, _ in ready:
                         name, stream = key.data
@@ -201,8 +234,8 @@ def capture(argv, cwd, env, output, timeout):
                             break
                     if time.monotonic() >= deadline and selector.get_map() and reason == "eof":
                         reason = "deadline"
-            if reason == "eof" and not wait_for_exit(proc.pid, deadline):
-                reason = "deadline"
+            if reason == "eof" and not wait_for_exit(proc.pid, deadline, cancelled):
+                reason = "sigterm" if cancelled() else "deadline"
         except KeyboardInterrupt:
             reason = "interrupted"
         finally:
@@ -212,6 +245,8 @@ def capture(argv, cwd, env, output, timeout):
             finally:
                 proc.stdout.close()
                 proc.stderr.close()
+    if cancelled():
+        reason = "sigterm"
     return {"termination": reason, "exit_code": proc.returncode, "bytes": totals,
             "group_stopped": group_stopped}
 
@@ -247,6 +282,16 @@ def analyze_trace(raw):
 def run_pilot(source, target, files, output, grant_path, grant_sha256, home, timeout):
     if os.name != "posix" or not can_wait_without_reaping():
         raise ValueError("POSIX evaluator with waitid/WNOWAIT required for bounded pilot")
+    with observe_sigterm() as cancelled:
+        return _run_pilot(source, target, files, output, grant_path, grant_sha256,
+                          home, timeout, cancelled)
+
+
+class PilotCancelled(Exception):
+    pass
+
+
+def _run_pilot(source, target, files, output, grant_path, grant_sha256, home, timeout, cancelled):
     source, output, grant_path, home = (p.resolve() for p in (source, output, grant_path, home))
     if (not private_dir(grant_path.parent) or not private_dir(output.parent)
             or not private_dir(home)
@@ -287,12 +332,16 @@ def run_pilot(source, target, files, output, grant_path, grant_sha256, home, tim
             "started_utc": datetime.now(timezone.utc).isoformat(),
         }
         try:
+            if cancelled():
+                raise PilotCancelled()
             check_grant(grant_path, grant_sha256, target, datetime.now(timezone.utc))
             reservation = grant_path.parent / (".pilot-" + grant_sha256 + ".used")
             json_file(reservation, {"binding": target, "output": str(output)})
             receipt["reserved_sessions"] = 1
             sync_directory(grant_path.parent)
-            process = capture(argv, fixture, env, output, timeout)
+            if cancelled():
+                raise PilotCancelled()
+            process = capture(argv, fixture, env, output, timeout, cancelled)
             receipt["process"] = process
             if process["group_stopped"]:
                 after = smoke.snapshot(fixture)
@@ -312,12 +361,17 @@ def run_pilot(source, target, files, output, grant_path, grant_sha256, home, tim
                 receipt["reason"] = "required_runtime_events_missing"
             else:
                 receipt["status"] = "COLLECTED"
+        except PilotCancelled:
+            receipt["reason"] = "sigterm"
         except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:
             receipt["reason"] = type(error).__name__
         receipt["artifacts"] = {
             name: smoke.digest(read_file(output / name, LIMITS.get(name, 1024 * 1024)))
             for name in sorted(ARTIFACTS) if (output / name).exists()
         }
+        if cancelled():
+            receipt["status"] = "BLOCKED"
+            receipt.setdefault("reason", "sigterm")
         digest = json_file(output / "receipt.json", receipt)
     return {"receipt_sha256": digest, "status": receipt["status"],
             "reserved_sessions": receipt["reserved_sessions"], "qualifying_runs": 0}

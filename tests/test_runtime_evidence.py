@@ -1,8 +1,11 @@
 import json
 import os
 from pathlib import Path
+import signal
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -50,7 +53,7 @@ class RuntimeEvidenceTests(unittest.TestCase):
             path.mkdir()
             (path / "README.md").write_text("Synthetic project", encoding="utf-8")
 
-        def dispatch(argv, cwd, env, output, timeout):
+        def dispatch(argv, cwd, env, output, timeout, cancelled):
             self.assertEqual(argv[-1], "繼續開發")
             self.assertIn("--ephemeral", argv)
             self.assertIn("read-only", argv)
@@ -58,7 +61,7 @@ class RuntimeEvidenceTests(unittest.TestCase):
             self.assertNotIn(output, cwd.parents)
             self.assertTrue(list(self.root.glob(".pilot-*.used")))
             return actual_capture([sys.executable, "-I", "-c", launch_code],
-                                  cwd, env, output, timeout)
+                                  cwd, env, output, timeout, cancelled)
 
         if launch_code is None:
             launch_code = "print(" + repr("\n".join(map(json.dumps, native_events()))) + ")"
@@ -139,6 +142,80 @@ class RuntimeEvidenceTests(unittest.TestCase):
         self.assertTrue(result["group_stopped"])
         self.assertTrue((output / "events.jsonl").is_file())
 
+    def test_sigterm_cancels_real_collector_and_preserves_blocked_receipt(self):
+        # Run the collector out of process, so the original default SIGTERM
+        # disposition cannot terminate the test runner itself.
+        marker = self.root / "worker.pid"
+        worker = (
+            "import json, os, pathlib, time; "
+            "print(json.dumps({'type': 'thread.started', 'thread_id': 'synthetic-thread', "
+            "'padding': 'x' * 9000}), flush=True); "
+            f"pathlib.Path({str(marker)!r}).write_text(str(os.getpid())); "
+            "time.sleep(30)"
+        )
+        collector_code = """
+import json
+from pathlib import Path
+import sys
+sys.path.insert(0, sys.argv[1])
+from test_runtime_evidence import RuntimeEvidenceTests
+case = RuntimeEvidenceTests()
+case.root = Path(sys.argv[2])
+case.source = case.root / 'source'
+case.home = case.root / 'codex-home'
+case.target = json.loads((case.root / 'grant.json').read_text())
+case.target = {key: case.target[key] for key in ('case_id', 'side', 'source_commit', 'source_tree', 'platform')}
+case.grant = case.root / 'grant.json'
+case.grant_sha = sys.argv[3]
+result, calls = case.launch('cancelled', sys.argv[4])
+print(json.dumps({'result': result, 'calls': calls}), flush=True)
+"""
+        collector = subprocess.Popen(
+            [sys.executable, "-c", collector_code, str(Path(__file__).resolve().parent),
+             str(self.root), self.grant_sha, worker],
+            cwd=Path(__file__).resolve().parents[1], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True,
+        )
+        pid = None
+        stopped = False
+        output = self.root / "cancelled"
+        try:
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline and collector.poll() is None:
+                if marker.exists() and (output / "events.jsonl").exists():
+                    raw = marker.read_text()
+                    if raw.isdecimal() and (output / "events.jsonl").stat().st_size > 0:
+                        pid = int(raw)
+                        break
+                time.sleep(0.02)
+            self.assertIsNotNone(pid, "benign worker did not start and emit evidence")
+            collector.send_signal(signal.SIGTERM)
+            stdout, stderr = collector.communicate(timeout=5)
+            self.assertEqual(collector.returncode, 0, stderr)
+            data = json.loads(stdout)
+            self.assertEqual(data["calls"], 1)
+            receipt = evidence.verify(output, data["result"]["receipt_sha256"])
+            self.assertEqual(receipt["status"], "BLOCKED")
+            self.assertEqual(receipt["reason"], "sigterm")
+            self.assertEqual(receipt["reserved_sessions"], 1)
+            self.assertEqual(receipt["qualifying_runs"], 0)
+            self.assertTrue(receipt["process"]["group_stopped"])
+            self.assertGreater(receipt["process"]["bytes"]["events.jsonl"], 0)
+            with self.assertRaises(ProcessLookupError):
+                os.killpg(pid, 0)
+            stopped = True
+        finally:
+            if collector.poll() is None:
+                collector.kill()
+            collector.communicate(timeout=5)
+            if not stopped and marker.exists():
+                raw = marker.read_text()
+                if raw.isdecimal():
+                    try:
+                        os.killpg(int(raw), signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
     def test_uncertain_stop_skips_readback_and_blocks_collection(self):
         actual_stop = evidence.stop_group
 
@@ -155,6 +232,21 @@ class RuntimeEvidenceTests(unittest.TestCase):
         self.assertEqual(receipt["reason"], "process_group_stop_unverified")
         self.assertNotIn("after.json", receipt["artifacts"])
 
+    def test_sigterm_during_teardown_keeps_blocked_receipt(self):
+        actual_stop = evidence.stop_group
+
+        def cancel_before_stop(proc):
+            os.kill(os.getpid(), signal.SIGTERM)
+            return actual_stop(proc)
+
+        with patch.object(evidence, "stop_group", side_effect=cancel_before_stop):
+            result, calls = self.launch("cancelled-during-stop")
+        self.assertEqual(calls, 1)
+        receipt = evidence.verify(self.root / "cancelled-during-stop", result["receipt_sha256"])
+        self.assertEqual(receipt["status"], "BLOCKED")
+        self.assertEqual(receipt["reason"], "sigterm")
+        self.assertTrue(receipt["process"]["group_stopped"])
+
     def test_durable_reservation_precedes_dispatch(self):
         with patch.object(evidence, "sync_directory", side_effect=OSError("fsync failed")) as sync:
             result, calls = self.launch("unsynced")
@@ -162,6 +254,24 @@ class RuntimeEvidenceTests(unittest.TestCase):
         self.assertEqual(calls, 0)
         self.assertEqual(result["status"], "BLOCKED")
         self.assertEqual(result["reserved_sessions"], 1)
+        self.assertTrue(list(self.root.glob(".pilot-*.used")))
+
+    def test_sigterm_after_reservation_blocks_dispatch_and_restores_handler(self):
+        actual_sync = evidence.sync_directory
+        previous = signal.getsignal(signal.SIGTERM)
+
+        def cancel_after_sync(path):
+            actual_sync(path)
+            os.kill(os.getpid(), signal.SIGTERM)
+
+        with patch.object(evidence, "sync_directory", side_effect=cancel_after_sync):
+            result, calls = self.launch("cancelled-before-launch")
+        self.assertEqual(calls, 0)
+        self.assertIs(signal.getsignal(signal.SIGTERM), previous)
+        receipt = evidence.verify(self.root / "cancelled-before-launch", result["receipt_sha256"])
+        self.assertEqual(receipt["status"], "BLOCKED")
+        self.assertEqual(receipt["reason"], "sigterm")
+        self.assertEqual(receipt["reserved_sessions"], 1)
         self.assertTrue(list(self.root.glob(".pilot-*.used")))
 
     def test_normal_exit_stops_remaining_group_member_before_readback(self):
