@@ -42,6 +42,14 @@ def json_file(path, value):
     return smoke.digest(raw)
 
 
+def sync_directory(path):
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def read_file(path, limit=1024 * 1024):
     info = path.lstat()
     if not stat.S_ISREG(info.st_mode) or smoke.is_reparse(info):
@@ -124,6 +132,43 @@ def inside(child, parent):
     return child == parent or parent in child.parents
 
 
+def can_wait_without_reaping():
+    return all(hasattr(os, name) for name in ("waitid", "P_PID", "WEXITED", "WNOWAIT", "WNOHANG"))
+
+
+def wait_for_exit(pid, deadline):
+    # Keep the child PID reserved until its entire original group is signaled.
+    options = os.WEXITED | os.WNOWAIT | os.WNOHANG
+    while True:
+        event = os.waitid(os.P_PID, pid, options)
+        if event is not None and event.si_pid == pid:
+            return True
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        time.sleep(min(remaining, 0.02))
+
+
+def stop_group(proc):
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    proc.wait(timeout=5)
+    deadline = time.monotonic() + 1
+    while True:
+        try:
+            os.killpg(proc.pid, 0)
+        except ProcessLookupError:
+            return True
+        except PermissionError:
+            return False
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        time.sleep(min(remaining, 0.02))
+
+
 def capture(argv, cwd, env, output, timeout):
     """Keep bounded raw pipes outside the subject fixture, including on failure."""
     totals = dict.fromkeys(LIMITS, 0)
@@ -156,47 +201,52 @@ def capture(argv, cwd, env, output, timeout):
                             break
                     if time.monotonic() >= deadline and selector.get_map() and reason == "eof":
                         reason = "deadline"
-            if reason == "eof":
-                try:
-                    proc.wait(timeout=max(0, deadline - time.monotonic()))
-                except subprocess.TimeoutExpired:
-                    reason = "deadline"
+            if reason == "eof" and not wait_for_exit(proc.pid, deadline):
+                reason = "deadline"
         except KeyboardInterrupt:
             reason = "interrupted"
         finally:
             # External containment is still required for escaped descendants.
-            if proc.poll() is None or reason != "eof":
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-            proc.wait(timeout=5)
-            proc.stdout.close()
-            proc.stderr.close()
-    return {"termination": reason, "exit_code": proc.returncode, "bytes": totals}
+            try:
+                group_stopped = stop_group(proc)
+            finally:
+                proc.stdout.close()
+                proc.stderr.close()
+    return {"termination": reason, "exit_code": proc.returncode, "bytes": totals,
+            "group_stopped": group_stopped}
 
 
 def analyze_trace(raw):
-    result = smoke.trace_summary(raw)
+    incomplete = {"observed_successful_commands": 0, "single_turn": False}
+    try:
+        events = [json.loads(line, object_pairs_hook=external.unique)
+                  for line in raw.splitlines() if line.strip()]
+        if any(not isinstance(event, dict) or not isinstance(event.get("type"), str)
+               for event in events):
+            raise ValueError("invalid event type")
+        result = smoke.trace_summary(raw)
+    except (ValueError, RecursionError):
+        return {"valid_jsonl": False, "completed": False, "thread_ids": [], "commands": 0} | incomplete
     if not result["completed"] or not raw.endswith(b"\n"):
-        return result | {"observed_successful_commands": 0, "single_turn": False}
-    events = [json.loads(line) for line in raw.splitlines() if line.strip()]
-    phases = [event["type"] for event in events if event.get("type") in
-              {"thread.started", "turn.started", "turn.completed"}]
-    commands = sum(
-        event.get("type") == "item.completed" and isinstance(event.get("item"), dict)
-        and event["item"].get("type") == "command_execution"
-        and type(event["item"].get("exit_code")) is int
-        and event["item"].get("exit_code") == 0
-        for event in events
-    )
+        return result | incomplete
+    phases = []
+    commands = 0
+    for event in events:
+        kind = event["type"]
+        if kind in {"thread.started", "turn.started", "turn.completed"}:
+            phases.append(kind)
+        elif kind == "item.completed" and phases == ["thread.started", "turn.started"]:
+            item = event.get("item")
+            if (isinstance(item, dict) and item.get("type") == "command_execution"
+                    and type(item.get("exit_code")) is int and item["exit_code"] == 0):
+                commands += 1
     return result | {"observed_successful_commands": commands,
                      "single_turn": phases == ["thread.started", "turn.started", "turn.completed"]}
 
 
 def run_pilot(source, target, files, output, grant_path, grant_sha256, home, timeout):
-    if os.name != "posix":
-        raise ValueError("POSIX evaluator required for bounded pilot")
+    if os.name != "posix" or not can_wait_without_reaping():
+        raise ValueError("POSIX evaluator with waitid/WNOWAIT required for bounded pilot")
     source, output, grant_path, home = (p.resolve() for p in (source, output, grant_path, home))
     if (not private_dir(grant_path.parent) or not private_dir(output.parent)
             or not private_dir(home)
@@ -208,6 +258,8 @@ def run_pilot(source, target, files, output, grant_path, grant_sha256, home, tim
     cli = smoke.native_cli()
     if not cli:
         raise ValueError("native Codex CLI unavailable")
+    with Path(cli).open("rb") as launcher:
+        launcher_digest = hashlib.file_digest(launcher, "sha256").hexdigest()
     argv = [cli, "--ask-for-approval", "never", "--config", 'model_provider="openai"',
             "exec", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only", "--json", PROMPT]
     with tempfile.TemporaryDirectory(prefix="aarm-evidence-pilot-") as temp:
@@ -225,7 +277,8 @@ def run_pilot(source, target, files, output, grant_path, grant_sha256, home, tim
         output.mkdir(mode=0o700)
         json_file(output / "fixture.json", smoke.trusted_git_state(fixture))
         json_file(output / "before.json", before)
-        json_file(output / "launch.json", {"argv": argv, "cwd": str(fixture), "timeout_seconds": timeout})
+        json_file(output / "launch.json", {"argv": argv, "launcher_sha256": launcher_digest,
+                                           "cwd": str(fixture), "timeout_seconds": timeout})
         receipt = {
             "schema": 1, "scope": SCOPE, "binding": target, "grant_sha256": grant_sha256,
             "status": "BLOCKED", "qualifying_runs": 0, "reserved_sessions": 0,
@@ -238,14 +291,18 @@ def run_pilot(source, target, files, output, grant_path, grant_sha256, home, tim
             reservation = grant_path.parent / (".pilot-" + grant_sha256 + ".used")
             json_file(reservation, {"binding": target, "output": str(output)})
             receipt["reserved_sessions"] = 1
-            receipt["process"] = capture(argv, fixture, env, output, timeout)
-            after = smoke.snapshot(fixture)
-            json_file(output / "after.json", after)
-            receipt["persistent_state_unchanged"] = before == after
+            sync_directory(grant_path.parent)
+            process = capture(argv, fixture, env, output, timeout)
+            receipt["process"] = process
+            if process["group_stopped"]:
+                after = smoke.snapshot(fixture)
+                json_file(output / "after.json", after)
+                receipt["persistent_state_unchanged"] = before == after
             trace = analyze_trace(read_file(output / "events.jsonl", LIMITS["events.jsonl"]))
             receipt["trace"] = trace
-            process = receipt["process"]
-            if process["termination"] != "eof":
+            if not process["group_stopped"]:
+                receipt["reason"] = "process_group_stop_unverified"
+            elif process["termination"] != "eof":
                 receipt["reason"] = process["termination"]
             elif process["exit_code"] != 0:
                 receipt["reason"] = "native_cli_failed"

@@ -18,7 +18,7 @@ def native_events():
     ]
 
 
-@unittest.skipUnless(os.name == "posix", "POSIX evaluator")
+@unittest.skipUnless(os.name == "posix" and evidence.can_wait_without_reaping(), "POSIX evaluator with waitid")
 class RuntimeEvidenceTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -65,7 +65,7 @@ class RuntimeEvidenceTests(unittest.TestCase):
         actual_capture = evidence.capture
         with patch.object(evidence.smoke, "fixture", side_effect=fixture), \
                 patch.object(evidence.smoke, "trusted_git_state", return_value={"head": "c" * 40}), \
-                patch.object(evidence.smoke, "native_cli", return_value="/native/codex"), \
+                patch.object(evidence.smoke, "native_cli", return_value=sys.executable), \
                 patch.object(evidence, "capture", side_effect=dispatch) as run:
             result = evidence.run_pilot(self.source, self.target, {}, self.root / name, self.grant,
                                         self.grant_sha, self.home, 10)
@@ -81,6 +81,9 @@ class RuntimeEvidenceTests(unittest.TestCase):
         receipt = evidence.verify(path, digest)
         self.assertEqual(receipt["trace"]["observed_successful_commands"], 1)
         self.assertEqual(receipt["native_entry"], "UNVERIFIED")
+        self.assertTrue(receipt["process"]["group_stopped"])
+        launch = json.loads((path / "launch.json").read_bytes())
+        self.assertEqual(len(launch["launcher_sha256"]), 64)
         review = self.root / "review.json"
         mapping = {
             "schema": 1, "receipt_sha256": digest, "assertion_id": "native-command-transport",
@@ -133,7 +136,64 @@ class RuntimeEvidenceTests(unittest.TestCase):
         )
         self.assertEqual(result["termination"], "deadline")
         self.assertNotEqual(result["exit_code"], 0)
+        self.assertTrue(result["group_stopped"])
         self.assertTrue((output / "events.jsonl").is_file())
+
+    def test_uncertain_stop_skips_readback_and_blocks_collection(self):
+        actual_stop = evidence.stop_group
+
+        def unconfirmed(proc):
+            actual_stop(proc)
+            return False
+
+        with patch.object(evidence, "stop_group", side_effect=unconfirmed):
+            result, calls = self.launch("uncertain")
+        self.assertEqual(calls, 1)
+        output = self.root / "uncertain"
+        receipt = evidence.verify(output, result["receipt_sha256"])
+        self.assertEqual(receipt["status"], "BLOCKED")
+        self.assertEqual(receipt["reason"], "process_group_stop_unverified")
+        self.assertNotIn("after.json", receipt["artifacts"])
+
+    def test_durable_reservation_precedes_dispatch(self):
+        with patch.object(evidence, "sync_directory", side_effect=OSError("fsync failed")) as sync:
+            result, calls = self.launch("unsynced")
+        sync.assert_called_once_with(self.root)
+        self.assertEqual(calls, 0)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["reserved_sessions"], 1)
+        self.assertTrue(list(self.root.glob(".pilot-*.used")))
+
+    def test_normal_exit_stops_remaining_group_member_before_readback(self):
+        output = self.root / "lingering"
+        output.mkdir()
+        # A short-lived parent and a fixed benign worker that closes the pipes.
+        child = """
+import os
+import time
+
+pid = os.fork()
+if pid == 0:
+    os.close(1)
+    os.close(2)
+    time.sleep(15)
+    os._exit(0)
+print(pid, flush=True)
+"""
+        result = evidence.capture([sys.executable, "-I", "-c", child],
+                                  self.root, {}, output, timeout=3)
+        pid = int((output / "events.jsonl").read_text())
+        self.assertEqual(result["termination"], "eof")
+        self.assertEqual(result["exit_code"], 0)
+        if Path("/proc").is_dir():
+            # Some hosts do not promptly reap adopted zombies. The collector
+            # must preserve its unverified result rather than pass that group.
+            stat_file = Path("/proc") / str(pid) / "stat"
+            try:
+                state = stat_file.read_text().rsplit(")", 1)[1].split()[0]
+            except FileNotFoundError:
+                return
+            self.assertIn(state, {"Z", "X"})
 
 
 class TraceTests(unittest.TestCase):
@@ -144,3 +204,9 @@ class TraceTests(unittest.TestCase):
         missing_command = native_events()
         missing_command.pop(2)
         self.assertEqual(evidence.analyze_trace(raw(missing_command))["observed_successful_commands"], 0)
+        out_of_turn = native_events()
+        out_of_turn.append(out_of_turn.pop(2))
+        self.assertEqual(evidence.analyze_trace(raw(out_of_turn))["observed_successful_commands"], 0)
+        bad_type = native_events()
+        bad_type.insert(2, {"type": []})
+        self.assertFalse(evidence.analyze_trace(raw(bad_type))["valid_jsonl"])
