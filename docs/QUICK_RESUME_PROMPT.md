@@ -1,6 +1,6 @@
 # 接續 GitHub 專案工作 — 短提詞
 
-複製下列整段至 AI 對話即可使用。Repository、PR、單輪上限可自行填寫或省略。
+已綁定且採用支援此入口的 AARM 專案，可直接說「繼續開發」，依專案內的 RESUME 和 DELIVERY 接續。需要另外指定 repo、PR 或本輪 Auto-Merge 範圍時，可使用下列選用提詞。
 
 ---
 

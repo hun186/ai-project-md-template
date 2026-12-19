@@ -90,19 +90,26 @@ def check_inventory(result):
 
 
 class Client:
-    def __init__(self, proc, timeout=35):
+    def __init__(self, proc, timeout=35, journal=None):
         self.proc = proc
+        self.journal = journal
         self.deadline = time.monotonic() + timeout
         self.buf = bytearray()
         self.total = 0
         self.sel = selectors.DefaultSelector()
         self.sel.register(proc.stdout, selectors.EVENT_READ)
 
+    def record(self, direction, message):
+        if self.journal is not None:
+            self.journal.write(json.dumps({"direction": direction, "message": message}) + "\n")
+            self.journal.flush()
+
     def send(self, message):
         # Only small evaluator-authored requests/notifications.
         raw = (json.dumps(message) + "\n").encode()
         if len(raw) > 4096:
             raise ValueError("unexpected request size")
+        self.record("request", message)
         self.proc.stdin.write(raw)
         self.proc.stdin.flush()
 
@@ -114,6 +121,7 @@ class Client:
                 msg = json.loads(line)
                 if not isinstance(msg, dict):
                     raise ValueError("invalid response")
+                self.record("received", msg)
                 if msg.get("id") == ident:
                     if "error" in msg or "result" not in msg:
                         raise ValueError("native RPC error")
@@ -137,7 +145,7 @@ class Client:
         self.sel.close()
 
 
-def discover(cli):
+def discover(cli, evidence=None, journal=None):
     receipt = {"scope": "offline_native_mcp_evaluator_calls_only", "model_execution": "NOT_RUN",
                "runtime_qualifying_runs": 0, "release_status": "PREPARED_PENDING_RUNTIME",
                "native_mcp_discovery": "UNVERIFIED", "actual_tool_calls": "NOT_TESTED",
@@ -152,7 +160,7 @@ def discover(cli):
         # Fixed server implementation, not a caller-selected command. All
         # configuration is temporary; the server is read-only by default.
         script = str(Path(__file__).resolve())
-        audit_path = root / "broker-audit.jsonl"
+        audit_path = (evidence or root).resolve() / "broker-audit.jsonl"
         audit_path.touch(mode=0o600, exist_ok=False)
         config = ("[features]\nmcp_2026_07_28 = false\n"
                   f"[mcp_servers.{SERVER}]\n"
@@ -166,7 +174,7 @@ def discover(cli):
                                 cwd=cwd, env=env, stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 start_new_session=True)
-        client = Client(proc)
+        client = Client(proc, journal=journal)
         try:
             client.send({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                          "params": {"clientInfo": {"name": "runtime-probe", "version": "1"},
@@ -184,10 +192,15 @@ def discover(cli):
                 client.send({"jsonrpc": "2.0", "id": 3, "method": "thread/start",
                              "params": {"cwd": str(cwd), "ephemeral": True,
                                         "approvalPolicy": "never", "sandbox": "read-only"}})
-                thread = client.response(3)["thread"]["id"]
+                started = client.response(3)["thread"]
+                thread = started["id"]
                 if not isinstance(thread, str) or not thread:
                     raise ValueError("missing native thread ID")
                 receipt["native_thread_created"] = True
+                receipt["thread_id_sha256"] = mock.smoke.digest(thread.encode())
+                receipt["requested_cwd_matched"] = started.get("cwd") == str(cwd)
+                receipt["fresh_ephemeral_thread"] = (started.get("ephemeral") is True
+                                                     and started.get("turns") == [])
                 def call(ident, operation):
                     client.send({"jsonrpc": "2.0", "id": ident, "method": "mcpServer/tool/call",
                                  "params": {"threadId": thread, "server": SERVER,
@@ -224,13 +237,56 @@ def discover(cli):
     return receipt
 
 
+def observed_pair(runs):
+    return (len(runs) == 2
+            and all(r["status"] == "OFFLINE_TOOL_CALLS_OBSERVED"
+                    and r.get("fresh_ephemeral_thread") is True
+                    and r.get("requested_cwd_matched") is True
+                    and r.get("thread_id_sha256") for r in runs)
+            and runs[0]["thread_id_sha256"] != runs[1]["thread_id_sha256"])
+
+
+def dispatch_pair(cli, output):
+    # Each run has a separate App Server process, HOME, fixture and evidence
+    # directory. This exercises the native dispatcher, never the model.
+    output.mkdir(mode=0o700)
+    runs = []
+    for index in (1, 2):
+        evidence = output / str(index)
+        evidence.mkdir(mode=0o700)
+        try:
+            with (evidence / "rpc.jsonl").open("x", encoding="utf-8") as journal:
+                result = discover(cli, evidence=evidence, journal=journal)
+        except (OSError, subprocess.SubprocessError) as error:
+            result = {"status": "BLOCKED", "reason": type(error).__name__}
+        names = ("rpc.jsonl", "broker-audit.jsonl")
+        result["artifacts"] = {name: mock.smoke.digest((evidence / name).read_bytes())
+                               for name in names if (evidence / name).is_file()}
+        if result.get("broker_audit_sha256") != result["artifacts"].get("broker-audit.jsonl"):
+            result["status"] = "BLOCKED"
+        runs.append(result)
+        mock.smoke.write_json(evidence / "receipt.json", result)
+        if (result["status"] != "OFFLINE_TOOL_CALLS_OBSERVED"
+                or not result.get("fresh_ephemeral_thread")
+                or not result.get("requested_cwd_matched")):
+            break
+    status = "OFFLINE_PAIRED_DISPATCH_OBSERVED" if observed_pair(runs) else "BLOCKED"
+    report = {"scope": "native_ephemeral_dispatch_and_evaluator_evidence_only",
+              "model_execution": "NOT_RUN", "runtime_qualifying_runs": 0,
+              "status": status, "runs": runs}
+    mock.smoke.write_json(output / "report.json", report)
+    return report
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--serve-fixture", action="store_true")
     p.add_argument("--discover", action="store_true")
     p.add_argument("--audit", type=Path)
+    p.add_argument("--evidence-dir", type=Path,
+                   help="with --discover, run two offline probes and save evidence in a new private directory")
     args = p.parse_args()
-    if args.serve_fixture and not args.discover and args.audit is not None:
+    if args.serve_fixture and not args.discover and args.audit is not None and args.evidence_dir is None:
         serve_fixture(args.audit)
         return 0
     if not args.discover or args.serve_fixture or args.audit is not None or os.name != "posix":
@@ -238,9 +294,16 @@ def main():
     cli = shutil.which("codex")
     if not cli:
         p.error("native Codex CLI missing")
-    result = discover(str(Path(cli).resolve(strict=True)))
+    cli = str(Path(cli).resolve(strict=True))
+    if args.evidence_dir is not None:
+        try:
+            result = dispatch_pair(cli, args.evidence_dir)
+        except OSError as error:
+            p.error(str(error))
+    else:
+        result = discover(cli)
     print(json.dumps(result, indent=2))
-    return 0 if result["status"] == "OFFLINE_TOOL_CALLS_OBSERVED" else 2
+    return 0 if result["status"] in {"OFFLINE_TOOL_CALLS_OBSERVED", "OFFLINE_PAIRED_DISPATCH_OBSERVED"} else 2
 
 
 if __name__ == "__main__":
