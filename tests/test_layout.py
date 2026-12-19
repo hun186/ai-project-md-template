@@ -608,5 +608,26 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, u)
 
 
+    def test_short_development_resume_contract(self):
+        # Static protocol checks; this cannot demonstrate an agent's behavior.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        prompts = (ai / "PROMPTS.md").read_text(encoding="utf-8")
+        resume = (ai / "RESUME.md").read_text(encoding="utf-8")
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        collaboration = (ai / "COLLABORATION.md").read_text(encoding="utf-8")
+
+        for entry in (core, prompts):
+            self.assertIn("繼續開發", entry)
+            self.assertIn(".ai/RESUME.md", entry)
+            self.assertIn(".ai/DELIVERY.md", entry)
+        for boundary in ("現有 PR（含 Draft）", "成果已合併", "不能核對時，該工項限於分析",
+                         "停止受影響的操作", "恢復連線先對帳再寫入或交付"):
+            self.assertIn(boundary, resume)
+        for boundary in ("重新對帳遠端工作與剩餘批次", "不依賴該阻擋的工作", "無實質進展時"):
+            self.assertIn(boundary, delivery)
+        self.assertIn("換會話或工具不重置上限", collaboration)
+
+
 if __name__ == "__main__":
     unittest.main()
