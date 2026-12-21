@@ -73,6 +73,8 @@ The following I01–I14 are additional behavior specifications, not replacements
 ## Release conditions
 All Markdown payload files and paths pass static checks; no runtime or installer required downstream. Review full diff, current HEAD CI and appropriate security evidence. Record platform and migration end-to-end tests separately; do not claim universal operational compatibility solely from docs. Release/merge requires target-specific authority and applicable gates. Prior 204f520 Code Review clean and P2 resolved; check current HEAD CI and review in PR. Gitleaks is a secret detector, not proof of absence of every secret or behavioral vulnerability. Static tests do not establish downstream agent behavioral equivalence. Human approval cannot waive required migration checks.
 
+中央風險分層與採證程序見 [中央發布治理（C 方向）](CENTRAL_RELEASE_GOVERNANCE.md)。依該文件的生效條件查核固定來源與核准紀錄。
+
 
 ### Proposed v1.0 practical release plan (not yet operative)
 See [PRACTICAL_RELEASE_ACCEPTANCE.md](PRACTICAL_RELEASE_ACCEPTANCE.md). The owner has approved the direction of a single small-project practical acceptance plan; this proposal requires applicable independent review and exact approval before changing release gates. Historical R/I/AR/U/V/H/TQ results remain unchanged. No formal source or downstream adoption permission arises from this candidate.
