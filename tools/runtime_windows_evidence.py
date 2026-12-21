@@ -80,7 +80,8 @@ def guest_command(run_id, payload, offset=None):
 def session_ids(raw):
     records = json.loads(raw, object_pairs_hook=external.unique)
     if isinstance(records, dict):
-        containers = [value for key, value in records.items() if key.casefold() in {"sandboxes", "sessions"}]
+        containers = [value for key, value in records.items()
+                      if key.casefold() in {"windowssandboxenvironments", "sandboxes", "sessions"}]
         records = containers[0] if len(containers) == 1 else None
     if not isinstance(records, list):
         raise ValueError("unrecognized wsb session list")

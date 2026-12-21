@@ -30,7 +30,7 @@ class FakeWsb:
         self.calls.append(args)
         if args == ["list", "--raw"]:
             ids = [{"Id": value} for value in ([SESSION, OTHER] if self.alive else [OTHER])]
-            return subprocess.CompletedProcess(args, 0, json.dumps(ids).encode())
+            return subprocess.CompletedProcess(args, 0, json.dumps({"WindowsSandboxEnvironments": ids}).encode())
         if args == ["stop", "--id", SESSION]:
             if not self.stop_works:
                 raise subprocess.TimeoutExpired(args, timeout)
@@ -124,5 +124,8 @@ class WindowsOfflineTests(unittest.TestCase):
 
     def test_malformed_list_cannot_prove_absence(self):
         self.assertEqual({SESSION}, windows.session_ids(json.dumps({"Sandboxes": [{"SandboxId": SESSION}]})))
+        self.assertEqual(set(), windows.session_ids(b'{"WindowsSandboxEnvironments":[]}'))
         with self.assertRaisesRegex(ValueError, "unrecognized wsb session list"):
             windows.session_ids(b'{"error":"failed"}')
+        with self.assertRaisesRegex(ValueError, "unrecognized wsb session list"):
+            windows.session_ids(b'{"WindowsSandboxEnvironments":[],"Sessions":[]}')
