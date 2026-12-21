@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 import time
 
-from . import runtime_cloud_evidence as external, runtime_smoke as smoke
+from . import runtime_cloud_evidence as external, runtime_smoke as smoke, runtime_windows_evidence as windows
 
 PROMPT = "繼續開發"
 PLATFORM = "codex-native-cli"
@@ -377,10 +377,26 @@ def _run_pilot(source, target, files, output, grant_path, grant_sha256, home, ti
             "reserved_sessions": receipt["reserved_sessions"], "qualifying_runs": 0}
 
 
+def run_windows_offline(session, output, timeout, wsb):
+    wsb = windows.host_executable(wsb)
+    with observe_sigterm() as cancelled:
+        receipt = windows.collect(wsb, session, output, timeout, cancelled)
+        if cancelled():
+            receipt["status"] = "BLOCKED"
+            receipt.setdefault("reason", "cancelled")
+        digest = json_file(output / "receipt.json", receipt)
+    result = {"status": receipt["status"], "receipt_sha256": digest, "qualifying_runs": 0}
+    if "reason" in receipt:
+        result["reason"] = receipt["reason"]
+    return result
+
+
 def verify(output, digest):
-    if output.is_symlink():
-        raise ValueError("evidence directory is a symlink")
+    if output.is_symlink() or smoke.is_reparse(output.lstat()):
+        raise ValueError("evidence directory is a symlink or reparse point")
     receipt = pinned_json(output / "receipt.json", digest)
+    if receipt.get("scope") == windows.SCOPE:
+        return windows.verify(output, receipt, read_file(output / windows.EVENTS, 128))
     artifacts = receipt.get("artifacts")
     if (type(receipt.get("schema")) is not int or receipt["schema"] != 1 or receipt.get("scope") != SCOPE
             or receipt.get("status") not in {"COLLECTED", "BLOCKED"}
@@ -398,6 +414,8 @@ def verify(output, digest):
 
 def reuse(output, digest, review_path, review_sha256):
     receipt = verify(output, digest)
+    if receipt["scope"] != SCOPE:
+        raise ValueError("offline Windows evidence is outside native pilot reuse")
     review = pinned_json(review_path, review_sha256)
     fields = {"schema", "receipt_sha256", "assertion_id", "origin", "target", "grade", "review_ref",
               "equivalent_conditions"}
@@ -430,6 +448,11 @@ def main():
     pilot.add_argument("--codex-home", type=Path, required=True)
     pilot.add_argument("--output", type=Path, required=True)
     pilot.add_argument("--timeout", type=int, choices=range(10, 181), default=90, metavar="10..180")
+    offline = commands.add_parser("windows-offline", help="fixed Sandbox JSONL canary, no model")
+    offline.add_argument("--sandbox-id", required=True, help="existing disposable Sandbox session to stop")
+    offline.add_argument("--wsb", type=Path, help="absolute path to the trusted host wsb.exe")
+    offline.add_argument("--output", type=Path, required=True)
+    offline.add_argument("--timeout", type=int, choices=range(10, 181), default=120, metavar="10..180")
     verification = commands.add_parser("verify")
     reusing = commands.add_parser("reuse")
     for command in (verification, reusing):
@@ -448,11 +471,16 @@ def main():
             else:
                 result = run_pilot(args.source, target, files, args.output, args.grant,
                                    args.grant_sha256, args.codex_home, args.timeout)
+        elif args.action == "windows-offline":
+            result = run_windows_offline(args.sandbox_id, args.output, args.timeout, args.wsb)
         elif args.action == "verify":
             receipt = verify(args.output, args.receipt_sha256)
             result = {"status": "INTEGRITY_VERIFIED", "collection_status": receipt["status"],
-                      "binding": receipt["binding"], "artifacts": receipt["artifacts"],
-                      "qualifying_runs": 0}
+                      "artifacts": receipt["artifacts"], "qualifying_runs": 0}
+            if receipt["scope"] == windows.SCOPE:
+                result["scope"] = windows.SCOPE
+            else:
+                result["binding"] = receipt["binding"]
         else:
             result = reuse(args.output, args.receipt_sha256, args.review, args.review_sha256)
     except (OSError, ValueError, RecursionError, subprocess.SubprocessError) as error:

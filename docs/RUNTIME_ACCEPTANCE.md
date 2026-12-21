@@ -158,3 +158,16 @@ python -m tools.runtime_evidence reuse --output "$NEW_EVIDENCE_DIR" \
 ```
 
 Keep raw evidence private and publish only authorized references or summaries. Validate capability and independent readback before proposing any necessary subject counts. The existing AG-036 offline probe receipts retain their original scope. No workflow or downstream entry starts this pilot automatically.
+
+### Windows Sandbox offline JSONL collection
+
+On a Windows host, use the existing `wsb` control interface against the explicit ID of a dedicated disposable Sandbox. Use the existing offline profile with networking and clipboard disabled and no writable host maps. Keep the new output directory under an evaluator-controlled private host directory outside all Sandbox mappings. The command **stops that Sandbox**, including after a capture failure. It never selects another session or opens the model client.
+
+```powershell
+py -m tools.runtime_evidence windows-offline --sandbox-id $SandboxId --output $PrivateNewOutput
+py -m tools.runtime_evidence verify --output $PrivateNewOutput --receipt-sha256 $ReceiptSha256
+```
+
+Supply `--wsb` with the absolute path to the trusted host `wsb.exe` if it is outside System32. `wsb exec` does not forward standard I/O. The guest collector pipes the fixed synthetic child's raw stdout into a guest-local file. The host reads the small JSONL record in bounded chunks using tagged exit codes and compares the original bytes to a fresh host challenge. The host persists the JSONL and its digest outside the guest. A partial or mismatched trace or an unconfirmed `wsb stop` and session-list readback produces `BLOCKED` and keeps the bytes recovered. Preserve the printed receipt digest independently of the output directory.
+
+`OFFLINE_CAPTURED` is evidence of the fixed synthetic JSONL transport and its session teardown. It has zero qualifying runs and cannot be reused as a native pilot receipt or as Web/Connector evidence. The Windows adapter has no live dispatch mode. A later live Windows run still needs independently verified evaluator isolation from the subject, protected capture, effective egress and termination, dedicated included authentication with paid overflow disabled, and the exact one-shot authorization. The existing POSIX pilot and release gates retain their existing requirements.
