@@ -2,6 +2,7 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 from tools import runtime_native_mcp as probe, runtime_mcp as mcp
@@ -42,6 +43,24 @@ class NativeMcpProbeTests(unittest.TestCase):
         self.assertFalse(probe.observed_pair([first, first]))
         self.assertFalse(probe.observed_pair([first, {**second, "requested_cwd_matched": False}]))
         self.assertFalse(probe.observed_pair([first, {**second, "fresh_ephemeral_thread": False}]))
+
+    def test_relative_evidence_audit_path_is_visible_from_fixture_cwd(self):
+        caller = Path.cwd()
+        with tempfile.TemporaryDirectory(dir=caller) as temp:
+            output = Path(temp).relative_to(caller) / "evidence"
+
+            def launch(_command, *, cwd, env, **_options):
+                with (Path(env["CODEX_HOME"]) / "config.toml").open("rb") as config_file:
+                    config = tomllib.load(config_file)
+                args = config["mcp_servers"][probe.SERVER]["args"]
+                audit_path = cwd / args[args.index("--audit") + 1]
+                self.assertEqual(audit_path, (output / "1" / "broker-audit.jsonl").resolve())
+                self.assertTrue(audit_path.is_file())
+                raise OSError("fixture launch intentionally stopped")
+
+            with patch.object(probe.subprocess, "Popen", side_effect=launch) as native:
+                probe.dispatch_pair("codex", output)
+            native.assert_called_once()
 
     def test_dispatch_persists_partial_evidence_without_retry(self):
         with tempfile.TemporaryDirectory() as temp:

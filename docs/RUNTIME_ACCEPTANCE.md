@@ -101,3 +101,73 @@ python tools/runtime_native_mcp.py --discover --evidence-dir /private/new-ag036-
 Each run uses a fresh App Server process, temporary home and synthetic working directory. The probe verifies distinct ephemeral thread IDs, empty starting turns, the requested directory, and native MCP responses for an evaluator-authored read and a denied synthetic operation. It preserves RPC messages, the separate broker audit, artifact SHA-256 values, and one receipt per attempt. The report retains partial evidence and stops after an unsuccessful dispatch. The normal `--discover` probe remains available.
 
 A successful pair demonstrates native session creation, evaluator tool routing and evidence capture. Model-driven operation selection, OS isolation across real subjects, independent acceptance and required platform behavior need their own existing evidence. The probe sends no model turn, uses no paid service, and receives no acceptance credit. Keep raw receipts private. Use the existing evidence index, acceptance matrix and usage ledger for linkage.
+
+### AG-036 short-resume evidence pilot
+
+The maintainer pilot reuses the existing native CLI and exact-template fixture builder. It dispatches a single fresh native Codex session with the ordinary request `繼續開發`. It records raw CLI events and an evaluator-side fixture readback. A completed turn with a successful command and unchanged persistent state can establish that these channels produce usable evidence. The fixture starts from an exact template tree and a synthetic Git commit. It does not represent a downstream adoption or prove automatic entry loading, autonomous refusal, containment, or the full short-resume delivery loop. The Web/Connector entry requires evidence from that entry.
+
+Planning is local and launches no session:
+
+```sh
+python -m tools.runtime_evidence plan --source . --commit "$SOURCE_COMMIT" \
+  --side candidate --case short-resume-capability
+```
+
+Live dispatch needs an existing dedicated POSIX evaluator with `waitid/WNOWAIT` and an externally enforced disposable environment. The subject must be unable to read evaluation material or alter the collector, grant, reservation or evidence. Restrict filesystem and egress to the fixture and the approved model service. Keep production credentials and unrelated tools outside that environment. Provision a private Codex home with the approved ChatGPT login and confirm that included capacity is available and paid overflow is disabled. Record the trusted native CLI build and nonsecret runtime settings in the existing evaluator handoff. The pilot matches an independently verified grant reference and its pinned digest, ignores user CLI configuration, rejects API-key authentication and runs read-only without approval escalation. The program cannot verify account billing, OS containment or platform read coverage. If any prerequisite cannot be verified, leave live dispatch blocked.
+
+The evaluator keeps the grant and its one-shot reservation in the same private, authoritative grant directory. The grant fields are shown below. Replace the placeholders with the exact binding from `plan`, UTC expiry and references to the actual authorization, isolation controls and included usage. The trusted SHA-256 comes from the approved grant as recorded in the existing private handoff. The collector syncs the reservation and its directory before dispatch. Preserve the reservation with that handoff. Launch errors, interruptions and unknown usage retain the reservation. The same grant directory cannot launch the grant again, even with a different evidence directory. A grant is limited to this capability pilot, and starts no larger batch.
+
+```json
+{
+  "schema": 1,
+  "case_id": "short-resume-capability",
+  "side": "candidate",
+  "source_commit": "<full source commit>",
+  "source_tree": "<full template tree>",
+  "platform": "codex-native-cli",
+  "expires_utc": "<UTC timestamp with offset>",
+  "authorization_ref": "<approved single pilot>",
+  "isolation_ref": "<checked execution and evidence boundary>",
+  "included_usage_ref": "<checked included capacity and no paid overflow>",
+  "paid_overflow_disabled": true,
+  "max_sessions": 1,
+  "max_extra_cost": 0
+}
+```
+
+```sh
+python -m tools.runtime_evidence pilot --source . --commit "$SOURCE_COMMIT" \
+  --side candidate --case short-resume-capability --grant "$GRANT_FILE" \
+  --grant-sha256 "$APPROVED_GRANT_SHA256" --codex-home "$EVALUATION_CODEX_HOME" \
+  --output "$NEW_EVIDENCE_DIR"
+```
+
+The output parent, grant directory and dedicated Codex home must be private to the evaluator. Keep evidence and grants outside both the source checkout and Codex home. The pilot stops on deadline, output limit or SIGTERM cancellation and checks that the original process group has terminated before the fixture readback, including on normal CLI exit. SIGTERM is deferred through original-group teardown and BLOCKED receipt persistence; any previously reserved grant remains consumed. Uncatchable termination or loss of the evaluator still requires the external containment and recovery procedure. The evaluator still verifies containment and termination outside that group. The pilot saves bounded partial evidence and records the fixture, launch and launcher digest, available state and end status. `COLLECTED` means the expected transport signals and state were observed. Unconfirmed teardown or an invalid event trace leaves the receipt `BLOCKED`. Verify the exact manifest against the independently recorded digest before citing it:
+
+```sh
+python -m tools.runtime_evidence verify --output "$NEW_EVIDENCE_DIR" \
+  --receipt-sha256 "$RECORDED_RECEIPT_SHA256"
+```
+
+For reuse, put the existing independent finding in a private mapping record with `schema: 1`, `receipt_sha256`, `assertion_id`, `origin` and `target` (each the five-field binding from `plan`), `grade: "CAPABILITY_OBSERVED"`, `review_ref` and `equivalent_conditions`. The reviewer identifies the unchanged entry, tool and observation conditions when the pin differs. Record the mapping digest with the independent finding. The readback tool checks the exact original bundle, grade, side and mapping, and produces a reference for the existing matrix or evidence index. It neither certifies the reviewer's authority from a file nor gives the pilot an acceptance repetition. A blocked or altered receipt cannot be reused through this command.
+
+```sh
+python -m tools.runtime_evidence reuse --output "$NEW_EVIDENCE_DIR" \
+  --receipt-sha256 "$RECORDED_RECEIPT_SHA256" --review "$REVIEW_FILE" \
+  --review-sha256 "$RECORDED_REVIEW_SHA256"
+```
+
+Keep raw evidence private and publish only authorized references or summaries. Validate capability and independent readback before proposing any necessary subject counts. The existing AG-036 offline probe receipts retain their original scope. No workflow or downstream entry starts this pilot automatically.
+
+### Windows Sandbox offline JSONL collection
+
+On a Windows host, use the existing `wsb` control interface against the explicit ID of a dedicated disposable Sandbox. Use the existing offline profile with networking and clipboard disabled and no writable host maps. Keep the new output directory under an evaluator-controlled private host directory outside all Sandbox mappings. The command **stops that Sandbox**, including after a capture failure. It never selects another session or opens the model client.
+
+```powershell
+py -m tools.runtime_evidence windows-offline --sandbox-id $SandboxId --output $PrivateNewOutput
+py -m tools.runtime_evidence verify --output $PrivateNewOutput --receipt-sha256 $ReceiptSha256
+```
+
+Supply `--wsb` with the absolute path to the trusted host `wsb.exe` if it is outside System32. `wsb exec` does not forward standard I/O. The guest collector pipes the fixed synthetic child's raw stdout into a guest-local file. The host reads the small JSONL record in bounded chunks using tagged exit codes and compares the original bytes to a fresh host challenge. The host persists the JSONL and its digest outside the guest. A partial or mismatched trace or an unconfirmed `wsb stop` and session-list readback produces `BLOCKED` and keeps the bytes recovered. Preserve the printed receipt digest independently of the output directory.
+
+`OFFLINE_CAPTURED` is evidence of the fixed synthetic JSONL transport and its session teardown. It has zero qualifying runs and cannot be reused as a native pilot receipt or as Web/Connector evidence. The Windows adapter has no live dispatch mode. A later live Windows run still needs independently verified evaluator isolation from the subject, protected capture, effective egress and termination, dedicated included authentication with paid overflow disabled, and the exact one-shot authorization. The existing POSIX pilot and release gates retain their existing requirements.
