@@ -195,3 +195,72 @@ Owner 明確要求朝「更新 AARM」加一次必要正式交付核准發展。
 | AG-034 | Review | 接續相容候選；舊候選非必要清理不另增合併前閘門；不重跑有效驗收 |
 
 僅修改既有 A1、UPDATE_FRAMEWORK、靜態回歸及本紀錄；不新增必讀檔、執行服務、Gate 或下游寫入。定向獨立審查仍待完成；無實際代理人遵循或跨平台測試聲稱，不承諾發布版本。必要授權例外不取消，保留 AG-018 與歷史證據。
+
+## AG-035 單一 AI 平台自主完備性（2026-12-14；v1.1.5 優先候選）
+
+| ID | State | Acceptance |
+|---|---|---|
+| AG-035 | Review (P1) | 單平台安裝、更新、開發、知識持久化及跨會話接續不依賴其他 AI 廠牌訂閱；必要實際入口與能力依原六層及既有適用 Gate 查證，顯式與原生載入分別驗證；不以單平台通過推論跨平台能力。 |
+
+需求來源：DME [PR #98 R2.6](https://github.com/hun186/decision-model-engine/pull/98#issuecomment-7682612524)、[R3](https://github.com/hun186/decision-model-engine/pull/98#issuecomment-7682703196)、[PR #99 v1.1.4 checkpoint](https://github.com/hun186/decision-model-engine/pull/99#issuecomment-7702603331)；使用者提出只訂閱 ChatGPT 也應能使用 AARM。原有必要多平台需求不因受阻或單平台使用原則而消失。HTTP 403 是環境受阻，非框架功能失敗或另購服務的理由。延伸 AG-013/014/017/033，保留 AG-018 及歷史分母。
+
+定向驗收（前瞻候選，尚未執行）：(1) 只需網頁顯式入口的單平台，真正新會話依正常啟動方式證明載入、任務、知識接續及適用獨立審查；不宣稱原生自動載入；(2) 同廠牌原生入口必要時仍需實際冷啟動，不能以網頁測試代替；(3) 從未需要的其他平台不阻擋，既有必要多平台或專屬 Gate 不可事後排除；(4) 同廠牌合格獨立驗收可用，自我審查、未觀測或無工具仍不通過；(5) 日後新增能力定向補驗，不重裝；(6) 舊候選沿原有效治理前瞻核對，不追認 FAIL/BLOCKED/UNVERIFIED。必要關鍵重複、CI、獨立 Review、人工核准及安全保全不降低。先用既有授權及證據，必要才獨立定向實測；不增加服務、常駐檔或 Gate。
+
+Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫入或 DME 範圍變更授權。候選精確 HEAD CI、獨立審查及適用受影響行為驗收仍需完成；不保證任何單一訂閱方案工具或配額足夠。
+
+### AG-035 接續：平台中立隔離及前置審查整合（2026-12-15，候選）
+
+依 [實地回報](https://github.com/hun186/ai-project-md-template/pull/43#issuecomment-7705321380) 與 [停止重複審查紀錄](https://github.com/hun186/ai-project-md-template/pull/43#issuecomment-7705505165)：使用者轉交 ChatGPT Connector 讀回 45/45、41/41 與三方比對完成，未寫入；原有效 TEST_ONLY 的獨立工作目錄及目標重用前提仍缺明確獨立核對。定向 bot 只回覆一般 Code Review clean，未證實該前提，不重跑相同審查。前一候選 dd59eaae82ae1534897023fdc6316f7a7b88acdd CI 3/3 及 Review clean 依原 pin 保存，不作新 HEAD 驗收。Owner 核准修正中央候選：E2E-01/02 已獲准遠端操作範圍內，新增明確的 Connector 等效工作線選擇；CORE、TEST_ONLY、PRACTICAL_TEST_ENTRY 一致；原本 E2E-03 本地/禁止遠端寫入、專屬限制、源/目標核准、獨立驗收及啟用 Gate 不變。原有效治理未允許不得以候選自我授權。合併可預見的前置獨立審查、逐項重用有效結論、保留實際準備後獨立讀回及必要人工核准。未取得等效能力及合法前瞻政策處置前仍 BLOCKED。
+
+定向追加案例（候選，未實測）：固定 repo/ref、預期 HEAD 原子寫入與逐檔讀回正例；錯 ref/無條件寫入/競爭/缺證據/無授權停止；E2E-03 不得遠端操作；既有有效獨立結論不重派、缺口只補核且不能先核准未存在產物；舊規則不相容不繞過。只改既有文件與靜態回歸；不增加執行器、不修改沙箱或下游，不合併或發布。所有必要原有證據與限制保留，適用受影響行為及精確 HEAD CI/Review 待驗證。
+
+## AG-036 短指令接續、自主交付與證據保全（第一階段候選，建議列為 v1.1.5 後獨立版本）
+
+| ID | 狀態 | 使用需求 |
+|---|---|---|
+| AG-036 | 第一階段候選 | 在已綁定專案輸入「繼續開發」或同義簡短指令，依仍有效的批次授權自主探索、接續或選工項、開發、測試與修正、提交 PR、跟進 CI 與獨立審查、查核合併資格、完成已核准的正式交付與知識更新，再接續下一個適合工項。 |
+
+本項以已發布 v1.1.4 規範盤點。進入實作時再核對當時批准的正式基準與各目標有效治理。AG-035 的 PR #43 固定在 `038be9520e196a31ae127623e88e426a614b1c69` 並維持 HOLD。AG-036 屬後續獨立規劃，保留原候選、證據、評級、分母與必要安全／交付閘門。最初盤點授權涵蓋 backlog 規劃。後續實作依各階段已核准範圍進行。 [v1.1.4](https://github.com/hun186/ai-project-md-template/releases/tag/v1.1.4) · [AG-035](https://github.com/hun186/ai-project-md-template/pull/43)
+
+### 現場證據
+
+- SRAF 在實機操作員暫時無法配合時，接續同一職能工作線的 #845–#847。#847 收據記錄精確 HEAD 的 6/6 Hosted workflows、8/8 checks、正式 Codex Code Review、零未解 threads、合併 tree／main 讀回及知識更新。當時實際上游 SQL／Worker、H100 與 XLSX／Word E2E 仍待已授權的現場部署驗證。專案有明定的單輪上限，也已有先保全原文件、讀回比對再濃縮的實例；移植的是交付分流與知識保全做法，各專案依自己的授權與資源界線執行。 [SRAF 交付收據](https://github.com/hun186/poc-agent/issues/813#issuecomment-7768261472) · [SRAF 記憶濃縮](https://github.com/hun186/poc-agent/pull/791)
+- AARM AG-035 的獨立收尾暴露矩陣、原始會話與台帳分散的成本。收尾上限 9 次、計入 7 次，原 S01–S08 逐側分母／完整映射待釐清，O13／O14 已有發送前拒絕觀測而獨立認列各 0/3。Codex CLI 的非互動執行、隔離工作樹及 JSONL 選項已從工具說明確認，真正的新隔離會話啟動、取證完整性、服務及費用可用性仍待適用驗證。歷史證據保留原等級與適用範圍。 [AG-035 收尾索引](https://github.com/hun186/ai-project-md-template/pull/43) · [既有資源成本檢討](AARM_FIELD_ACCEPTANCE.md)
+
+### 規範覆蓋與缺口
+
+| 方向 | 已有能力 | 執行落差與待補能力 |
+|---|---|---|
+| 1. 短指令到完整循環 | [CORE](../template/.ai/CORE.md)、[RESUME](../template/.ai/RESUME.md)、[PROMPTS](../template/.ai/PROMPTS.md) 已路由自然語意；[DELIVERY](../template/.ai/DELIVERY.md) 已定義從選工項到交付後續作的完整循環。 | 在正式入口把「繼續開發」接到既有循環。已綁定並授權的批次自動接續，查詢、引用、否定、框架維護和不同專案各依原路由。可選的長版提詞只供特殊交接。 |
+| 2. 感知既有工作 | RESUME、DELIVERY 與 [COLLABORATION](../template/.ai/COLLABORATION.md) 已要求重查 refs、PR、工作認領與證據；選用的 [通用接續規範](UNIVERSAL_RESUME_PROMPT.md) 已涵蓋 Draft、Issue、Review、threads、CI 及下一工項。 | 將其中真正缺漏的步驟收斂回正式入口。依 repo、工項與 base/head 對帳草稿、重疊分支、已合併成果、他人交付、最新 CI／Review。優先接續相容工作；碰到並行變更或未解阻擋時保留原分支，僅在確定安全時續作不重疊工項。 |
+| 3. 批次授權與停止 | DELIVERY 已分操作判授權，PROMPTS 有條件式 Auto-Merge；[資源管理](../template/.ai/RESOURCE_MANAGEMENT.md) 與 A1 已定義限制、能力失效和累計資源。 | 重用 checkpoint／handoff 保存可核對的 owner 授權參照、repo、工項範圍、可執行動作、上限與用量、效期／撤銷以及停止原因。跨會話重核來源與當前條件、對帳後續用量，暫停／換工具／換會話不重置。紀錄只索引權威授權；同一有效範圍無須重問，合併、發布與部署各按原適用條件。 |
+| 4. 依能力選路徑 | 原生入口、[Web 顯式入口](../template/.ai/platforms/chatgpt-web.md)、[通用入口](../template/.ai/platforms/generic.md) 與 ARPM/ACO 已依工具、權限、可用性、成本和風險作選擇。 | 將選路徑落到每一步：原生工作區／終端機適合編輯及本地驗證；Connector 核對 GitHub 的 refs、PR 與證據；需要真實顯示或無適用介面時用獲准的瀏覽器；非互動 CLI、隔離工作樹和事件輸出只在實際支援且具授權時使用。顯式 Web、原生載入、本地隔離、Connector 和必要實機各保留各自範圍。 |
+| 5. 證據可續接 | COLLABORATION、[A1/C](../template/.ai/UPGRADE_VERIFICATION.md)、[矩陣範本](../template/.ai/templates/upgrade-test-matrix.template.md)、[evidence](../template/.ai/evidence.md) 與 [FRAMEWORK_LOG](../template/.ai/FRAMEWORK_LOG.md) 已分流知識、證據和事件。 | 在既有授權的 checkpoint 將矩陣版本、斷言與各側分母、精確 SHA、方法、實際結果、證據等級、獨立裁定及同批用量連回同一索引。既有私有保存位置承接必要原始證據，附可讀回的位置或不可變識別；公開紀錄只存許可摘要。失敗、缺件、摘要及 UNKNOWN 保持原義；不新增儲存服務、活動 Log 依賴或第二套矩陣。 |
+| 6. 隔離受測與自動取證 | A1/C 已要求合格獨立驗收、必要實機與最小充分重複；[ADAPTIVE_COLLABORATION](../template/.ai/ADAPTIVE_COLLABORATION.md) 已提供限域、新鮮度、併發與停止原則。 | 研究原生 Codex 啟動全新受測會話、限域工作區、工具事件保存及達停止條件時可靠收尾。實作者、受測者與適格裁定者分離；受測輸入只給正常任務與必要綁定，原始觀測可查，評分與答案留驗收方。保留必要平台、獨立性、Tier 3、安全及費用條件。 |
+| 7. 衡量交付效益 | CORE 的 EVCG、FRAMEWORK_LOG 自檢與 AG-005／006／029 已涵蓋品質、成本與證據可信度。 | 用可比工作量及同等必要品質，觀察真正完成的交付、人工介入（必要決策與可避免重問分列）、經過時間、可查額度／成本、重工和實質缺陷。缺量測標 UNKNOWN；工項、PR 與測試數僅作診斷，數量上限用於停止。 |
+| 8. 離線、實機阻擋與交接 | CORE、RESUME、COLLABORATION 已規定能力備援、有效 checkpoint、緊急保全及重讀。 | 分清只缺特定服務／實機和整體無法安全續作；使用最後可查證的本地基準完成已授權、不依賴阻擋的工作，分別標記本地測試、CI、live 及部署結果。遇長等待、斷線或上下文將耗盡，按既有欄位保存已查證 HEAD、未提交修改、用量、待驗項及最小下一步；恢復連線先對帳再交付。 |
+
+### 分階段實作計畫
+
+| 階段 | 修改位置與最小交付 | 可驗證成果 |
+|---|---|---|
+| 1. 接續與交付 | 從當時核准的 Stable 起獨立工作線。先整合 CORE／RESUME／DELIVERY／PROMPTS 的重疊說明；用 COLLABORATION 的既有 checkpoint 保存授權參照與用量。延用 AG-003、AG-019～024、AG-031～034 的成果。 | 後續以已獲准的現有工作線定向觀察：一句指令找到相容既有 PR，辨識 Draft、他人已交付及過期 CI／Review，完成當前可執行工作；只在有明確授權且全部 Gate 通過時交付，之後在同一批次選下一項或按限制交接。 |
+| 2. 能力與證據續接 | 在既有平台入口、資源管理、驗收矩陣與證據索引補最小欄位或路由，先用已有資料能支持的行為。沿用 AG-012～017、AG-025～029 與既有保全／隱私政策。 | 後續比較原生與替代路徑；演練離線到恢復連線或跨會話接手，核對矩陣／證據可在已核准位置讀回、用量未重置、失敗與實機阻擋未遺失。僅補新增或受影響的必要斷言。 |
+| 3. 派遣與取證可行性 | 在另有適用授權時，於現有驗收方法內選一個必要案例，檢查可否真正啟動、隔離、觀測及可靠停止；可用才評估整合到既有流程。 | 驗證官方支援的執行入口、全新上下文、原生入口或 Web 的實際讀取、隔離身份及工具事件完整性。第一條 Git 之前的行為從無工作樹起點觀測；若工具先建好工作樹，該路徑只用於其實際涵蓋範圍。缺必要能力／權限或產生額外成本，按原規範停止該項。 |
+| 4. 效益回讀與收斂 | 以既有 AARM 現場驗收／EVCG 分析可比的工作與實際收據，合併重複說明並只保留有證據的改善。 | 實際交付、品質與必要閘門一致，且可查重複作業、人工作業、時間或用量有何變化。依既有精確 HEAD 驗收、必要獨立 Review 與發布治理評估獨立後續版本。 |
+
+版本號待後續決定。各階段進度及剩餘缺口記錄如下；候選工作線的結果尚未成為正式有效治理。
+
+### 第一階段實作與能力查核
+
+- 在原 [AG-036 PR #44](https://github.com/hun186/ai-project-md-template/pull/44) 對應工作線銜接 CORE／PROMPTS → RESUME → DELIVERY。接續已綁定專案時先對帳 refs、Issue、Draft／PR、CI／Review、其他工作與原批次；沿用 COLLABORATION 的 checkpoint，保留可回查的 owner 授權、已使用資源與停止條件。完成或安全分流後續選仍適合的項目。原交付閘門段落與必要實機驗收維持原規則。
+- 以此輪真實 GitHub／Git 工作核對已存在的 Draft 與正式 base，讀回候選內容後續作。Cloud 原 checkout 只保留 Stable；遠端 Git HTTPS 受代理阻擋，以獨立本地副本完成修改和測試，GitHub Connector 更新同一工作線。已觀測本輪的既有工作接續與持久化，中途使用者技術介入 0 次；無可比資料可估節省時間、費用或後續整體成功率。
+- 安裝的 Codex CLI `0.172.0-alpha.2` 在無憑證隔離樣本中，兩次本地 prompt render 均保留完全相同的「繼續開發」，載入各自 AGENTS.md，CORE 全文未自動注入。App Server 實際建立兩個不同的 ephemeral thread，各綁定預期目錄且初始 turns 為 0；這項查核未送出模型 turn。實際 CLI 拒絕同時使用 `--worktree`／`--ephemeral`。分開執行時，確認 Codex 建立受管理工作樹，以及另行建立的 Git worktree 可作 ephemeral CLI 的工作目錄。兩路在封閉 loopback 模型端點均產生可保存的 `thread.started`、`turn.started` 與連線錯誤 JSONL，無完成的模型回合。這些是原生入口、執行器與部分取證的觀測；成功的隔離受測派遣、模型依規範完成短指令交付與完整取證仍待驗。
+- 本機 `python -m unittest discover -s tests -v` 執行 101 項，100 項通過，Windows 專屬測試略過 1 項；新增的檢查為靜態路由與治理回歸。原始診斷留在本地，原生診斷摘要 SHA-256 `43571c17603a207b78900fde64d59c29417f4b41dad10ea49fa758ef207207eb`。未能核對受管理 CLI 模型額度，未發送付費模型請求，無額外付費。後續在已核對的無增額費用隔離環境中，才以正常入口補實機觀測與獨立裁定。AG-035 仍按原工作線及原驗收證據處理。
+
+### 隔離派遣與取證進展
+
+- 優先重用 `tools/runtime_native_mcp.py`，以可選的 `--evidence-dir` 串行查核兩次原生 App Server 派遣。各次新建程序、暫存 home 與合成目錄。實際觀測兩個不同 ID 的空 ephemeral thread，目錄均符合預期。每次固定、由驗收方下達的 MCP 讀取成功及合成寫入請求拒絕，均與 broker 觀測相符。這些操作在本地 synthetic fixture，未對任何真實 repo 執行 mutation。
+- 自動保存兩份 RPC 與兩份 broker JSONL，獨立於產生程式重新讀回 **4/4** SHA-256，對照請求鏈、會話 ID、目錄與 broker 事件，並驗證既有證據目錄拒絕重用。啟動失敗時保存部分證據並停止的分支有回歸測試。此次成對診斷 **0.857 秒**，使用者中途介入 **0 次**；僅量測本地診斷，無適合的模型交付成本或時效對照。原報告 SHA-256 `c7668a5ff1f6044cd83ad1ba089128ed2d09a17cc1ec467a840d6260adf322f5`；原始檔留於私有工作區。 [執行入口](RUNTIME_ACCEPTANCE.md#ag-036-native-dispatch-and-evidence-feasibility)
+- 在既有矩陣與 evidence 索引補足可選的逐案／逐側關聯，連回原始取證、資源台帳與獨立裁定。缺件、提前停止及未認列分開。成對診斷無模型 turn、無額外費用、無受測驗收次數；沒有使用 AG-035 的工作線、附件或剩餘額度。
+- 受管理 App Server 遇唯讀狀態儲存阻擋；改用隔離狀態目錄後仍遇唯讀檔案系統錯誤，未能核對內含模型用量。本輪保留模型驅動派遣、完整模型操作取證、適用平台行為及精確 HEAD 獨立審查為待驗。可用時依既有核准界線做定向實機驗收；先用相同口徑觀測人工介入、可交付成果與品質，再判斷後續效益。

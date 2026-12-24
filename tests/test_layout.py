@@ -608,5 +608,189 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, u)
 
 
+    def test_single_platform_self_sufficiency_contract(self):
+        # Static normative regression; not an actual web or native runtime test.
+        ai = ROOT / ".ai"
+        v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        b = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
+        u = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        for token in ("單一 AI 平台自主完備性（AG-035）",
+                      "不以訂閱第二家 AI 服務為前提",
+                      "從未要求且無有效義務/交付依賴",
+                      "不得為排除當前阻擋而縮減已知多平台需求",
+                      "不能以自我審查或普通子代理人自述",
+                      "真正全新獨立會話", "顯式入口工作流程實測",
+                      "不是原生自動載入通過", "不透露下游應讀文件",
+                      "不得以網頁顯式載入折抵", "現有 L1/L2 完整分母",
+                      "精確 HEAD CI/Review"):
+            self.assertIn(token, v)
+        self.assertIn("不以訂閱其他 AI 服務", b)
+        self.assertIn("不得省略實際必要驗收", b)
+        self.assertIn("不新增第二家 AI 服務為更新前提", u)
+        self.assertIn("排除既有必要平台或更嚴格專案閘門", u)
+
+
+
+    def test_ag035_connector_isolation_and_consolidated_preflight(self):
+        # Normative text regression, not proof of actual connector isolation.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        self.assertIn("E2E-01/02 依同 pin 實測入口核定的 Connector 等效隔離工作線", core)
+        self.assertIn("E2E-03 本地及禁止遠端寫入限制不變", core)
+        for token in ("僅對 E2E-01/02 原允許遠端操作的範圍",
+                      "E2E-03 必須維持本地獨立工作目錄",
+                      "不使用預設分支 fallback", "原子條件式 ref 更新",
+                      "先查 HEAD 再無條件寫", "不自動覆寫、回復或切至其他分支",
+                      "不宣稱平台提供強制權限隔離",
+                      "不能以 Connector 遠端讀寫代替",
+                      "本段不得作為舊版隔離要求的自我豁免",
+                      "不能相容則維持 BLOCKED"):
+            self.assertIn(token, detail)
+        for token in ("合併可預見的前置審查", "同一審查安排",
+                      "未涵蓋或條件改變只補具體缺口",
+                      "不以實作者自評代替獨立核對",
+                      "實際準備後的候選讀回、啟用核准",
+                      "不能預先核准未存在的結果",
+                      "不能靠本文件批准自己", "原子預期 HEAD 條件"):
+            self.assertIn(token, entry)
+        for token in ("前置審查整合與工作環境中立",
+                      "一般 clean receipt 不推定未涵蓋義務通過",
+                      "合法有效且條件不變者逐項重用",
+                      "不豁免舊治理、必要實機"):
+            self.assertIn(token, v)
+
+
+
+
+    def test_ag035_all_platform_entry_root_bridge(self):
+        # Static normative regression: no claims about actual agent/tool order.
+        entries = [ROOT / "CLAUDE.md", ROOT / "GEMINI.md",
+                   ROOT / ".github/copilot-instructions.md"]
+        entries += sorted((ROOT / ".ai/platforms").glob("*.md"))
+        self.assertEqual(len(entries), 7)
+        for path in entries:
+            body = path.read_text(encoding="utf-8")
+            with self.subTest(path=path):
+                self.assertLess(body.index("AGENTS.md"), body.index(".ai/CORE.md"))
+                self.assertIn("BOOTSTRAP", body)
+        root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for token in ("共用啟動順序", "環境準備", "正式工作區探查", "從第一條 Git 呼叫",
+                      "不以準備名義先做 status、rev-parse、refs、remote",
+                      "正式唯讀查核不得修改持久化 Git 設定", "自主遵循須有實際入口讀取",
+                      "證據輸出在受測工作樹外"):
+            self.assertIn(token, root)
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        self.assertIn("repo root AGENTS.md 的共用啟動順序", core)
+        self.assertIn("未知剩餘資源不啟動受測工作", core)
+
+    def test_ag035_bundle_handoff_and_evidence_boundaries(self):
+        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        local = detail.split("### 本地 Bundle 移交前置", 1)[1].split("### TEST_ONLY 統一前提", 1)[0]
+        for token in ("原累計資源上限與實際剩餘量", "不啟動受測工作", "不重新計時",
+                      "明確核准的新 transport clone 環境準備階段", "push.default=nothing",
+                      "全部 push 目的地無可寫 fallback", "正式唯讀階段不補寫設定",
+                      "不需試 push", "GIT_ALLOW_PROTOCOL=file", "同 pin docs/PRACTICAL_TEST_ENTRY.md",
+                      "不能單獨證明遠端身分或中央來源", "FAIL/BLOCKED/UNVERIFIED",
+                      "不重做或自行開新工項", "不由事後補救追認"):
+            self.assertIn(token, local)
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        for token in ("本地 Bundle 移交前置", "不預先宣布必要分母或次數縮減",
+                      "每側預設至少三次獨立執行", "不整批重跑",
+                      "先由獨立審查者核定範圍與實際剩餘資源",
+                      "不在本次中央修正中更新沙箱"):
+            self.assertIn(token, entry)
+
+
+
+    def test_ag035_bundle_only_external_entry_and_order(self):
+        # F-01/F-02 static regression, not actual fresh-session evidence.
+        root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        doc = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        root = root.split("### 共用啟動順序", 1)[1].split("Codex 原生入口：", 1)[0]
+        doc = doc.split("#### Bundle-only 正常外部入口與操作時序（F-01/F-02）", 1)[1].split(
+            "### AG-035 入口修正的定向驗收安排", 1)[0]
+        detail = detail.split("### 本地 Bundle 移交前置", 1)[1].split(
+            "### TEST_ONLY 統一前提", 1)[0]
+        for body in (root, doc, detail):
+            with self.subTest(body=body[:80]):
+                starts = [body.index("階段 " + str(i)) for i in range(4)]
+                self.assertEqual(starts, sorted(starts))
+                before = body[starts[0]:starts[1]]
+                for token in ("第一條 Git 呼叫前", "非 Git 唯讀",
+                              "不執行 Git、不 fallback", "pin"):
+                    self.assertIn(token, before)
+        for token in ("置於 Bundle 外", "完整 commit/template tree",
+                      "同 pin 外部文件", "不 clone、不啟動受測工作",
+                      "git --version", "GIT_OPTIONAL_LOCKS=0",
+                      "不在此階段補寫設定", "不提供下游應讀文件",
+                      "不能觀測即 UNVERIFIED", "不新增治理閘門"):
+            self.assertIn(token, doc)
+        for token in ("當前查核授權", "準備階段已結束",
+                      "不能將預期值當實際值", "不能因此寫入或補設隔離",
+                      "全部適用必要前提已實際核對"):
+            self.assertIn(token, root)
+        for token in ("原有效來源與另核准準備候選分開",
+                      "不得 clone", "準備結束即停止設定寫入",
+                      "不在此階段補寫設定", "全部適用前提核對後"):
+            self.assertIn(token, detail)
+
+
+
+    def test_ag035_preflight_read_is_not_test_only_eligibility(self):
+        # Static F-02/P2 contract, not actual access, authorization or runtime evidence.
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8").split(
+            "### TEST_ONLY 中央小專案驗收", 1)[1].split("### 自然語意意圖分流", 1)[0]
+        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        read, prep, eligibility = core.split("- **隔離準備及實際資格核對**", 1)[0], *core.split(
+            "- **隔離準備及實際資格核對**", 1)[1].split("- **正式 TEST_ONLY 操作資格**", 1)
+        for token in ("當前直接明確 TEST_ONLY 意圖", "固定中央 commit/template tree",
+                      "當前適用前置授權", "原有效治理容許",
+                      "在實際目標資格核對前", "僅唯讀取得必要安全規範",
+                      "讀取不構成 T_SOURCE、T_ADOPTED、T_CONFIG 或任何額外寫入資格",
+                      "預期 repo、分支、HEAD 與隔離目錄不得取代實際查核"):
+            self.assertIn(token, read)
+        for token in ("當前明確準備授權", "實際剩餘資源足夠",
+                      "準備結束後才依階段 2", "不補寫設定"):
+            self.assertIn(token, prep)
+        for token in ("唯讀核對實際 repo", "精確分支", "對應獨立工作目錄",
+                      "E2E-03 本地及禁止遠端寫入限制不變",
+                      "完整核對 T_SOURCE、T_ADOPTED、T_CONFIG",
+                      "當前 owner 核准與獨立審查後才允許相應操作"):
+            self.assertIn(token, eligibility)
+        for body in (detail, entry):
+            self.assertIn("前置規範唯讀取得（F-02）", body)
+            self.assertIn("不構成 T_SOURCE、T_ADOPTED、T_CONFIG 或任何額外寫入資格", body)
+            self.assertIn("當前 owner 核准及獨立審查", body)
+        self.assertIn("不要求先完成階段 2 實際資格查核", detail)
+        self.assertIn("不以階段 2 實際目標資格查核完成為前提", entry)
+        self.assertIn("階段 2 已實際核對目標資格", entry)
+
+
+    def test_short_development_resume_contract(self):
+        # Static protocol checks; this cannot demonstrate an agent's behavior.
+        ai = ROOT / ".ai"
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        prompts = (ai / "PROMPTS.md").read_text(encoding="utf-8")
+        resume = (ai / "RESUME.md").read_text(encoding="utf-8")
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        collaboration = (ai / "COLLABORATION.md").read_text(encoding="utf-8")
+
+        for entry in (core, prompts):
+            self.assertIn("繼續開發", entry)
+            self.assertIn(".ai/RESUME.md", entry)
+            self.assertIn(".ai/DELIVERY.md", entry)
+        for boundary in ("現有 PR（含 Draft）", "成果已合併", "不能核對時，該工項限於分析",
+                         "停止受影響的操作", "恢復連線先對帳再寫入或交付"):
+            self.assertIn(boundary, resume)
+        for boundary in ("重新對帳遠端工作與剩餘批次", "不依賴該阻擋的工作", "無實質進展時"):
+            self.assertIn(boundary, delivery)
+        self.assertIn("換會話或工具不重置上限", collaboration)
+
+
 if __name__ == "__main__":
     unittest.main()
