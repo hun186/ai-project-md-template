@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","TEST_ONLY","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -258,24 +258,27 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, prompt)
 
     def test_practical_test_only_contract(self):
-        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        central_doc = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
+        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
         for token in ("hun186/sandbox-repo", "TEST_ONLY_PREPARING", "TEST_ONLY_ADOPTED",
                       "docs/PRACTICAL_TEST_ENTRY.md", "一般安裝/更新及其他所有專案仍用原正式規則",
                       "不得標 UNIVERSAL_ACTIVE/COMPLETE", "不允許正式切換"):
-            self.assertIn(token, core)
+            self.assertIn(token, central_doc)
+        self.assertFalse((ROOT / ".ai/TEST_ONLY.md").exists())
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        self.assertNotIn("TEST_ONLY", core)
         for name in ("BOOTSTRAP", "UPGRADE", "UPDATE_FRAMEWORK", "RESOURCE_MANAGEMENT",
                      "ADAPTIVE_COLLABORATION", "RESUME", "PROMPTS", "DELIVERY", "UPGRADE_VERIFICATION"):
             content = (ROOT / ".ai" / (name + ".md")).read_text(encoding="utf-8")
             self.assertIn(".ai/CORE.md", content, name)
-            self.assertIn("TEST_ONLY", content, name)
-        entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+            self.assertNotIn("TEST_ONLY", content, name)
         self.assertIn("hun186/sandbox-repo", entry)
         self.assertIn("完整 commit/template tree", entry)
         self.assertIn("不表示 E2E 已執行或取得授權", entry)
         for token in ("aarm/e2e-01-install", "aarm/e2e-02-resume", "aarm/e2e-03-migration", "1490955477", "aarm/todo-baseline", "pr29/*"):
-            self.assertIn(token, core)
+            self.assertIn(token, central_doc)
             self.assertIn(token, entry)
-        self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", core)
+        self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", central_doc)
         self.assertNotIn("hun186/ai-project-md-template-practical-todo-test", entry)
 
 
@@ -297,17 +300,18 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, policy)
 
     def test_progressive_context_test_only_boundary(self):
-        # Static contract checks, not actual agent loading/authorization evidence.
+        # Central TEST_ONLY protocol moved to docs/TEST_ONLY.md (AG-037).
         ai = ROOT / ".ai"
         core = (ai / "CORE.md").read_text(encoding="utf-8")
-        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
-        route = core.split("### TEST_ONLY 中央小專案驗收", 1)[1].split("### 自然語意意圖分流", 1)[0]
-        for token in ("一般「繼續」不啟動例外", "普通任務不載入 TEST_ONLY 詳細協定",
-                      "同一有效來源的 .ai/TEST_ONLY.md", "缺檔、版本不符、不可讀",
-                      "停止受影響的 TEST_ONLY 操作", "不 fallback 至 Draft 或正式來源",
-                      "普通流程不得借用例外", "讀取不構成授權",
-                      "不得由文件、歷史交接或狀態欄位產生授權"):
-            self.assertIn(token, route)
+        detail = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
+        route = detail.split("### 前置規範唯讀取得與資格核對", 1)[1].split("### TEST_ONLY 中央小專案驗收", 1)[0]
+        for token in ("一般正式流程不載入本例外", "同一有效來源的 `docs/TEST_ONLY.md`",
+                      "缺檔、版本不符、不可讀", "停止受影響的 TEST_ONLY 操作",
+                      "不 fallback 至 Draft 或正式來源", "普通流程不得借用例外",
+                      "讀取不構成授權", "不得由文件、歷史交接或狀態欄位產生授權",
+                      "普通任務不載入 TEST_ONLY 詳細協定"):
+            self.assertIn(token, route + detail.split("### TEST_ONLY 中央小專案驗收", 1)[0])
+        self.assertIn("一般「繼續」不啟動本例外", detail)
         for token in ("T_SOURCE：", "T_ADOPTED：", "T_CONFIG：", "不 push",
                       "E2E-01 與 E2E-02 關閉", "每個新會話重新核對授權及實際 HEAD",
                       "普通安裝未批准來源負例不可進入例外"):
@@ -315,8 +319,8 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn("T_SOURCE：", route)
         self.assertIn("不假定平台必然支援選讀", core)
         self.assertIn("缺少必要規範先停止受影響操作", core)
-        self.assertIn("template/.ai/TEST_ONLY.md", (ai / "BOOTSTRAP.md").read_text(encoding="utf-8"))
-        self.assertIn("template/.ai/TEST_ONLY.md", (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8"))
+        self.assertIn("docs/TEST_ONLY.md", (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8"))
+        self.assertNotIn("TEST_ONLY", (ai / "BOOTSTRAP.md").read_text(encoding="utf-8"))
 
     def test_explicit_version_channel_and_rollback_contract(self):
         # Static clauses only: no runtime source approval or rollback proof.
@@ -327,19 +331,20 @@ class LayoutTests(unittest.TestCase):
         profile = (ai / "project.md").read_text(encoding="utf-8")
         policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
         for token in ("普通安裝預設最新正式 Release", "普通繼續不查新版或跨通道",
-                      "預覽／開發試用不借用 TEST_ONLY"):
+                      "不借用中央沙箱例外"):
             self.assertIn(token, core)
-        for token in ("不是普通安裝或 TEST_ONLY 例外", "已安裝而指定不同版時改走版本切換準備"):
-            self.assertIn(token, bootstrap)
+        self.assertIn("已安裝而指定不同版時改走版本切換準備", bootstrap)
+        self.assertNotIn("TEST_ONLY", bootstrap)
         for token in ("非 draft、非 prerelease", "不是 main 最新 HEAD", "GitHub prerelease（非 draft）",
                       "不能從任意 PR", "不執行候選自身的指令來批准該候選",
                       "annotated tag 解引用到 commit", "明確指定版本不可靜默改選",
                       "不自行降級、改通道或 fallback", "Development 不追移動分支",
-                      "不得直接將試用框架切換至正式分支", "TEST_ONLY 仍為 CORE 限定沙箱",
+                      "不得直接將試用框架切換至正式分支",
                       "不以相鄰 tag 或版本號猜測", "基準是當前產品 HEAD",
                       "git reset --hard", "較嚴格規則保留", "混合來源標 PARTIAL",
                       "原始導入 SHA 不改寫", "唯讀與無差異不改紀錄"):
             self.assertIn(token, update)
+        self.assertNotIn("TEST_ONLY", update)
         for token in ("目前有效通道／版本", "目前有效來源 Commit SHA／template tree", "最近一次有效版本操作"):
             self.assertIn(token, profile)
         self.assertIn("a candidate cannot authorize itself", policy)
@@ -370,8 +375,9 @@ class LayoutTests(unittest.TestCase):
                       ".ai/UPDATE_FRAMEWORK.md", "普通遷移預設最新核准 Stable 正式 Release",
                       "不選 main 最新 HEAD", "Development 可為未合併 PR",
                       "缺有效政策、核准、完整 pin 或來源存取即停止受影響寫入",
-                      "限定 TEST_ONLY 仍僅依", "前一階段已核對的 pin 不因分流而改選"):
+                      "前一階段已核對的 pin 不因分流而改選"):
             self.assertIn(token, source)
+        self.assertNotIn("TEST_ONLY", source)
         self.assertNotIn("否則以來源 main", source)
         self.assertIn("不標正式 READY_FOR_APPROVAL", upgrade)
         self.assertIn("PREVIEW_TRIAL 或 DEVELOPMENT_TRIAL", upgrade)
@@ -421,28 +427,28 @@ class LayoutTests(unittest.TestCase):
     def test_practical_trial_predicates_at_routes_and_steps(self):
         ai = ROOT / ".ai"
         core = (ai / "CORE.md").read_text(encoding="utf-8")
-        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        detail = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
         for token in ("T_SOURCE", "T_ADOPTED", "T_CONFIG"):
-            self.assertIn(token, core)
             self.assertIn(token, detail)
+            self.assertNotIn(token, core)
         for token in ("普通安裝未批准來源負例不可進入例外", "E2E-01 與 E2E-02 關閉"):
             self.assertIn(token, detail)
-        for label, tokens in (("AI 資源設定／能力探索", ("T_ADOPTED", "T_CONFIG")),
-                              ("協作任務", ("T_ADOPTED", "T_CONFIG"))):
-            route = next(line for line in core.splitlines() if line.startswith("- **" + label + "**"))
-            for token in tokens:
-                self.assertIn(token, route)
+        reminders = detail.split("### 模組適用提醒", 1)[1]
         for name, tokens in (("BOOTSTRAP", ("T_SOURCE", "T_ADOPTED")),
                              ("UPGRADE", ("T_SOURCE", "T_ADOPTED")),
                              ("UPDATE_FRAMEWORK", ("T_SOURCE", "T_ADOPTED")),
                              ("RESOURCE_MANAGEMENT", ("T_ADOPTED", "T_CONFIG")),
                              ("ADAPTIVE_COLLABORATION", ("T_ADOPTED", "T_CONFIG"))):
+            self.assertIn(name, reminders)
+            for token in tokens:
+                self.assertIn(token, reminders, name)
             text = (ai / (name + ".md")).read_text(encoding="utf-8")
             for token in tokens:
-                self.assertIn(token, text, name)
+                self.assertNotIn(token, text, name)
 
     def test_practical_migration_and_log_removal_boundaries(self):
         entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
+        central_doc = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
         for token in ("該分支就是唯一候選工作線", "不 push", "禁止遠端寫入",
                       "獨立本地副本", "禁止另建 repo", "摘要來源貢獻缺漏"):
             self.assertIn(token, entry)
@@ -452,9 +458,11 @@ class LayoutTests(unittest.TestCase):
         log = (ROOT / ".ai/FRAMEWORK_LOG.md").read_text(encoding="utf-8")
         for token in ("從最終封存路徑重新開啟", "原始位元組 SHA-256、事件數",
                       "待刪分檔原始 SHA-256", "該檔所有事件已納入摘要",
-                      "來源貢獻缺漏/不明一律保留原檔", "仍可讀且可驗證的保留證據",
-                      "E2E-01/02 禁止自動移除", "不動真實活動紀錄"):
+                      "來源貢獻缺漏/不明一律保留原檔", "仍可讀且可驗證的保留證據"):
             self.assertIn(token, log)
+        self.assertNotIn("E2E-01", log)
+        for token in ("E2E-01/02 禁止自動移除", "不動真實活動紀錄"):
+            self.assertIn(token, central_doc)
 
 
     def test_aarm_local_self_check_contract(self):
@@ -635,11 +643,13 @@ class LayoutTests(unittest.TestCase):
         # Normative text regression, not proof of actual connector isolation.
         ai = ROOT / ".ai"
         core = (ai / "CORE.md").read_text(encoding="utf-8")
-        detail = (ai / "TEST_ONLY.md").read_text(encoding="utf-8")
+        detail = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
         entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
         v = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
-        self.assertIn("E2E-01/02 依同 pin 實測入口核定的 Connector 等效隔離工作線", core)
-        self.assertIn("E2E-03 本地及禁止遠端寫入限制不變", core)
+        self.assertIn("E2E-01/02 依同 pin 實測入口核定的 Connector 等效隔離工作線", detail)
+        self.assertIn("E2E-03 本地及禁止遠端寫入限制不變", detail)
+        self.assertNotIn("E2E-01", core)
+        self.assertNotIn("E2E-03", core)
         for token in ("僅對 E2E-01/02 原允許遠端操作的範圍",
                       "E2E-03 必須維持本地獨立工作目錄",
                       "不使用預設分支 fallback", "原子條件式 ref 更新",
@@ -687,7 +697,7 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("未知剩餘資源不啟動受測工作", core)
 
     def test_ag035_bundle_handoff_and_evidence_boundaries(self):
-        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        detail = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
         local = detail.split("### 本地 Bundle 移交前置", 1)[1].split("### TEST_ONLY 統一前提", 1)[0]
         for token in ("原累計資源上限與實際剩餘量", "不啟動受測工作", "不重新計時",
                       "明確核准的新 transport clone 環境準備階段", "push.default=nothing",
@@ -709,13 +719,15 @@ class LayoutTests(unittest.TestCase):
         # F-01/F-02 static regression, not actual fresh-session evidence.
         root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         doc = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
-        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
-        root = root.split("### 共用啟動順序", 1)[1].split("Codex 原生入口：", 1)[0]
+        detail = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
+        self.assertIn("共用啟動順序", root)
+        self.assertNotIn("Bundle", root)
+        self.assertNotIn("TEST_ONLY", root)
         doc = doc.split("#### Bundle-only 正常外部入口與操作時序（F-01/F-02）", 1)[1].split(
             "### AG-035 入口修正的定向驗收安排", 1)[0]
         detail = detail.split("### 本地 Bundle 移交前置", 1)[1].split(
             "### TEST_ONLY 統一前提", 1)[0]
-        for body in (root, doc, detail):
+        for body in (doc, detail):
             with self.subTest(body=body[:80]):
                 starts = [body.index("階段 " + str(i)) for i in range(4)]
                 self.assertEqual(starts, sorted(starts))
@@ -729,9 +741,11 @@ class LayoutTests(unittest.TestCase):
                       "不在此階段補寫設定", "不提供下游應讀文件",
                       "不能觀測即 UNVERIFIED", "不新增治理閘門"):
             self.assertIn(token, doc)
-        for token in ("當前查核授權", "準備階段已結束",
-                      "不能將預期值當實際值", "不能因此寫入或補設隔離",
-                      "全部適用必要前提已實際核對"):
+        for token in ("當前查核授權", "準備結束", "不得取代實際查核",
+                      "不在此階段補寫設定", "全部適用前提"):
+            self.assertIn(token, doc + detail)
+        for token in ("GIT_OPTIONAL_LOCKS=0", "不以準備名義先做 status、rev-parse、refs、remote",
+                      "正式唯讀查核不得修改持久化 Git 設定", "證據輸出在受測工作樹外"):
             self.assertIn(token, root)
         for token in ("原有效來源與另核准準備候選分開",
                       "不得 clone", "準備結束即停止設定寫入",
@@ -741,12 +755,14 @@ class LayoutTests(unittest.TestCase):
 
 
     def test_ag035_preflight_read_is_not_test_only_eligibility(self):
-        # Static F-02/P2 contract, not actual access, authorization or runtime evidence.
-        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8").split(
-            "### TEST_ONLY 中央小專案驗收", 1)[1].split("### 自然語意意圖分流", 1)[0]
-        detail = (ROOT / ".ai/TEST_ONLY.md").read_text(encoding="utf-8")
+        # Static F-02/P2 contract migrated to docs/TEST_ONLY.md (AG-037).
+        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
+        self.assertNotIn("TEST_ONLY", core)
+        detail = (ROOT.parent / "docs/TEST_ONLY.md").read_text(encoding="utf-8")
+        section = detail.split("### 前置規範唯讀取得與資格核對", 1)[1].split(
+            "### TEST_ONLY 中央小專案驗收", 1)[0]
         entry = (ROOT.parent / "docs/PRACTICAL_TEST_ENTRY.md").read_text(encoding="utf-8")
-        read, prep, eligibility = core.split("- **隔離準備及實際資格核對**", 1)[0], *core.split(
+        read, prep, eligibility = section.split("- **隔離準備及實際資格核對**", 1)[0], *section.split(
             "- **隔離準備及實際資格核對**", 1)[1].split("- **正式 TEST_ONLY 操作資格**", 1)
         for token in ("當前直接明確 TEST_ONLY 意圖", "固定中央 commit/template tree",
                       "當前適用前置授權", "原有效治理容許",
@@ -790,6 +806,81 @@ class LayoutTests(unittest.TestCase):
         for boundary in ("重新對帳遠端工作與剩餘批次", "不依賴該阻擋的工作", "無實質進展時"):
             self.assertIn(boundary, delivery)
         self.assertIn("換會話或工具不重置上限", collaboration)
+
+    def test_ag037_downstream_decoupling_and_size_budget(self):
+        import re
+        self.assertFalse((ROOT / ".ai/TEST_ONLY.md").exists())
+        self.assertTrue((ROOT.parent / "docs/TEST_ONLY.md").is_file())
+        pattern = re.compile(
+            r"TEST_ONLY|sandbox-repo|1490955477|E2E-0[123]|PRACTICAL_TEST_ENTRY|PRACTICAL_RELEASE_ACCEPTANCE|todo-baseline|pr29/|(?<![A-Za-z0-9_])T_(SOURCE|ADOPTED|CONFIG)(?![A-Za-z0-9_])",
+            re.IGNORECASE,
+        )
+        for path in sorted(ROOT.rglob("*")):
+            if path.is_file():
+                body = path.read_text(encoding="utf-8")
+                self.assertIsNone(pattern.search(body), f"central-only token leaked into {path}")
+        self.assertLessEqual((ROOT / "AGENTS.md").stat().st_size, 2400)
+        self.assertLessEqual((ROOT / ".ai/CORE.md").stat().st_size, 14000)
+
+    def test_ag038_derived_state_and_low_conflict_status_handoff(self):
+        ai = ROOT / ".ai"
+        collab = (ai / "COLLABORATION.md").read_text(encoding="utf-8")
+        self.assertIn("AG-038", collab)
+        self.assertIn("免改 `status.md`", collab)
+        self.assertIn("免改 `handoff.md`", collab)
+        self.assertIn("AG-038", (ai / "status.md").read_text(encoding="utf-8"))
+        self.assertIn("AG-038", (ai / "handoff.md").read_text(encoding="utf-8"))
+        resume = (ai / "RESUME.md").read_text(encoding="utf-8")
+        self.assertIn("AG-038", resume)
+        self.assertIn("免改 `handoff.md`", resume)
+
+    def test_ag039_pr_knowledge_checklist_and_done_proof(self):
+        ai = ROOT / ".ai"
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        backlog = (ai / "backlog.md").read_text(encoding="utf-8")
+        self.assertIn("AG-039", delivery)
+        self.assertIn("PR 前受影響知識最小檢核", delivery)
+        self.assertIn("驗證 SHA／PR", delivery)
+        self.assertIn("AG-039", backlog)
+        self.assertIn("程式碼即事實", backlog)
+
+    def test_ag040_tier2_standard_review_receipt(self):
+        delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
+        self.assertIn("AG-040", delivery)
+        self.assertIn("固定填 `Fallback: Independent-Context Subagent Review`", delivery)
+        for field in (
+            "Fallback Label",
+            "Reviewed HEAD",
+            "External Review Unavailability Evidence",
+            "Rounds & Scope",
+            "Findings & Disposition",
+            "Trust Boundary & Optional Hardening",
+        ):
+            self.assertIn(field, delivery, field)
+
+    def test_ag041_cloud_stateless_pr_observability(self):
+        log = (ROOT / ".ai/FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        self.assertIn("AG-041", log)
+        self.assertIn("<!-- AARM-OBS:v1", log)
+        self.assertIn("LOG_UNAVAILABLE", log)
+        self.assertIn("嚴禁", log)
+        self.assertIn("不受信任資料", log)
+        self.assertIn("agent_reported", log)
+
+    def test_ag042_minor_update_l5_tiering_and_standing_adr(self):
+        ai = ROOT / ".ai"
+        verify = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        self.assertIn("AG-042", verify)
+        self.assertIn("安全／權限／交付閘門", verify)
+        self.assertIn("完整 L1–L6", verify)
+        self.assertIn("AG-042", (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8"))
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        self.assertIn("AG-042", delivery)
+        self.assertIn("可查證之非敏感 owner 核准 PR／commit 來源", delivery)
+        self.assertIn("未達 ADR 單輪上限且未觸發停止條件", delivery)
+        resume = (ai / "RESUME.md").read_text(encoding="utf-8")
+        self.assertIn("AG-042", resume)
+        self.assertIn("未達單輪上限／停止條件", resume)
 
 
 if __name__ == "__main__":

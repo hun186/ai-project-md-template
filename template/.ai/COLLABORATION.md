@@ -11,7 +11,13 @@ Status is a concise pointer, not duplicate backlog. Handoff records only unfinis
 容量門檻（CORE）不是等待條件：已完成且無需常駐的歷史、重複敘述或過時狀態干擾選工時，可於已授權 checkpoint 提早濃縮。按穩定 ID 與來源逐項核對：保留所有未完成、阻擋、接受工項、未驗證限制、有效決策、必要證據及歷史索引；完成狀態須有適用證據，混合或矛盾紀錄不可僅因 PR 已合併而整段移除。原文先保存至可追溯的 archive（或既有等效核准位置），核對最終保存內容及索引後才移出 active；可原子提交時以同一 commit 驗證完整 diff 及可讀回的 archive，非原子時先讀回 archive 再移轉。無法確保保全或授權時保留原文。此規則不授權刪除歷史、Log 或其他檔案；既有 Log 保留協定不變。
 
 ## 智慧 Checkpoint（AG-003）
-必要保存時機不變：實質進度、PR/CI 狀態變化、上下文壓縮或停止前均依 RESUME 及專案規則保存必要接續資訊。優先把可事先確認的相關知識更新納入同一功能 PR；不得預寫合併後的 SHA、CI 或 Review 結果，後續核對結果可在下一個已授權、及時且不衝突的持久化時機保存。Checkpoint 不等於獨立 PR；若安全接續需要即時持久化、既有 PR 不適用、會話即將中斷或專案規則要求，才依授權建立獨立 checkpoint。不得為減少 PR 而拖延必要保存或降低 CI、Review、branch protection、精確 HEAD、授權等 Gate；不得修改他人分支或已驗收 HEAD 後沿用舊證據。無實質變化不重寫，批次上限不是配額；單純查詢仍零寫入。無可用持久化能力時回報未保存及恢復指引。
+必要保存時機不變：實質進度、上下文壓縮或停止前均依 RESUME 及專案規則保存必要接續資訊（即時 PR/CI 暫態狀態由平台 API／必要時 `.ai/evidence.md` 保存，不重複寫入 `status.md`/`handoff.md`，詳 AG-038）。優先把可事先確認的相關知識更新納入同一功能 PR；不得預寫合併後的 SHA、CI 或 Review 結果，後續核對結果可在下一個已授權、及時且不衝突的持久化時機保存。Checkpoint 不等於獨立 PR；若安全接續需要即時持久化、既有 PR 不適用、會話即將中斷或專案規則要求，才依授權建立獨立 checkpoint。不得為減少 PR 而拖延必要保存或降低 CI、Review、branch protection、精確 HEAD、授權等 Gate；不得修改他人分支或已驗收 HEAD 後沿用舊證據。無實質變化不重寫，批次上限不是配額；單純查詢仍零寫入。無可用持久化能力時回報未保存及恢復指引。
+
+## 派生狀態不落盤與抗衝突（AG-038）
+可由 Git 或平台 PR API 即時推導的暫態欄位（開放 PR 清單、候選分支 HEAD/SHA、進行中或已通過的 CI 狀態、近期已合併 PR 清單）**不得**在一般單 PR 功能開發中重複寫入 `.ai/status.md` 或 `.ai/handoff.md`，避免平行 PR 必衝突與合併後 `main` 一版滯後：
+- `.ai/status.md` 僅保存低頻里程碑、Current Focus（≤ 8 項）與持續存在的阻擋；一般不改變階段焦點或阻擋的獨立功能 PR **免改 `status.md`**。
+- `.ai/handoff.md` 僅在會話確實中斷／暫停且仍有未完成工作、未解阻擋或跨會話授權批次時更新；可直接準備合併的例行獨立功能 PR **免改 `handoff.md`**（合併與 PR 紀錄本身即為交付狀態）。
+- 此規則不省略必要的安全交接、壓縮前 checkpoint 或明確要求之持久化紀錄。
 
 ## AARM 活動紀錄
 依 .ai/FRAMEWORK_LOG.md 在既有持久化時機記錄 CHECKPOINT、交接與讀回結果；批次寫入、不同會話分檔、競爭時停止維護。Log 不是任務鎖或權威記憶。
