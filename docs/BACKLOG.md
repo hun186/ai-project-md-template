@@ -273,7 +273,7 @@ Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫�
 
 | ID | 狀態 | 驗收與變更範圍 |
 |---|---|---|
-| AG-037 | Review (P0) | 下游模板解耦與減重：將中央專用 `template/.ai/TEST_ONLY.md` 移至 `docs/TEST_ONLY.md`（中央規則完整保全並更新 `docs/PRACTICAL_TEST_ENTRY.md`）；清除 `template/` 內全部 `TEST_ONLY`、`sandbox-repo`、`1490955477`、`E2E-0x`、`T_*`、`PRACTICAL_TEST_ENTRY`、`PRACTICAL_RELEASE_ACCEPTANCE` 殘留；精簡 `template/AGENTS.md`（5,845 B → 1,954 B，-66.6%）與 `template/.ai/CORE.md`（24,898 B → 11,215 B，-55.0%），根目錄 4 入口合計 8,107 B → 4,216 B（-48.0%），`.ai/` 合計 199,512 B（37 檔）→ 173,324 B（36 檔，-13.1%），`template/` 總體積 207,619 B（41 檔）→ 177,540 B（40 檔，-14.5%）。 |
+| AG-037 | Review (P0) | 下游模板解耦與減重：將中央專用 `template/.ai/TEST_ONLY.md` 移至 `docs/TEST_ONLY.md`（中央規則完整保全並更新 `docs/PRACTICAL_TEST_ENTRY.md`）；清除 `template/` 內全部 `TEST_ONLY`、`sandbox-repo`、`1490955477`、`E2E-0x`、`T_*`、`PRACTICAL_TEST_ENTRY`、`PRACTICAL_RELEASE_ACCEPTANCE` 殘留；精簡 `template/AGENTS.md`（5,845 B → 1,984 B，-66.1%）與 `template/.ai/CORE.md`（24,898 B → 11,215 B，-55.0%），根目錄 4 入口合計 8,107 B → 4,246 B（-47.6%），`.ai/` 合計 199,512 B（37 檔）→ 173,968 B（36 檔，-12.8%），`template/` 總體積 207,619 B（41 檔）→ 178,214 B（40 檔，-14.2%）。 |
 | AG-038 | Review (P0) | 派生狀態不落盤與抗衝突：`COLLABORATION.md`、`status.md`、`handoff.md`、`RESUME.md` 改為將可由 Git/PR API 即時推導的暫態欄位（PR 編號、HEAD/CI/Review 即時狀態、已合併候選）留給即時查詢，減少平行 PR 在單一現況檔的衝突與一版滯後。 |
 | AG-039 | Review (P1) | 次要現況檔與證據防漏：`DELIVERY.md` 新增 4 項極簡受影響知識檔檢核清單；`backlog.md` 與 `DELIVERY.md` 要求標記 `Done` 須附程式碼檔案／符號或測試識別，以及已驗證 SHA／PR。 |
 | AG-040 | Review (P1) | Tier 2 審查標準收據：`DELIVERY.md` 定義 6 欄精簡收據（`Fallback Label`、`Reviewed HEAD`、`External Review Unavailability Evidence`、`Rounds & Scope`、`Findings & Disposition`、`Trust Boundary & Optional Hardening`），避免將 Tier 2 獨立乾淨上下文對抗式審查混淆為外部審查。 |

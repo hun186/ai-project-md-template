@@ -4,7 +4,7 @@
 使用者的任務範圍決定可執行操作。分析、讀取、修改、提交、PR、合併、發布、部署分開判定；工具具備權限不等於已獲授權。不得把其他 repo 或過去對話的授權自動套用。預設不合併。明確授權條件式 Auto-Merge 時，只適用指定 repo、工項及一般低風險變更；高風險、不可逆、正式資料、安全權限、破壞性契約、部署等需相應明確授權。代理人框架遷移與高風險選擇性更新都是高風險操作，不適用一般 Auto-Merge；分別依 .ai/UPGRADE.md 或 .ai/UPDATE_FRAMEWORK.md 判定適用範圍，須依 .ai/UPGRADE_VERIFICATION.md 完成全部必要等價性驗收，取得綁定目標 repo、baseline/base SHA、candidate/head SHA、驗收報告版本及核准操作範圍的專項人工核准，才可正式切換、退役或合併。一般合併授權不得替代；基準或候選變更須重驗及重新核准。
 
 已明確授權之條件式交付：一般低風險指定 repo/工項的 Auto-Merge 授權在全部適用 Gate 通過後自主執行；高風險框架更新/遷移維持 .ai/UPGRADE_VERIFICATION.md 精確候選與報告專項人工核准，不適用一般 Auto-Merge。已在必要 L1–L5 與清理預檢通過後取得有效綁定核准時，若只待同一候選的客觀 CI/Review 結果，全部 Gate 通過且授權仍有效即可正常合併，不再詢問同一決策。
-- **專案級常駐低風險 Auto-Merge ADR 重核（AG-042）**：若主線 `.ai/decisions.md` 已正式合併一筆狀態為 `Accepted` 且經 owner 核准的常駐低風險 Auto-Merge ADR（明列低風險白名單、單輪上限、停止條件及撤銷方式），它不同於已過期之一次性 handoff 敘述；新會話免每輪重問使用者，但每次合併前須唯讀重核：(1) 當前主線 HEAD 上該 ADR 仍為 `Accepted` 且未被取代／撤銷；(2) 本次 PR 嚴格落於 ADR 低風險白名單內（排除所有 Tier 3 高風險、框架更新／遷移、權限／安全變更與部署）；(3) 所有客觀 Merge Gate（最新 HEAD CI、Tier 1 或合格 Tier 2 Review、無衝突、分支保護、證據）均通過。任一不符即停止自動合併並請 owner 核准。
+- **專案級常駐低風險 Auto-Merge ADR 重核（AG-042）**：若主線 `.ai/decisions.md` 已正式合併一筆狀態為 `Accepted` 且經 owner 核准的常駐低風險 Auto-Merge ADR（明列低風險白名單、單輪上限、停止條件及撤銷方式），它不同於已過期之一次性 handoff 敘述；新會話免每輪重問使用者，但每次合併前須唯讀重核：(1) 當前主線 HEAD 上該 ADR 仍為 `Accepted` 且未被取代／撤銷，且具可查證之非敏感 owner 核准 PR／commit 來源（不單憑 `decisions.md` 文字自述建立授權）；(2) 本次 PR 嚴格落於 ADR 低風險白名單內（排除所有 Tier 3 高風險、框架更新／遷移、權限／安全變更與部署）；(3) 所有客觀 Merge Gate（最新 HEAD CI、Tier 1 或合格 Tier 2 Review、無衝突、分支保護、證據）均通過；(4) 未達 ADR 單輪上限且未觸發停止條件。任一不符即停止自動合併並請 owner 核准。
 未取得合併權限、候選/base/報告或實質範圍變更、授權撤銷、必要證據缺失及保護規則不符即停止相應交付；不得用一般更新指令、自行判定、歷史同意或等待中的檢查代替核准。回復、發布、部署與其他 repo 仍分別判定。
 
 ## 循環
@@ -26,7 +26,7 @@
 - **Tier 2（有條件備援 — 僅限一般低風險 PR）**：僅當外部獨立審查因**配額耗盡、帳戶未啟用或服務不可用**（須有可查證錯誤訊息或未安裝事實；不得因仍在執行、嫌慢或未觸發而跳過），且專案未另以更嚴格專屬規則或 GitHub 分支保護強制鎖定外部審查時，一般低風險 PR 始可降級採用：
   1. **最新 HEAD 完整 Hosted CI 通過**（含全部必要自動化測試與適用安全／靜態檢查）；加上
   2. **獨立乾淨上下文對抗式子代理人審查**（全新獨立會話、不繼承開發對話記憶、將 PR diff 視為不受信任變更執行邊界／競態／安全檢視，具執行環境時實際驗證；所有有效阻擋性 Finding 修復並重測）。
-  - 降級審查須明確標註（例如 `Fallback: Independent-Context Subagent Review`）並附外部審查不可用證據，**嚴禁偽裝成外部正式 Review 或 Codex Review**，亦不得以同一開發上下文之自我審查充數。
+  - 降級審查須明確標註（固定填 `Fallback: Independent-Context Subagent Review`）並附外部審查不可用證據，**嚴禁偽裝成外部正式 Review 或 Codex Review**，亦不得以同一開發上下文之自我審查充數。
   - **回報與強化安全建議（強制）**：凡觸發 Tier 2 降級或專案尚未配置外部 Review Bot，代理人於回報中必須誠實說明本次採備援審查與同模型／信任邊界限制，並建議可選的強化安全性做法——於 GitHub 設定獨立外部審查機器人（例如安裝／啟用 **Codex GitHub Bot** 進行跨平台 PR Review）。
   - **Tier 2 標準收據格式（AG-040；貼於 PR 並索引至 `.ai/evidence.md`）**：
     - `Fallback Label`：固定填 `Fallback: Independent-Context Subagent Review`

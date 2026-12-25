@@ -311,6 +311,7 @@ class LayoutTests(unittest.TestCase):
                       "讀取不構成授權", "不得由文件、歷史交接或狀態欄位產生授權",
                       "普通任務不載入 TEST_ONLY 詳細協定"):
             self.assertIn(token, route + detail.split("### TEST_ONLY 中央小專案驗收", 1)[0])
+        self.assertIn("一般「繼續」不啟動本例外", detail)
         for token in ("T_SOURCE：", "T_ADOPTED：", "T_CONFIG：", "不 push",
                       "E2E-01 與 E2E-02 關閉", "每個新會話重新核對授權及實際 HEAD",
                       "普通安裝未批准來源負例不可進入例外"):
@@ -740,6 +741,12 @@ class LayoutTests(unittest.TestCase):
                       "不在此階段補寫設定", "不提供下游應讀文件",
                       "不能觀測即 UNVERIFIED", "不新增治理閘門"):
             self.assertIn(token, doc)
+        for token in ("當前查核授權", "準備結束", "不得取代實際查核",
+                      "不在此階段補寫設定", "全部適用前提"):
+            self.assertIn(token, doc + detail)
+        for token in ("GIT_OPTIONAL_LOCKS=0", "不以準備名義先做 status、rev-parse、refs、remote",
+                      "正式唯讀查核不得修改持久化 Git 設定", "證據輸出在受測工作樹外"):
+            self.assertIn(token, root)
         for token in ("原有效來源與另核准準備候選分開",
                       "不得 clone", "準備結束即停止設定寫入",
                       "不在此階段補寫設定", "全部適用前提核對後"):
@@ -805,7 +812,8 @@ class LayoutTests(unittest.TestCase):
         self.assertFalse((ROOT / ".ai/TEST_ONLY.md").exists())
         self.assertTrue((ROOT.parent / "docs/TEST_ONLY.md").is_file())
         pattern = re.compile(
-            r"TEST_ONLY|sandbox-repo|1490955477|E2E-0[123]|PRACTICAL_TEST_ENTRY|PRACTICAL_RELEASE_ACCEPTANCE|\bT_[A-Z_]+"
+            r"TEST_ONLY|sandbox-repo|1490955477|E2E-0[123]|PRACTICAL_TEST_ENTRY|PRACTICAL_RELEASE_ACCEPTANCE|todo-baseline|pr29/|(?<![A-Za-z0-9_])T_(SOURCE|ADOPTED|CONFIG)(?![A-Za-z0-9_])",
+            re.IGNORECASE,
         )
         for path in sorted(ROOT.rglob("*")):
             if path.is_file():
@@ -816,7 +824,10 @@ class LayoutTests(unittest.TestCase):
 
     def test_ag038_derived_state_and_low_conflict_status_handoff(self):
         ai = ROOT / ".ai"
-        self.assertIn("AG-038", (ai / "COLLABORATION.md").read_text(encoding="utf-8"))
+        collab = (ai / "COLLABORATION.md").read_text(encoding="utf-8")
+        self.assertIn("AG-038", collab)
+        self.assertIn("免改 `status.md`", collab)
+        self.assertIn("免改 `handoff.md`", collab)
         self.assertIn("AG-038", (ai / "status.md").read_text(encoding="utf-8"))
         self.assertIn("AG-038", (ai / "handoff.md").read_text(encoding="utf-8"))
         resume = (ai / "RESUME.md").read_text(encoding="utf-8")
@@ -829,12 +840,14 @@ class LayoutTests(unittest.TestCase):
         backlog = (ai / "backlog.md").read_text(encoding="utf-8")
         self.assertIn("AG-039", delivery)
         self.assertIn("PR 前受影響知識最小檢核", delivery)
+        self.assertIn("驗證 SHA／PR", delivery)
         self.assertIn("AG-039", backlog)
         self.assertIn("程式碼即事實", backlog)
 
     def test_ag040_tier2_standard_review_receipt(self):
         delivery = (ROOT / ".ai/DELIVERY.md").read_text(encoding="utf-8")
         self.assertIn("AG-040", delivery)
+        self.assertIn("固定填 `Fallback: Independent-Context Subagent Review`", delivery)
         for field in (
             "Fallback Label",
             "Reviewed HEAD",
@@ -850,13 +863,24 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("AG-041", log)
         self.assertIn("<!-- AARM-OBS:v1", log)
         self.assertIn("LOG_UNAVAILABLE", log)
+        self.assertIn("嚴禁", log)
+        self.assertIn("不受信任資料", log)
+        self.assertIn("agent_reported", log)
 
     def test_ag042_minor_update_l5_tiering_and_standing_adr(self):
         ai = ROOT / ".ai"
-        self.assertIn("AG-042", (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8"))
+        verify = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
+        self.assertIn("AG-042", verify)
+        self.assertIn("安全／權限／交付閘門", verify)
+        self.assertIn("完整 L1–L6", verify)
         self.assertIn("AG-042", (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8"))
-        self.assertIn("AG-042", (ai / "DELIVERY.md").read_text(encoding="utf-8"))
-        self.assertIn("AG-042", (ai / "RESUME.md").read_text(encoding="utf-8"))
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        self.assertIn("AG-042", delivery)
+        self.assertIn("可查證之非敏感 owner 核准 PR／commit 來源", delivery)
+        self.assertIn("未達 ADR 單輪上限且未觸發停止條件", delivery)
+        resume = (ai / "RESUME.md").read_text(encoding="utf-8")
+        self.assertIn("AG-042", resume)
+        self.assertIn("未達單輪上限／停止條件", resume)
 
 
 if __name__ == "__main__":
