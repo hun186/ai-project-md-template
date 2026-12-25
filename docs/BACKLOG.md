@@ -264,3 +264,21 @@ Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫�
 - 自動保存兩份 RPC 與兩份 broker JSONL，獨立於產生程式重新讀回 **4/4** SHA-256，對照請求鏈、會話 ID、目錄與 broker 事件，並驗證既有證據目錄拒絕重用。啟動失敗時保存部分證據並停止的分支有回歸測試。此次成對診斷 **0.857 秒**，使用者中途介入 **0 次**；僅量測本地診斷，無適合的模型交付成本或時效對照。原報告 SHA-256 `c7668a5ff1f6044cd83ad1ba089128ed2d09a17cc1ec467a840d6260adf322f5`；原始檔留於私有工作區。 [執行入口](RUNTIME_ACCEPTANCE.md#ag-036-native-dispatch-and-evidence-feasibility)
 - 在既有矩陣與 evidence 索引補足可選的逐案／逐側關聯，連回原始取證、資源台帳與獨立裁定。缺件、提前停止及未認列分開。成對診斷無模型 turn、無額外費用、無受測驗收次數；沒有使用 AG-035 的工作線、附件或剩餘額度。
 - 受管理 App Server 遇唯讀狀態儲存阻擋；改用隔離狀態目錄後仍遇唯讀檔案系統錯誤，未能核對內含模型用量。本輪保留模型驅動派遣、完整模型操作取證、適用平台行為及精確 HEAD 獨立審查為待驗。可用時依既有核准界線做定向實機驗收；先用相同口徑觀測人工介入、可交付成果與品質，再判斷後續效益。
+
+## v1.2.0 實戰回饋精進（AG-037–AG-042，2026-12-25）
+
+來源：使用者轉交之 Project-DME（Python API + Playwright Browser E2E，雲端短生命週期容器）`v1.0.0 → v1.1.6` 唯讀運作自檢回饋（2026-12-18T11:38Z 至 2026-12-25T11:38Z，5 個合併 PR + 1 個關閉 Draft PR；延伸對照自 2026-12-13 共 18 個合併 PR）。使用者明確授權實作、驗證並發布正式版。未實測之 Token、工時與財務成本維持 `UNKNOWN`，不推算節省比例。
+
+先前基準：v1.1.6 (`43c804e65a2fbb14c54c90cd3414081c62d6a137`，`template` tree `1a4b7987624d3571220b997fbee9c722e6c742e4`) 已發布並關閉 Issue #48；`hun186/sandbox-repo` 與歷史開放 PR 維持未動。
+
+| ID | 狀態 | 驗收與變更範圍 |
+|---|---|---|
+| AG-037 | Review (P0) | 下游模板解耦與減重：將中央專用 `template/.ai/TEST_ONLY.md` 移至 `docs/TEST_ONLY.md`（中央規則完整保全並更新 `docs/PRACTICAL_TEST_ENTRY.md`）；清除 `template/` 內全部 `TEST_ONLY`、`sandbox-repo`、`1490955477`、`E2E-0x`、`T_*`、`PRACTICAL_TEST_ENTRY`、`PRACTICAL_RELEASE_ACCEPTANCE` 殘留；精簡 `template/AGENTS.md`（5,845 B → 1,954 B，-66.6%）與 `template/.ai/CORE.md`（24,898 B → 11,215 B，-55.0%），根目錄 4 入口合計 8,107 B → 4,216 B（-48.0%），`.ai/` 合計 199,512 B（37 檔）→ 173,324 B（36 檔，-13.1%），`template/` 總體積 207,619 B（41 檔）→ 177,540 B（40 檔，-14.5%）。 |
+| AG-038 | Review (P0) | 派生狀態不落盤與抗衝突：`COLLABORATION.md`、`status.md`、`handoff.md`、`RESUME.md` 改為將可由 Git/PR API 即時推導的暫態欄位（PR 編號、HEAD/CI/Review 即時狀態、已合併候選）留給即時查詢，減少平行 PR 在單一現況檔的衝突與一版滯後。 |
+| AG-039 | Review (P1) | 次要現況檔與證據防漏：`DELIVERY.md` 新增 4 項極簡受影響知識檔檢核清單；`backlog.md` 與 `DELIVERY.md` 要求標記 `Done` 須附程式碼檔案／符號或測試識別，以及已驗證 SHA／PR。 |
+| AG-040 | Review (P1) | Tier 2 審查標準收據：`DELIVERY.md` 定義 6 欄精簡收據（`Fallback Label`、`Reviewed HEAD`、`External Review Unavailability Evidence`、`Rounds & Scope`、`Findings & Disposition`、`Trust Boundary & Optional Hardening`），避免將 Tier 2 獨立乾淨上下文對抗式審查混淆為外部審查。 |
+| AG-041 | Review (P1) | 雲端無狀態容器觀測：`FRAMEWORK_LOG.md` 新增選用 PR HTML 註解摘要區塊（`<!-- AARM-OBS:v1 ... -->`，僅非敏感欄位）及本地 `.ai/logs/framework/` 為 `LOG_UNAVAILABLE` 時之唯讀掃描退路。 |
+| AG-042 | Review (P2) | 小版升級驗證分級與常駐授權重核：`UPGRADE_VERIFICATION.md` / `UPDATE_FRAMEWORK.md` 釐清低風險文案／選用區塊之 L5 豁免邊界（入口、`CORE.md`、安全／記憶／退場仍保留完整 L1–L6）；`DELIVERY.md` / `RESUME.md` 釐清專案級常駐低風險 Auto-Merge ADR 於每輪新會話之有效重核方式。 |
+
+升級風險提示：下游自 `v1.1.6 → v1.2.0` 屬**高風險選擇性更新**（修改 `AGENTS.md` / `CORE.md` 啟動語意並退場下游 `.ai/TEST_ONLY.md`），仍須遵守完整審查／清理閘門與人工核准，不可誤用 `AG-042` 之低風險豁免。
+

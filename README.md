@@ -4,7 +4,7 @@ AARM（Adaptive AI Resource Management，自適應 AI 資源管理）是本 repo
 
 跨平台 AI 代理人輔助框架：讓 AI 理解專案、接續開發、管理資源、遵循驗收與保存成果，並讓使用者檢查這些機制是否真的有發揮作用。Markdown-first，無須額外安裝程式。
 
-> **專案首頁 ≠ 正式安裝版本。** 首頁跟隨預設分支 main，可能包含尚未發布的改良；正式安裝以 [最新正式 Release](https://github.com/hun186/ai-project-md-template/releases/latest) 的已核准版本及固定 commit 為準，不直接安裝 main。v1.1.0 版本通道及回退規則在正式生效前仍屬候選；各平台實機驗收仍有未驗證範圍。
+> **專案首頁 ≠ 正式安裝版本。** 首頁跟隨預設分支 main，可能包含尚未發布的改良；正式安裝以 [最新正式 Release](https://github.com/hun186/ai-project-md-template/releases/latest) 的已核准版本及固定 commit 為準，不直接安裝 main。已發布版本與通道規則以 GitHub Releases 為準；各平台實機驗收仍有未驗證範圍。
 
 ## 為什麼需要 AARM？
 
@@ -110,8 +110,10 @@ AARM 不直接提升模型智力，不保證零遺忘或跨平台行為完全一
 
 合併 PR 只更新 main；發布正式 Release 是獨立操作。只有新正式版本核准並發布後，才成為一般新安裝的預設來源；既有專案不自動升版。
 
-### 版本選擇（v1.1.0 候選，尚未生效）
-普通安裝預設 Stable 正式 Release；明確指定已核准舊版、Preview prerelease 或 Development 固定測試來源才進入對應路由。已安裝者指定不同版本是選擇性切換；回退框架不回退產品與知識。普通更新維持已採用通道，繼續不追版。預覽／測試須核對獨立生效的來源政策、精確 pin、試用範圍及原 Gate；本候選尚未核准任何 Preview/Development 來源。詳見 [版本來源與通道](template/.ai/UPDATE_FRAMEWORK.md)；舊版使用者可在明確維護意圖下唯讀查核已生效中央政策。
+### 版本選擇
+普通安裝預設 Stable 正式 Release；明確指定已核准舊版、Preview prerelease 或 Development 固定測試來源才進入對應路由。已安裝者指定不同版本是選擇性切換；回退框架不回退產品與知識。普通更新維持已採用通道，繼續不追版。預覽／測試須核對獨立生效的來源政策、精確 pin、試用範圍及原 Gate。詳見 [版本來源與通道](template/.ai/UPDATE_FRAMEWORK.md)；舊版使用者可在明確維護意圖下唯讀查核已生效中央政策。
+
+> **v1.2.0 精簡與雲端多 PR 改善：** 中央專用 `TEST_ONLY.md` 已移出下游模板至 [`docs/TEST_ONLY.md`](docs/TEST_ONLY.md)，並精簡 `AGENTS.md` / `CORE.md`；新增抗衝突的派生狀態不落盤規範（AG-038）、PR 受影響知識檢核與 `Done` 證據要求（AG-039）、Tier 2 審查標準 6 欄收據（AG-040）、無狀態雲端容器選用 `AARM-OBS:v1` PR 摘要區塊（AG-041），以及小版升級 L5 分級與常駐低風險 Auto-Merge ADR 重核（AG-042）。由 `v1.1.6 → v1.2.0` 升級屬高風險選擇性更新，須依審查／清理閘門與人工核准執行。
 
 ### 一句話安裝流程
 

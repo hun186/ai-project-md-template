@@ -46,7 +46,7 @@
 
 - 任務開始時只有在使用者要求規劃、排程或處理 backlog 時才全面閱讀。
 - Done／Dropped 項目保留近期摘要；累積超過約 20 筆時移到 `.ai/archive/backlog-YYYY.md`。
-- 狀態變更要保留完成驗證或 dropped 原因，避免項目無聲消失。
+- 狀態變更要保留完成驗證或 dropped 原因，避免項目無聲消失；改標 `Done` 須附實際檔案路徑／程式碼符號或測試識別與驗證 SHA／PR（程式碼即事實，AG-039）。
 
 ## Cross-agent claim fields
 For each active item record owner/session identifier (non-sensitive), repository, base SHA, branch, PR link, last checked UTC, acceptance and evidence reference. Claim is advisory, not atomic; coordinate overlapping work using .ai/COLLABORATION.md. Recheck remote state before assigning or updating; keep stable IDs and reconcile conflicting changes. Done requires actual acceptance evidence.

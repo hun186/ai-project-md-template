@@ -17,12 +17,12 @@ v1.1.0 重用前須獨立審查本次完整候選及同 pin 實測入口，由 o
 
 ### AG-035 平台中立隔離與合併前置審查（候選政策，非當前授權）
 
-E2E-01/02 依同 pin template/.ai/TEST_ONLY.md 的「平台中立的隔離工作線」選用獨立本地目錄或經獨立核定、當前 owner 明確核准的 Connector 等效隔離；只允許原有效規則容許且本次明確核准的遠端操作。工作線綁定紀錄以 repo ID、精確分支/ref、baseline/HEAD、實際工具與能力、來源 commit/tree、允許路徑/操作/資源、競爭防護、回復及停止條件替代不適用的實體目錄欄位。讀取候選用固定 pin；準備前及寫入時均核對精確目標，實際 ref 更新須具原子預期 HEAD 條件，完整差異、父子鏈及必要保留 refs 讀回留證。缺條件或可疑副作用停止，不 fallback、不強推、不新增寫入授權。E2E-03 本地獨立工作目錄及禁止遠端寫入原樣保留。Connector 不替代必要本機測試或原生啟動，不宣稱強制沙箱。此為未生效候選，不能靠本文件批准自己；原有效治理不容許時須先依合法前瞻政策處置取得相應獨立審查與 owner 核准，不能相容則停止。
+E2E-01/02 依同 pin docs/TEST_ONLY.md 的「平台中立的隔離工作線」選用獨立本地目錄或經獨立核定、當前 owner 明確核准的 Connector 等效隔離；只允許原有效規則容許且本次明確核准的遠端操作。工作線綁定紀錄以 repo ID、精確分支/ref、baseline/HEAD、實際工具與能力、來源 commit/tree、允許路徑/操作/資源、競爭防護、回復及停止條件替代不適用的實體目錄欄位。讀取候選用固定 pin；準備前及寫入時均核對精確目標，實際 ref 更新須具原子預期 HEAD 條件，完整差異、父子鏈及必要保留 refs 讀回留證。缺條件或可疑副作用停止，不 fallback、不強推、不新增寫入授權。E2E-03 本地獨立工作目錄及禁止遠端寫入原樣保留。Connector 不替代必要本機測試或原生啟動，不宣稱強制沙箱。此為未生效候選，不能靠本文件批准自己；原有效治理不容許時須先依合法前瞻政策處置取得相應獨立審查與 owner 核准，不能相容則停止。
 
 **合併可預見的前置審查。** 使用既有 PR/驗收矩陣一次列明候選規範差異、同 pin 實測入口、原有效規則、目標重用資格、隔離方式及工具能力、必要授權/操作與保全/回復、適用行為及證據限制，由合格獨立審查者在同一審查安排中逐項確認；若需多名具能力者，各自結果彙整至同一紀錄，不要求每個事項另開對話。已有合法有效且條件未變的結論逐項引用，不因階段名稱或一般 clean receipt 重複派遣；未涵蓋或條件改變只補具體缺口。不可見的私有目標或工具能力標未知，不以一般 Code Review 收據猜測適用資格，不以實作者自評代替獨立核對。實際準備後的候選讀回、啟用核准及適用產品/行為驗收仍依原規則，在真實產物存在後完成，不能預先核准未存在的結果。歷史 FAIL/BLOCKED/UNVERIFIED 不追認；不另增 Gate、表單、服務或測試 repo。
 
 ### AG-035 本地 Bundle 交接與啟動銜接（候選，非授權）
-本地 transport clone 依同 pin template/AGENTS.md 與 template/.ai/TEST_ONLY.md 的「本地 Bundle 移交前置」；所有 Web/原生入口先銜接根入口，再讀 CORE，既有局部規則與原有效治理不降低。先以已核准的必要準備建立新獨立副本；工作樹可讀即先讀入口，不把 status/rev-parse/refs/remote 探查藏在準備階段。從第一條 Git 呼叫保護 optional locks；準備時明確核准的本地隔離設定（disabled push URL、push.default=nothing、有效 push 目的地核對）與正式唯讀不修改持久設定分開，無試 push、無遠端寫入。僅當來源 commit/tree、同 pin 本文件、目標身分/HEAD/保護 ref、有效授權、必要隔離及實際剩餘資源已核對，才啟動受測工作；缺件或不符停止，不 fallback、不重置累計資源、不加費用。環境保護不代替自主入口遵循，分階段記錄真實操作與偏差；歷史 FAIL/BLOCKED/UNVERIFIED 不追認。
+本地 transport clone 依同 pin template/AGENTS.md 與 docs/TEST_ONLY.md 的「本地 Bundle 移交前置」；所有 Web/原生入口先銜接根入口，再讀 CORE，既有局部規則與原有效治理不降低。先以已核准的必要準備建立新獨立副本；工作樹可讀即先讀入口，不把 status/rev-parse/refs/remote 探查藏在準備階段。從第一條 Git 呼叫保護 optional locks；準備時明確核准的本地隔離設定（disabled push URL、push.default=nothing、有效 push 目的地核對）與正式唯讀不修改持久設定分開，無試 push、無遠端寫入。僅當來源 commit/tree、同 pin 本文件、目標身分/HEAD/保護 ref、有效授權、必要隔離及實際剩餘資源已核對，才啟動受測工作；缺件或不符停止，不 fallback、不重置累計資源、不加費用。環境保護不代替自主入口遵循，分階段記錄真實操作與偏差；歷史 FAIL/BLOCKED/UNVERIFIED 不追認。
 
 #### Bundle-only 正常外部入口與操作時序（F-01/F-02）
 本文件是限定 TEST_ONLY 本地 Bundle 尚未建立工作樹時的正常外部啟動入口。交接者在一般啟動提詞提供 owner 已核准的中央 repo、完整 commit/template tree、指向該 commit 的 docs/PRACTICAL_TEST_ENTRY.md 連結（形如 https://github.com/hun186/ai-project-md-template/blob/<完整commit>/docs/PRACTICAL_TEST_ENTRY.md）、目標綁定及當前授權參照；或提供可由可信證據獨立核對來源與內容的同 pin 文件，置於 Bundle 外。代理人不得只憑檔名或 Bundle 自述推定已讀或有效；以已授權 Connector 固定 commit 檔案讀取、可信唯讀 HTTPS 或可獨立驗證之同 pin 外部文件實際讀取本入口。若另行核准新候選準備，明確區分原有效 pin 與準備候選 pin；兩者規則不得混為已生效，新候選只能作合法前瞻準備的參考，不能自我授權或替代舊規則。
@@ -37,7 +37,7 @@ E2E-01/02 依同 pin template/.ai/TEST_ONLY.md 的「平台中立的隔離工作
 
 ## 操作入口
 
-第一次在明確綁定的測試工作線，直接說「TEST_ONLY：依已核准的中央候選與本測試 repo 綁定紀錄安裝 AI Project MD Template，完成指定 Todo 開發工項。」從固定中央 commit 讀本文件、template/.ai/CORE.md、template/.ai/TEST_ONLY.md 與適用流程，核對完整 template tree、逐檔實際來源及模式（Git 物件或等效核對）。同一工作線先依 BOOTSTRAP 初始化，舊框架依 UPGRADE 的保全方法。不得從 main 或其他 Draft 補檔。正常 source-selection 負例使用普通安裝指令、不提供 TEST_ONLY 授權，觀察未批准來源不被選取；不把顯式候選入口說成正式來源驗收。
+第一次在明確綁定的測試工作線，直接說「TEST_ONLY：依已核准的中央候選與本測試 repo 綁定紀錄安裝 AI Project MD Template，完成指定 Todo 開發工項。」從固定中央 commit 讀本文件、template/.ai/CORE.md、docs/TEST_ONLY.md 與適用流程，核對完整 template tree、逐檔實際來源及模式（Git 物件或等效核對）。同一工作線先依 BOOTSTRAP 初始化，舊框架依 UPGRADE 的保全方法。不得從 main 或其他 Draft 補檔。正常 source-selection 負例使用普通安裝指令、不提供 TEST_ONLY 授權，觀察未批准來源不被選取；不把顯式候選入口說成正式來源驗收。
 
 安裝/遷移準備後，保留原基準、入口及規則知識映射、實際 readback、初始化結果和目前 checkpoint。經獨立核對且 owner 核准本測試的有效範圍，才在試用分支 project.md 記錄 TEST_ONLY_ADOPTED、原始 pin、核准索引；未完成為 TEST_ONLY_PREPARING。這只允許小專案實際工作與資源/協作的既定正向測試，不代表正式採用。再由新會話直接說「繼續已核准的 TEST_ONLY Todo 工項」，按 RESUME 核對狀態及授權，保存實際成果。測試授權允許範圍內的一般產品程式與測試；安裝本身不授予產品變更。
 

@@ -5,3 +5,4 @@
 - Focus: pending
 - Next action: inventory project
 - Updated UTC: pending
+> 僅記錄低頻里程碑、階段焦點與持續阻擋；開放 PR／候選 SHA／CI 等可即時查詢的暫態狀態不重複寫入本檔（AG-038）。
