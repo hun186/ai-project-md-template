@@ -37,15 +37,15 @@
 首次可說「請依 hun186/ai-project-md-template 安裝現有 XXXX 專案的通用 AI 代理人框架。」僅已知舊框架的保全式遷移才涉及清理；適用 Codex、Claude、Gemini、第三方跨平台或自製舊框架；通用能力或同名目錄不代表已安裝本框架：先遷移有效知識、記憶、規則、工作紀錄與歷史，再切換各平台入口，在隔離候選依 UPGRADE.md 清理閘門逐檔移除已被取代且無有效引用的舊框架 Markdown，正式分支保留原狀；保留 Git 歷史及仍有效的原生入口。不需要另下清理提詞。代理人依 .ai/UPGRADE_VERIFICATION.md 自動產生專案專屬案例、測試舊基準及新候選、修正、重測並提交驗收報告；資訊保全、規則語意、載入等價、行為回歸及乾淨會話實機驗收皆為必要閘門。只有必要項全數通過，且使用者核准指定候選 SHA，才正式切換及退役。無實機測試能力時保留舊版並回報未驗證，不能由使用者核准跳過必要驗收。用途不明、混合用途或未驗證文件必須保留並回報，禁止整個平台目錄盲刪。安裝及相容升級指令均不授權產品程式、平台功能設定、未授權資料刪除或 PR 合併。
 ## 選擇性更新框架
 已採用通用框架後不必追隨模板每次更新。只有使用者明確提出適用的框架維護執行意圖才依 .ai/UPDATE_FRAMEWORK.md 比較來源正式版本及專案實際規範，選擇性整合有價值的變更；保留專屬知識與更成熟的指南，不重做首次遷移。風險較高的變更仍需等價性驗收及人工核准。只查詢時一律唯讀；沒有適用更新不寫入。既有專案須正式採用本路由才有此行為，舊版不自動獲得新規範。外部接續提詞不隨框架更新。
-## 版本通道、指定版本及回退（v1.1.0 候選，未生效）
-普通安裝：最新核准 Stable Release；指定版本：核對該正式 Release；嘗鮮版：明確核准 Preview prerelease；測試版：指定完整 SHA/tree 及雙方適用核准。更新維持已查證通道，切換正式版或回到上一版須明確意圖及適用驗收。Development 不自動追分支。已採用專案不重裝，不回退產品與知識；部分採用記錄實際逐檔來源。Preview/Development 為獨立可回復試用，不改正式分支或借 TEST_ONLY。使用舊版本的代理人可在明確維護意圖下查中央已生效政策；缺有效政策不寫入。詳見 template/.ai/UPDATE_FRAMEWORK.md。此候選未發布、未核准任何試用來源，不變更 v1.0.0 的有效行為。
+## 版本通道、指定版本及回退
+普通安裝：最新核准 Stable Release；指定版本：核對該正式 Release；嘗鮮版：明確核准 Preview prerelease；測試版：指定完整 SHA/tree 及雙方適用核准。更新維持已查證通道，切換正式版或回到上一版須明確意圖及適用驗收。Development 不自動追分支。已採用專案不重裝，不回退產品與知識；部分採用記錄實際逐檔來源。Preview/Development 為獨立可回復試用，不改正式分支，亦不借用中央維護專用 `docs/TEST_ONLY.md`（不隨下游模板分發）。使用舊版本的代理人可在明確維護意圖下查中央已生效政策；缺有效政策不寫入。詳見 [UPDATE_FRAMEWORK.md](../template/.ai/UPDATE_FRAMEWORK.md)。
 ## 平台入口
 Codex: AGENTS.md；Claude Code: CLAUDE.md；Gemini CLI: GEMINI.md；Copilot: .github/copilot-instructions.md；ChatGPT、Claude、Gemini 網頁版與其他代理人：.ai/platforms/ 下各入口。所有入口指向 .ai/CORE.md。
 ## 共用操作規範
 初始化：.ai/BOOTSTRAP.md；遷移：.ai/UPGRADE.md；升級驗收：.ai/UPGRADE_VERIFICATION.md；選擇性更新：.ai/UPDATE_FRAMEWORK.md；接續：.ai/RESUME.md；自主開發及 Merge Gate：.ai/DELIVERY.md；提詞：.ai/PROMPTS.md。所有平台共用同一套規範。
 
 ## 選用自適應資源與協作
-正式採用含資源規範的版本後，才可依 .ai/RESOURCE_MANAGEMENT.md 管理使用者自述資源、驗證能力與授權、專案獨立限制及可攜設定；依 .ai/ADAPTIVE_COLLABORATION.md 選擇單 Agent 或必要協作。沒有資源設定仍可單 Agent 工作；不需要固定 AI 廠商組合、外部 API、排程或額外付費。有限輪詢、跨廠商任務交換等須逐環境確認；不宣稱所有平台支援自動喚醒。候選整合版本尚待既有 release gate 及實機驗收，不是正式採用來源。
+正式採用含資源規範的版本後，才可依 .ai/RESOURCE_MANAGEMENT.md 管理使用者自述資源、驗證能力與授權、專案獨立限制及可攜設定；依 .ai/ADAPTIVE_COLLABORATION.md 選擇單 Agent 或必要協作。沒有資源設定仍可單 Agent 工作；不需要固定 AI 廠商組合、外部 API、排程或額外付費。有限輪詢、跨廠商任務交換等須逐環境確認；不宣稱所有平台支援自動喚醒。
 ## 維護
 僅 template/ 是下游範本，docs/、tests/、根 CI 為本框架開發維護所用，不導入下游。維護者可選用 Python 標準函式庫執行靜態驗證：python -m unittest discover -s tests -v。
 參閱 [來源對照](MIGRATION.md)、[架構](ARCHITECTURE.md)、[升級說明](UPGRADE.md)、[Backlog](BACKLOG.md)、[驗收矩陣](ACCEPTANCE.md)。不自行推定授權。
@@ -58,5 +58,15 @@ AARM（Adaptive AI Resource Management）識別整體框架，ARPM 保持資源�
 目標專案已採用具備自檢規範的版本時，只需在該專案對話中要求分析 AARM 作動或實際幫助，按 [專案自主自檢與效益分析](../template/.ai/FRAMEWORK_LOG.md#專案自主自檢與效益分析) 執行。預設最近 7 天 UTC，亦可指定期間；按當時有效版本查核實際事件與 Git/產品證據，區分自述、觀測與獨立驗證。原始 Log 預設不進 Git；新的 Cloud checkout 未必有舊本地 Log，缺口須明示。分析不寫入、不清檔、不更新。只有另行核准才保存安全摘要。使用者可將非敏感問題回報提詞帶到中央 repo，由中央按 [實用驗收與改善](AARM_FIELD_ACCEPTANCE.md) 做診斷；修正中央與更新目標各需當前授權。不必掛載兩個 repo，不需要新服務。
 
 
-### 更新時由誰決策（v1.1.2 候選）
-使用者決定是否更新、實際需求及必要授權；代理人自主判斷適用差異、測試、證據重用與修正。明確向前更新不需重複確認；有有效交付授權且 Gate 全通過即接續完成。高風險仍需綁定精確候選與報告的專項核准，必要範圍實質變更另循有效治理；不自行放寬。平時只回報結果及必要阻擋，詳情留在既有 PR/證據。此政策須正式發布並依目標有效治理合法採用才生效。
+### 更新時由誰決策
+使用者決定是否更新、實際需求及必要授權；代理人自主判斷適用差異、測試、證據重用與修正。明確向前更新不需重複確認；有有效交付授權且 Gate 全通過即接續完成。高風險仍需綁定精確候選與報告的專項核准，必要範圍實質變更另循有效治理；不自行放寬。平時只回報結果及必要阻擋，詳情留在既有 PR/證據。
+
+## v1.2.0 精簡與雲端多 PR 實務（AG-037–AG-042）
+- **下游模板解耦與減重（AG-037）**：中央專用 `TEST_ONLY.md` 已移至 [`docs/TEST_ONLY.md`](TEST_ONLY.md)，不再安裝至下游 `template/`；同時精簡 `AGENTS.md`（1,984 B）與 `CORE.md`（11,215 B）。
+- **派生狀態不落盤（AG-038）**：開放 PR、分支 HEAD、CI 與審核狀態改由 Git/平台 API 即時查詢；一般可獨立合併的單 PR 交付免改 `status.md`／`handoff.md`，減少平行 PR 衝突。
+- **PR 受影響知識檢核與 `Done` 證據（AG-039）**：`DELIVERY.md` 提供 4 項受影響知識最小檢核；`backlog.md` 改標 `Done` 須附程式碼檔案／符號或測試識別及驗證 SHA／PR。
+- **Tier 2 標準 6 欄收據（AG-040）**：僅限一般低風險 PR 且外部審查證實不可用時使用，固定標註 `Fallback: Independent-Context Subagent Review`，不得偽裝為外部 Tier 1 審查。
+- **雲端無狀態容器觀測（AG-041）**：當本地 `.ai/logs/framework/` 為 `LOG_UNAVAILABLE` 時，可選用於已合併 PR 內文附上非敏感 `<!-- AARM-OBS:v1 ... -->` 註解摘要（不含自由文字、預設 `agent_reported`）作為跨會話唯讀輔助數據。
+- **小版 L5 分級與常駐 ADR 重核（AG-042）**：純文案／選用區塊等低風險小版更新免另建臨時測試 repo；改動入口、`CORE.md`、安全／權限／交付閘門、記憶或退場仍保留完整 L1–L6。主線 `Accepted` 常駐低風險 Auto-Merge ADR 每次合併前須重核非敏感核准 PR／commit 來源、白名單、客觀 Gate 與單輪上限／停止條件。
+- **升級風險提示**：下游自 `v1.1.6 → v1.2.0` 屬**高風險選擇性更新**（異動 `AGENTS.md`／`CORE.md` 啟動語意並退場下游 `.ai/TEST_ONLY.md`），須遵守完整審查／清理閘門與人工核准，不可誤用 `AG-042` 低風險豁免。
+
