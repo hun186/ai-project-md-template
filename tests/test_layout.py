@@ -882,6 +882,36 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("AG-042", resume)
         self.assertIn("未達單輪上限／停止條件", resume)
 
+    def test_central_docs_v120_alignment_and_internal_links(self):
+        import re
+        repo = ROOT.parent
+        link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)")
+        md_files = [repo / "README.md"] + sorted((repo / "docs").rglob("*.md")) + sorted(ROOT.rglob("*.md"))
+        broken = []
+        for path in md_files:
+            body = path.read_text(encoding="utf-8")
+            for match in link_re.finditer(body):
+                target = match.group(1).strip()
+                if not target or target.startswith(("http://", "https://", "mailto:")):
+                    continue
+                if not (path.parent / target).resolve().exists():
+                    broken.append((str(path.relative_to(repo)), target))
+        self.assertEqual(broken, [], f"Broken internal Markdown links: {broken}")
+
+        usage = (repo / "docs/FRAMEWORK_USAGE.md").read_text(encoding="utf-8")
+        self.assertNotIn("v1.1.0 候選，未生效", usage)
+        self.assertNotIn("v1.1.2 候選", usage)
+        for token in ("AG-037", "AG-038", "AG-039", "AG-040", "AG-041", "AG-042", "docs/TEST_ONLY.md", "AARM-OBS:v1"):
+            self.assertIn(token, usage, token)
+
+        arch = (repo / "docs/ARCHITECTURE.md").read_text(encoding="utf-8")
+        self.assertIn("ADR-0005", arch)
+        self.assertIn("docs/TEST_ONLY.md", arch)
+
+        backlog = (repo / "docs/BACKLOG.md").read_text(encoding="utf-8")
+        self.assertIn("b1eec8531b00a504f2d7d37db7130f6f146f49b6", backlog)
+        self.assertIn("PR #49", backlog)
+
 
 if __name__ == "__main__":
     unittest.main()
