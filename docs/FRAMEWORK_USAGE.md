@@ -66,7 +66,8 @@ AARM（Adaptive AI Resource Management）識別整體框架，ARPM 保持資源�
 - **派生狀態不落盤（AG-038）**：開放 PR、分支 HEAD、CI 與審核狀態改由 Git/平台 API 即時查詢；一般可獨立合併的單 PR 交付免改 `status.md`／`handoff.md`，減少平行 PR 衝突。
 - **PR 受影響知識檢核與 `Done` 證據（AG-039）**：`DELIVERY.md` 提供 4 項受影響知識最小檢核；`backlog.md` 改標 `Done` 須附程式碼檔案／符號或測試識別及驗證 SHA／PR。
 - **Tier 2 標準 6 欄收據（AG-040）**：僅限一般低風險 PR 且外部審查證實不可用時使用，固定標註 `Fallback: Independent-Context Subagent Review`，不得偽裝為外部 Tier 1 審查。
-- **雲端無狀態容器觀測（AG-041）**：當本地 `.ai/logs/framework/` 為 `LOG_UNAVAILABLE` 時，可選用於已合併 PR 內文附上非敏感 `<!-- AARM-OBS:v1 ... -->` 註解摘要（不含自由文字、預設 `agent_reported`）作為跨會話唯讀輔助數據。
+- **雲端無狀態容器觀測（AG-041）**：本地 `.ai/logs/framework/` 為 `LOG_UNAVAILABLE` 時，仍可唯讀利用已合併 PR 內文的非敏感 `<!-- AARM-OBS:v1 ... -->` 註解摘要（不含自由文字、預設 `agent_reported`）作為跨會話輔助數據。
+- **選用觀測與隱私授權（AG-043 候選）**：初始化、遷移或首次適用更新時依 [淺白告知及詳細說明](../template/.ai/OBSERVABILITY_NOTICE.md) 提供本地紀錄與 PR 摘要獨立選項；未同意不啟用，已選擇且授權可核對者不重問。生效後僅隨正常已授權的未合併 PR 內文寫入附帶一份摘要，不追加專用交付，公開 PR 不具隱私保護。可隨時說「檢查／啟用／停用 AARM 紀錄」；讀取、保存、分享與清理分開判授權。不阻礙原開發流程。正式適用以發布版本為準。
 - **小版 L5 分級與常駐 ADR 重核（AG-042）**：純文案／選用區塊等低風險小版更新免另建臨時測試 repo；改動入口、`CORE.md`、安全／權限／交付閘門、記憶或退場仍保留完整 L1–L6。主線 `Accepted` 常駐低風險 Auto-Merge ADR 每次合併前須重核非敏感核准 PR／commit 來源、白名單、客觀 Gate 與單輪上限／停止條件。
 - **升級風險提示**：下游自 `v1.1.6 → v1.2.0` 屬**高風險選擇性更新**（異動 `AGENTS.md`／`CORE.md` 啟動語意並退場下游 `.ai/TEST_ONLY.md`），須遵守完整審查／清理閘門與人工核准，不可誤用 `AG-042` 低風險豁免。
 
