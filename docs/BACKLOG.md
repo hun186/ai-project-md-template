@@ -303,3 +303,9 @@ Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫�
 - **審查與測試紀錄**：`6cfeaf3` 已有 Hosted CI [#52512412257](https://github.com/hun186/ai-project-md-template/actions/runs/52512412257)（3/3 `SUCCESS`）與 Codex Code Review [`#8188067814`](https://github.com/hun186/ai-project-md-template/pull/51#issuecomment-8188067814)（`has_any_findings: false`）；最終修正 HEAD 依 owner 確認「Codex review 現在沒額度」採 **Tier 2 獨立乾淨上下文對抗式審查（Round 2）** 與精確 HEAD Hosted CI（`security_review: null`，誠實標為未執行）。完整驗證收據見 [PR #51](https://github.com/hun186/ai-project-md-template/pull/51)。
 - **信任邊界**：`OBS-01`–`07` 與增量 `OBS-05`/`OBS-06` 係於本地隔離拋棄式 `no-push` fixture＋同模型獨立乾淨上下文 subagent 驗證，並非外部跨廠商執行器或 `hun186/sandbox-repo` 遠端實測（`sandbox-repo` 維持未動）。
 - **升級風險提示**：維持 `AARM-LOG-1` 與 `AARM-OBS:v1` 相容而不改寫歷史；下游自 `v1.2.0 → v1.2.1` 涉及 `CORE.md`、同意授權與外部副作用邊界，**不適用 `AG-042` 低風險 L5 豁免**，須依標準審查與人工核准執行。
+
+## AG-044 全平台使用者互動
+
+| ID | 狀態 | 驗收與變更範圍 |
+|---|---|---|
+| AG-044 | 開發候選 | [Issue #52](https://github.com/hun186/ai-project-md-template/issues/52)。沿用共用交付及選用診斷告知，改善進度、核准、設定保存與失敗回報。各平台可用互動選項或純文字。保存、停用、清理與分享均依原授權及 AG-042、AG-043 與現行交付規範辦理。依候選 PR 記錄靜態查核、乾淨會話實測與獨立審查，未驗證平台不列通過。 |

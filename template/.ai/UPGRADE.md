@@ -15,7 +15,7 @@
 4. Claude、Gemini 或其他平台專用文件同樣逐檔辨識實際用途，將有效通用規則、知識、記憶、工作紀錄整合至 .ai 對應文件；保留仍有作用的原生入口、局部指令及平台功能設定，將入口指向共用核心。不得依平台目錄名稱推定整個目錄可移除。若已有多套記憶，選定單一權威來源，逐項查證矛盾；切換前不得雙寫或假定舊路徑已停用。在隔離候選先保留舊文件並更新有效路由，再按清理閘門建立僅新版生效的測試環境；正式舊框架維持不動。
 5. 比對最新 HEAD 與基準，發現競爭修改即重新調解。驗證新舊未完工項、決策、問題、證據、歸檔、專案特有指令完整，在隔離候選逐檔驗證並依清理閘門移除已被取代文件，以實際新會話執行載入與行為回歸；最後重查完整 diff、有效引用及剩餘舊檔。正式 Stable 遷移 L1-L5 必要項全數通過、清理預檢通過後才可提交 READY_FOR_APPROVAL 報告。Preview／Development 試用僅在核准的隔離工作線進行同樣適用的保全、驗證及回復，不標正式 READY_FOR_APPROVAL，不執行正式切換或退役；必要驗收缺失即阻擋相應試用操作。未獲人工核准前停止正式切換及退役。重入未完成的遷移只接續已核對的候選及未完成驗收；已完成遷移時依開頭規則唯讀回報，不再寫入。
 6. 使用現有工具：Shell 可用但非必要；GitHub Connector 可逐檔讀寫；唯讀能力只產出差異及交接，不宣稱寫入。隔離候選清理包含於升級授權；正式退役及合併須在使用者核准指定 repo、baseline SHA、candidate SHA、驗收報告及相應操作後，按 .ai/UPGRADE_VERIFICATION.md 和 .ai/DELIVERY.md 執行。其他刪除、部署不在升級範圍。
-7. 在候選 project.md 記錄擬導入的框架來源與 SHA，不冒充正式已採用狀態；依 .ai/UPGRADE_VERIFICATION.md 回報驗收狀態。Stable 人工核准、正式切換及最終 smoke 驗證均完成後才記為實際導入、框架狀態 UNIVERSAL_ACTIVE 並標記 COMPLETE；Preview／Development 僅在實際 readback、適用驗收及 owner 精確候選試用核准後記 PREVIEW_TRIAL 或 DEVELOPMENT_TRIAL、實際 pin 與工作線，原正式分支與狀態不變，不標正式 COMPLETE；若清理受阻或有未處置的舊框架檔，不得標為完整升級。回報來源及目標 SHA、對照、遷移及移除清單、保留項目與理由、未解衝突、驗證類型與結果；未完成則寫入 handoff。不得因遷移宣稱產品測試或平台實機通過。
+7. 在候選 project.md 記錄擬導入的框架來源與 SHA，不冒充正式已採用狀態；依 .ai/UPGRADE_VERIFICATION.md 回報驗收狀態。Stable 人工核准、正式切換及最終 smoke 驗證均完成後才記為實際導入、框架狀態 UNIVERSAL_ACTIVE 並標記 COMPLETE；Preview／Development 僅在實際 readback、適用驗收及 owner 精確候選試用核准後記 PREVIEW_TRIAL 或 DEVELOPMENT_TRIAL、實際 pin 與工作線，原正式分支與狀態不變，不標正式 COMPLETE；若清理受阻或有未處置的舊框架檔，不得標為完整升級。在既有驗收紀錄保留來源及目標 SHA、對照、遷移及移除清單、保留項目與理由、未解衝突、驗證類型與結果；未完成則寫入 handoff。依 [簡潔交付回報](DELIVERY.md#簡潔交付回報) 向使用者說明進度和必要決策。不得因遷移宣稱產品測試或平台實機通過。
 
 ## 舊框架清理閘門（全部滿足才可移除）
 以下只允許在隔離候選準備時逐檔清理。正式退役另須 .ai/UPGRADE_VERIFICATION.md 的 L6 人工核准及交付 Gate；不得自行核准或以靜態測試取代實機驗收。
