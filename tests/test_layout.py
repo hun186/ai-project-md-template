@@ -982,6 +982,34 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("AG-042", resume)
         self.assertIn("未達單輪上限／停止條件", resume)
 
+    def test_ag044_shared_reporting_keeps_approval_bound_to_one_operation(self):
+        # Static guidance and entry integration, not agent behavior.
+        ai = ROOT / ".ai"
+        section = "簡潔交付回報"
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        reporting = delivery.split(f"## {section}", 1)[1].split("\n## ", 1)[0]
+        for token in (
+            "無需使用者操作時明示", "尚未驗證", "使用者需要時提供詳情",
+            "互動選項或純文字", "獨立操作分別確認", "語境唯一",
+            "同一次可追溯的核准紀錄", "驗收報告版本",
+            "沉默、歧義、過期回覆", "目標、候選、風險或範圍實質變動",
+        ):
+            self.assertIn(token, reporting)
+        for name in ("BOOTSTRAP", "UPDATE_FRAMEWORK", "UPGRADE", "OBSERVABILITY_NOTICE"):
+            body = (ai / (name + ".md")).read_text(encoding="utf-8")
+            self.assertIn(f"DELIVERY.md#{section}", body, name)
+
+    def test_ag044_notice_preserves_separate_choices_and_current_stop(self):
+        notice = (ROOT / ".ai/OBSERVABILITY_NOTICE.md").read_text(encoding="utf-8")
+        for token in (
+            "已查證的有效選擇", "尚未啟用」（UNSET）", "已關閉」（OFF）",
+            "沒有 GitHub 就略過 PR 選項", "兩個獨立選擇",
+            "當次直接 owner 核准", "不適用 AG-042 自動合併",
+            "查證設定已在正式採用的專案生效後",
+            "停用立即停止該範圍的新蒐集與寫入", "先唯讀預覽",
+        ):
+            self.assertIn(token, notice)
+
     def test_central_docs_v120_alignment_and_internal_links(self):
         import re
         repo = ROOT.parent
