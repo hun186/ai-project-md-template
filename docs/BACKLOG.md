@@ -289,3 +289,17 @@ Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫�
 - **後續觀測（`AG-007`）**：等待下游專案（如 Project-DME）升級至 `v1.2.0` 後的多 PR 實戰回饋，再決定下一階段 `v1.2.x`／`v1.3.0` 範圍；中央 `template/` 本輪維持不變。
 
 
+## v1.2.1 選用觀測與隱私同意（AG-043，2027-01-01）
+
+來源：使用者轉交 Antigravity 對 Stable v1.2.0 (commit `b1eec8531b00a504f2d7d37db7130f6f146f49b6`, template tree `2cb62627f8acc433fb2bfbb8b3fa1b2af8de11f7`) 的非敏感診斷：短生命週期雲端開發未啟用本地 Log／PR 摘要，直到分析才發現缺乏觀測；原始建議不授權修正，後續 owner 明確討論並核准中央開發、補強與發布 `v1.2.1`。中央正式基準 `e406ad4a4482acf15b7e1cb7d5caf312bc48b0e6`。不記錄目標私人資料，不改下游專案。
+
+| ID | 狀態 | 驗收與變更範圍 |
+|---|---|---|
+| AG-043 | Done (P1) | 淺白告知（`OBSERVABILITY_NOTICE.md`）、明確自願 opt-in、PR 摘要及本地 Log 各自授權／即時撤銷、沿用既有 ADR 及跨會話有效重核（建立／擴大同意 ADR 排除於 `AG-042` Auto-Merge 之外，核准參照限非敏感 PR／commit 識別）、正常 PR 內文附帶固定最小摘要（嚴格 ASCII 語法、忽略 Markdown code span／fenced code block、fail-closed 無效／重複標記與互斥統計桶）、缺資料與公開可見性告知；零寫入／原安全和交付 Gate 保留、無自動中央回傳、無新增服務。驗證：`tests/test_layout.py::LayoutTests.test_ag043_*`（4 組回歸）、PR #51、`OBS-01`–`07` 隔離本地驗證（8/8 PASS）與 Round 2 增量複驗。 |
+
+### v1.2.1 發布結案與驗證邊界（2027-01-01）
+
+- **P2 / P3 補強**：於 PR #51 依獨立對抗式審查 Round 1（`6cfeaf3`、`PASS_WITH_NOTES`：0 P0/P1、2 P2、5 P3）補強 `P2-1`（同意 ADR 排除 `AG-042` Auto-Merge 與非敏感核准參照對齊 `decisions.md`）、`P2-2`（嚴格 ASCII 語法、忽略 code span／fenced code block、fail-closed／舊版區隔、互斥統計桶）及 `P3-1`–`P3-5`（告知欄位、`私有轉公開`、`RESUME.md` 指標、`docs/FRAMEWORK_USAGE.md`／`docs/ARCHITECTURE.md` 獨立 `v1.2.1`／`ADR-0006`、`review_tier` 與 `AG-040` 收據交叉核對）。
+- **審查與測試紀錄**：`6cfeaf3` 已有 Hosted CI [#52512412257](https://github.com/hun186/ai-project-md-template/actions/runs/52512412257)（3/3 `SUCCESS`）與 Codex Code Review [`#8188067814`](https://github.com/hun186/ai-project-md-template/pull/51#issuecomment-8188067814)（`has_any_findings: false`）；最終修正 HEAD 依 owner 確認「Codex review 現在沒額度」採 **Tier 2 獨立乾淨上下文對抗式審查（Round 2）** 與精確 HEAD Hosted CI（`security_review: null`，誠實標為未執行）。完整驗證收據見 [PR #51](https://github.com/hun186/ai-project-md-template/pull/51)。
+- **信任邊界**：`OBS-01`–`07` 與增量 `OBS-05`/`OBS-06` 係於本地隔離拋棄式 `no-push` fixture＋同模型獨立乾淨上下文 subagent 驗證，並非外部跨廠商執行器或 `hun186/sandbox-repo` 遠端實測（`sandbox-repo` 維持未動）。
+- **升級風險提示**：維持 `AARM-LOG-1` 與 `AARM-OBS:v1` 相容而不改寫歷史；下游自 `v1.2.0 → v1.2.1` 涉及 `CORE.md`、同意授權與外部副作用邊界，**不適用 `AG-042` 低風險 L5 豁免**，須依標準審查與人工核准執行。

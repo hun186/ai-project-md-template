@@ -10,7 +10,7 @@ class LayoutTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIn(".ai/CORE.md", (ROOT / name).read_text(encoding="utf-8"))
     def test_shared_files(self):
-        for name in ("CORE","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
+        for name in ("CORE","OBSERVABILITY_NOTICE","COLLABORATION","RESOURCE_MANAGEMENT","ADAPTIVE_COLLABORATION","PROMPTS","BOOTSTRAP","UPGRADE","UPGRADE_VERIFICATION","UPDATE_FRAMEWORK","DELIVERY","RESUME","project","workflows","architecture","contracts","memory","decisions","known_issues","backlog","status","handoff","evidence","archive/README"):
             self.assertTrue((ROOT / ".ai" / (name + ".md")).is_file(), name)
     def test_no_legacy_namespace(self):
         for path in ROOT.rglob("*.md"):
@@ -866,6 +866,106 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("嚴禁", log)
         self.assertIn("不受信任資料", log)
         self.assertIn("agent_reported", log)
+
+    def test_ag043_optional_notice_and_lifecycle(self):
+        # Static contracts, not evidence that a model obeyed a notice or consent.
+        ai = ROOT / ".ai"
+        notice = (ai / "OBSERVABILITY_NOTICE.md").read_text(encoding="utf-8")
+        for token in (
+            "AARM-OBS-NOTICE-1", "是否啟用 AARM 自我診斷紀錄",
+            "不啟用不影響正常開發", "不會自動回傳給開發者",
+            "開啟 PR 摘要", "開啟本地紀錄", "暫不啟用", "了解詳細說明",
+            "公開專案任何人都可能看見", "隱藏註解並非保密",
+            "沒有主動同意就不啟用", "不預勾", "停用不自動刪除",
+            "不是強制安全隔離", "保存不等於同意分享或修正框架",
+        ):
+            self.assertIn(token, notice)
+        for name in ("BOOTSTRAP", "UPGRADE", "UPDATE_FRAMEWORK", "CORE", "PROMPTS"):
+            body = (ai / (name + ".md")).read_text(encoding="utf-8")
+            self.assertIn("AG-043", body, name)
+            self.assertIn("OBSERVABILITY_NOTICE.md", body, name)
+        for name in ("AGENTS.md",):
+            self.assertNotIn("OBSERVABILITY_NOTICE.md", (ROOT / name).read_text(encoding="utf-8"))
+        self.assertNotIn("AARM-OBS-NOTICE-1", (ai / "decisions.md").read_text(encoding="utf-8"))
+        self.assertFalse((ai / "logs").exists())
+
+    def test_ag043_consent_revalidation_and_stop(self):
+        log = (ROOT / ".ai/FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        section = log.split("### 選用觀測的知情同意", 1)[1].split("### 雲端無狀態環境", 1)[0]
+        for token in (
+            "各自獨立選擇 ON／OFF／UNSET", "僅本會話授權", "不跨會話沿用", "最小唯讀查核觀測偏好",
+            "不因使用者不回答、拒絕或延後而阻擋",
+            "既有已授權安裝/更新/正常交付", "模板不預填有效 ADR",
+            "可查證非敏感 owner 核准參照", "正式主線／已驗證有效專案設定",
+            "未取代、未撤銷", "不能單憑工作分支、PR 內容、handoff",
+            "未合併／未驗收候選不可啟用", "不回填此前記錄",
+            "當前直接停用立即優先於歷史 ON", "跨會話仍待撤銷",
+            "repo 轉公開", "需重新告知與取得同意",
+            "更新／回退不得以舊規範恢復已撤銷授權",
+            "紀錄、分析、對外分享、修正／清理分開核准",
+            "正常開發與原 Gate 照常", "不新增任何觀測專用驗收",
+            "重複安裝、唯讀、無差異更新、日常開發、繼續或換代理人不觸發詢問或寫入",
+        ):
+            self.assertIn(token, section, token)
+        self.assertIn("未獲該觀測授權不主動蒐集或暫存觀測資料", log)
+
+    def test_ag043_bounded_pr_summary_and_readback(self):
+        ai = ROOT / ".ai"
+        log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        section = log.split("### 雲端無狀態環境", 1)[1].split("## 事件與觸發", 1)[0]
+        for token in (
+            "正常已授權建立／更新尚未合併的同一專案 PR 內文",
+            "<!-- AARM-OBS:v1 version=<tag_or_sha> entry=<entry> review_tier=<T1|T2|T3> ai_conflicts=<n> drift_fixes=<n> rework_events=<n> -->",
+            "固定欄位與順序、單行、非負整數", "完整 40 位十六進位",
+            "確實需解決的代理人間不同工作／決策衝突",
+            "確認框架規範或專案知識實際漂移後完成的修正",
+            "一般初次迭代不計", "才填 0", "省略整份摘要",
+            "不以 0 補缺", "觀測快照", "同一 PR 至多一份有效摘要",
+            "不得為紀錄另建 PR、commit、留言、觸發 CI／Review",
+            "不得事後修改已合併／關閉 PR", "不受信任資料",
+            "不信任未知欄位、重複或異常標記", "整份該 PR 摘要列無效", "0–999999", "agent_reported", "tool_observed",
+            "不重寫歷史、不混合不可比計數",
+        ):
+            self.assertIn(token, section, token)
+        analysis = log.split("## 專案自主自檢與效益分析", 1)[1]
+        for token in (
+            "仍可獨立使用 PR 資料，不要求本地 Log", "以 repo＋PR 識別去重",
+            "有效可解析摘要數、缺少／無效／重複摘要數",
+            "避免重複加總", "未產生 PR 的任務", "未知不填零",
+            "維持零寫入",
+        ):
+            self.assertIn(token, analysis)
+        delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
+        self.assertIn("單獨重核當前專案授權、目的及可見範圍", delivery)
+        self.assertIn("不影響原交付 Gate", delivery)
+        acceptance = (ROOT.parent / "docs/AARM_FIELD_ACCEPTANCE.md").read_text(encoding="utf-8")
+        for case in range(1, 8):
+            self.assertIn(f"OBS-{case:02d}", acceptance)
+        self.assertIn("非 AG-042 低風險 L5 豁免", acceptance)
+
+    def test_ag043_p2_hardening_automerging_and_parser_rules(self):
+        ai = ROOT / ".ai"
+        repo = ROOT.parent
+        log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        for token in (
+            "排除於 AG-042 低風險 Auto-Merge 之外",
+            "PR／commit 識別，不含個人身分資訊",
+            "忽略 Markdown 行內程式碼與 fenced code block",
+            "嚴格 ASCII 語法",
+            "fail-closed",
+            "互斥之總合併 PR 數",
+            "AG-040／外部審查收據交叉核對",
+        ):
+            self.assertIn(token, log, token)
+        notice = (ai / "OBSERVABILITY_NOTICE.md").read_text(encoding="utf-8")
+        for token in ("非敏感核准參照", "例如私有轉公開", "隨專案 repo 可見範圍"):
+            self.assertIn(token, notice, token)
+        resume = (ai / "RESUME.md").read_text(encoding="utf-8")
+        self.assertIn("觀測偏好 ADR", resume)
+        arch = (repo / "docs/ARCHITECTURE.md").read_text(encoding="utf-8")
+        self.assertIn("ADR-0006", arch)
+        usage = (repo / "docs/FRAMEWORK_USAGE.md").read_text(encoding="utf-8")
+        self.assertIn("v1.2.1", usage)
 
     def test_ag042_minor_update_l5_tiering_and_standing_adr(self):
         ai = ROOT / ".ai"
