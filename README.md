@@ -108,7 +108,7 @@ AARM 不直接提升模型智力，不保證零遺忘或跨平台行為完全一
 - [目前已發布的 v1.0.0](https://github.com/hun186/ai-project-md-template/releases/tag/v1.0.0)（歷史固定正式版入口；一般安裝仍以最新正式 Release 為準）。
 - [本分支安裝協定（BOOTSTRAP）](template/.ai/BOOTSTRAP.md)：供開發與文件瀏覽，**不是直接安裝來源**。
 
-安裝或首次採用具備選用觀測告知機制的正式版本時，代理人會簡短詢問是否啟用自我診斷紀錄：協助找出 AARM 異常、減少重工及產生技術支援報告。使用者可拒絕，正常工作不受影響；不預設蒐集或回傳，公開 PR 內的摘要並非私密。詳細告知見 [觀測與隱私說明](template/.ai/OBSERVABILITY_NOTICE.md)（本分支候選，正式適用以實際發布版本為準）。
+安裝或首次採用具備選用觀測告知機制的正式版本時，代理人會簡短詢問是否啟用自我診斷紀錄：協助找出 AARM 異常、減少重工及產生技術支援報告。使用者可拒絕，正常工作不受影響；不預設蒐集或回傳，公開 PR 內的摘要並非私密。詳細告知見 [觀測與隱私說明](template/.ai/OBSERVABILITY_NOTICE.md)。
 
 合併 PR 只更新 main；發布正式 Release 是獨立操作。只有新正式版本核准並發布後，才成為一般新安裝的預設來源；既有專案不自動升版。
 
@@ -116,6 +116,8 @@ AARM 不直接提升模型智力，不保證零遺忘或跨平台行為完全一
 普通安裝預設 Stable 正式 Release；明確指定已核准舊版、Preview prerelease 或 Development 固定測試來源才進入對應路由。已安裝者指定不同版本是選擇性切換；回退框架不回退產品與知識。普通更新維持已採用通道，繼續不追版。預覽／測試須核對獨立生效的來源政策、精確 pin、試用範圍及原 Gate。詳見 [版本來源與通道](template/.ai/UPDATE_FRAMEWORK.md)；舊版使用者可在明確維護意圖下唯讀查核已生效中央政策。
 
 > **v1.2.0 精簡與雲端多 PR 改善：** 中央專用 `TEST_ONLY.md` 已移出下游模板至 [`docs/TEST_ONLY.md`](docs/TEST_ONLY.md)，並精簡 `AGENTS.md` / `CORE.md`；新增抗衝突的派生狀態不落盤規範（AG-038）、PR 受影響知識檢核與 `Done` 證據要求（AG-039）、Tier 2 審查標準 6 欄收據（AG-040）、無狀態雲端容器選用 `AARM-OBS:v1` PR 摘要區塊（AG-041），以及小版升級 L5 分級與常駐低風險 Auto-Merge ADR 重核（AG-042）。由 `v1.1.6 → v1.2.0` 升級屬高風險選擇性更新，須依審查／清理閘門與人工核准執行。
+>
+> **v1.2.1 選用觀測與隱私同意（AG-043）：** 新增淺白告知 [`OBSERVABILITY_NOTICE.md`](template/.ai/OBSERVABILITY_NOTICE.md)、本地與 PR 摘要獨立 `ON／OFF／UNSET` 授權／即時撤銷、建立或擴大同意 ADR 排除於 `AG-042` Auto-Merge 之外，以及嚴格 ASCII `AARM-OBS:v1` 解析（忽略 Markdown code span／fenced code block、不符者 fail-closed、互斥統計桶）。由 `v1.2.0 → v1.2.1` 升級涉及 `CORE.md`、同意授權與外部副作用，不適用 `AG-042` 低風險 L5 豁免，須依標準審查與人工核准執行。
 
 ### 一句話安裝流程
 

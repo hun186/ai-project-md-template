@@ -943,6 +943,30 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(f"OBS-{case:02d}", acceptance)
         self.assertIn("非 AG-042 低風險 L5 豁免", acceptance)
 
+    def test_ag043_p2_hardening_automerging_and_parser_rules(self):
+        ai = ROOT / ".ai"
+        repo = ROOT.parent
+        log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
+        for token in (
+            "排除於 AG-042 低風險 Auto-Merge 之外",
+            "PR／commit 識別，不含個人身分資訊",
+            "忽略 Markdown 行內程式碼與 fenced code block",
+            "嚴格 ASCII 語法",
+            "fail-closed",
+            "互斥之總合併 PR 數",
+            "AG-040／外部審查收據交叉核對",
+        ):
+            self.assertIn(token, log, token)
+        notice = (ai / "OBSERVABILITY_NOTICE.md").read_text(encoding="utf-8")
+        for token in ("非敏感核准參照", "例如私有轉公開", "隨專案 repo 可見範圍"):
+            self.assertIn(token, notice, token)
+        resume = (ai / "RESUME.md").read_text(encoding="utf-8")
+        self.assertIn("觀測偏好 ADR", resume)
+        arch = (repo / "docs/ARCHITECTURE.md").read_text(encoding="utf-8")
+        self.assertIn("ADR-0006", arch)
+        usage = (repo / "docs/FRAMEWORK_USAGE.md").read_text(encoding="utf-8")
+        self.assertIn("v1.2.1", usage)
+
     def test_ag042_minor_update_l5_tiering_and_standing_adr(self):
         ai = ROOT / ".ai"
         verify = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
