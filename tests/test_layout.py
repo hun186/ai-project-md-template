@@ -35,7 +35,7 @@ class LayoutTests(unittest.TestCase):
         bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
         upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
         update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
-        install = next(line for line in core.splitlines() if line.startswith("- **首次安裝"))
+        install = next(line for line in update.splitlines() if line.startswith("- **首次安裝"))
         for clause in ("尚無框架走 .ai/BOOTSTRAP.md", "已知舊框架（含舊服務專用框架、第三方跨平台或自製框架）走 .ai/UPGRADE.md",
                        "ALREADY_INSTALLED", "唯讀版本查核回報獨立版本狀態",
                        "不建立分支或 PR、不改任何檔案", "取得明確更新意圖後才進入更新流程",
@@ -44,12 +44,14 @@ class LayoutTests(unittest.TestCase):
                        "安裝不等於軟體套件安裝"):
             with self.subTest(clause=clause):
                 self.assertIn(clause, install)
-        self.assertLess(core.index("**唯讀優先**"), core.index("**首次安裝"))
-        self.assertIn("「升級」保留既有相容路由", core)
+        self.assertIn(".ai/UPDATE_FRAMEWORK.md", core)
+        self.assertNotIn("ALREADY_INSTALLED", core)
+        self.assertLess(update.index("**唯讀優先**"), update.index("**首次安裝"))
+        self.assertIn("「升級」保留既有相容路由", update)
         self.assertIn("- 安裝（推薦）", prompts)
         self.assertIn("- 升級：", prompts)
-        self.assertIn("零寫入，依 CORE", bootstrap)
-        self.assertIn("ALREADY_INSTALLED，依 CORE", upgrade)
+        self.assertIn("零寫入，依 .ai/UPDATE_FRAMEWORK.md", bootstrap)
+        self.assertIn("ALREADY_INSTALLED，依 .ai/UPDATE_FRAMEWORK.md", upgrade)
         self.assertIn("單獨「安裝」不是更新授權", update)
 
     def test_install_read_only_version_check_and_confirmation(self):
@@ -68,8 +70,8 @@ class LayoutTests(unittest.TestCase):
                        "重新說明並確認", "不取代高風險六層驗收"):
             with self.subTest(clause=clause):
                 self.assertIn(clause, check)
-        self.assertIn("查核失敗不影響已安裝判定", core)
-        self.assertIn("INSTALL_IN_PROGRESS", core)
+        self.assertIn("查核失敗不影響已安裝判定", update)
+        self.assertIn("INSTALL_IN_PROGRESS", update)
         usage = (ROOT.parent / "docs/FRAMEWORK_USAGE.md").read_text(encoding="utf-8")
         for status in rows:
             self.assertIn(status, usage)
@@ -86,18 +88,17 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("更新 AI 框架", readme)
         self.assertIn("已核准且已合併的正式來源固定 SHA", bootstrap)
         self.assertIn("不回退到 Draft", bootstrap)
-        self.assertIn("不查詢新版、不重做遷移", core)
+        self.assertIn("不查詢新版、不重做遷移", update)
 
     def test_third_party_framework_identity_contract(self):
         # Static route assertions; actual agent behavior still needs acceptance.
-        core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
         bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
         upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
         update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
         prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
         acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
         for token in ("專指已查證正式採用本框架", "第三方跨平台或自製框架不因通用、同名目錄", "來源或有效狀態不明先唯讀盤點", "不因一般更新或接續擴張授權"):
-            self.assertIn(token, core)
+            self.assertIn(token, update)
         self.assertIn("第三方跨平台及自製框架）改讀 .ai/UPGRADE.md", bootstrap)
         self.assertIn("不得因相似目錄、狀態欄位或通用能力宣告已採用本框架", upgrade)
         self.assertIn("第三方框架不是本框架的已安裝或更新對象", update)
@@ -120,7 +121,8 @@ class LayoutTests(unittest.TestCase):
         core = (ROOT / ".ai/CORE.md").read_text(encoding="utf-8")
         upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
         prompts = (ROOT / ".ai/PROMPTS.md").read_text(encoding="utf-8")
-        self.assertIn("「升級」", core)
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        self.assertIn("「升級」", update)
         self.assertIn(".ai/UPGRADE.md", core)
         self.assertIn("hun186/ai-project-md-template", upgrade)
         self.assertIn("Commit SHA", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
@@ -178,11 +180,11 @@ class LayoutTests(unittest.TestCase):
         upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
         update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
         bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
-        for token in ("一次性遷移", "「更新框架」", ".ai/UPDATE_FRAMEWORK.md", "清理閘門"):
+        for token in ("一次性遷移", ".ai/UPDATE_FRAMEWORK.md", "清理閘門"):
             self.assertIn(token, core)
         for token in ("不查詢新版、不修改、不建立分支", "接續未完步驟", "來源版本不同不構成重新遷移理由", "UNIVERSAL_ACTIVE"):
             self.assertIn(token, upgrade)
-        for token in ("明確要求", "不觸發版本同步", "三方比對", "不適用一般 Auto-Merge", ".ai/UPGRADE_VERIFICATION.md"):
+        for token in ("「更新框架」", "明確要求", "不觸發版本同步", "三方比對", "不適用一般 Auto-Merge", ".ai/UPGRADE_VERIFICATION.md"):
             self.assertIn(token, update)
         self.assertIn("UNIVERSAL_ACTIVE", bootstrap)
         self.assertIn("UNIVERSAL_ACTIVE", (ROOT / ".ai/project.md").read_text(encoding="utf-8"))
@@ -193,11 +195,12 @@ class LayoutTests(unittest.TestCase):
         upgrade = (ROOT / ".ai/UPGRADE.md").read_text(encoding="utf-8")
         bootstrap = (ROOT / ".ai/BOOTSTRAP.md").read_text(encoding="utf-8")
         acceptance = (ROOT.parent / "docs/ACCEPTANCE.md").read_text(encoding="utf-8")
-        for token in ("自然語意框架維護路由", "唯讀優先", "否定、假設、引用", "已採用通用框架",
+        self.assertIn("自然語意框架維護路由", core)
+        for token in ("唯讀優先", "否定、假設、引用", "已採用通用框架",
                       "舊服務專用框架", "尚無框架", "維護進行中", "語境不足",
                       "更新 AI 持久化輔助框架", "不自行將更新授權擴張為遷移",
                       "高風險更新不適用一般 Auto-Merge", "外部接續長提詞維持獨立"):
-            self.assertIn(token, core)
+            self.assertIn(token, update)
         for token in ("NO_UPDATE_REQUIRED", "無寫入、不建分支、不新增 Commit 或 PR",
                       "不得宣稱已是最新版", "即使有適用變更也不寫入"):
             self.assertIn(token, update)
@@ -252,8 +255,8 @@ class LayoutTests(unittest.TestCase):
             "不得自動適用 Tier 2 降級合併",
         ):
             self.assertIn(token, delivery)
-        for token in ("Codex GitHub Bot", "Tier 2 fallback", "adversarial subagent", "Hosted CI"):
-            self.assertIn(token, core)
+        self.assertIn(".ai/DELIVERY.md", core)
+        self.assertIn("獨立審查", core)
         for token in ("Tier 1", "Tier 2", "Tier 3", "獨立乾淨上下文對抗式子代理人審查", "Codex GitHub Bot"):
             self.assertIn(token, prompt)
 
@@ -325,14 +328,13 @@ class LayoutTests(unittest.TestCase):
     def test_explicit_version_channel_and_rollback_contract(self):
         # Static clauses only: no runtime source approval or rollback proof.
         ai = ROOT / ".ai"
-        core = (ai / "CORE.md").read_text(encoding="utf-8")
         bootstrap = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
         update = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
         profile = (ai / "project.md").read_text(encoding="utf-8")
         policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
         for token in ("普通安裝預設最新正式 Release", "普通繼續不查新版或跨通道",
                       "不借用中央沙箱例外"):
-            self.assertIn(token, core)
+            self.assertIn(token, update)
         self.assertIn("已安裝而指定不同版時改走版本切換準備", bootstrap)
         self.assertNotIn("TEST_ONLY", bootstrap)
         for token in ("非 draft、非 prerelease", "不是 main 最新 HEAD", "GitHub prerelease（非 draft）",
@@ -352,11 +354,10 @@ class LayoutTests(unittest.TestCase):
 
     def test_trial_channel_consistency_contract(self):
         ai = ROOT / ".ai"
-        core = (ai / "CORE.md").read_text(encoding="utf-8")
         bootstrap = (ai / "BOOTSTRAP.md").read_text(encoding="utf-8")
         update = (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
         policy = (ROOT.parent / "docs/PRACTICAL_RELEASE_ACCEPTANCE.md").read_text(encoding="utf-8")
-        self.assertIn("不誤判為無框架或舊框架", core)
+        self.assertIn("不誤判為無框架或舊框架", update)
         self.assertIn("已驗證試用工作線再次安裝同一版或普通安裝", bootstrap)
         for token in ("Stable 不得採信 Draft PR", "Development 唯一可查核的未合併來源",
                       "已驗證試用不當成舊框架", "試用授權已失效則停止進一步試用",
@@ -489,12 +490,12 @@ class LayoutTests(unittest.TestCase):
 
     def test_aarm_readonly_git_and_event_clock_contract(self):
         ai = ROOT / ".ai"
-        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        entry = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         log = (ai / "FRAMEWORK_LOG.md").read_text(encoding="utf-8")
         for token in ("git --no-optional-locks", "GIT_OPTIONAL_LOCKS=0",
-                      "受委派代理人", "不改持久化 Git 設定",
-                      "不停用必要鎖", "不事後還原冒充零寫入"):
-            self.assertIn(token, core)
+                      "受委派代理人", "不得修改持久化 Git 設定",
+                      "停用必要鎖", "事後還原不等於零寫入"):
+            self.assertIn(token, entry)
         for token in ("重要事件實際發生時主動取得 UTC", "暫存為 event_utc",
                       "批次保存時另取 saved_utc", "保留 null",
                       "不以 saved_utc 代替 event_utc", "不補造歷史時間",
@@ -687,7 +688,7 @@ class LayoutTests(unittest.TestCase):
                 self.assertLess(body.index("AGENTS.md"), body.index(".ai/CORE.md"))
                 self.assertIn("BOOTSTRAP", body)
         root = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        for token in ("共用啟動順序", "環境準備", "正式工作區探查", "從第一條 Git 呼叫",
+        for token in ("共用啟動順序", "環境準備", "正式工作區探查", "從第一條唯讀 Git 呼叫",
                       "不以準備名義先做 status、rev-parse、refs、remote",
                       "正式唯讀查核不得修改持久化 Git 設定", "自主遵循須有實際入口讀取",
                       "證據輸出在受測工作樹外"):
@@ -962,6 +963,10 @@ class LayoutTests(unittest.TestCase):
             self.assertIn(token, notice, token)
         resume = (ai / "RESUME.md").read_text(encoding="utf-8")
         self.assertIn("觀測偏好 ADR", resume)
+        core = (ai / "CORE.md").read_text(encoding="utf-8")
+        for token in ("只查正式主線當前觀測偏好", "無可能適用的 ON",
+                      "完整重核，通過才蒐集或寫入", "已授權的維護時機或明確管理請求時讀取"):
+            self.assertIn(token, core)
         arch = (repo / "docs/ARCHITECTURE.md").read_text(encoding="utf-8")
         self.assertIn("ADR-0006", arch)
         usage = (repo / "docs/FRAMEWORK_USAGE.md").read_text(encoding="utf-8")

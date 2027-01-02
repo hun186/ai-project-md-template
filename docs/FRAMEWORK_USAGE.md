@@ -44,6 +44,14 @@ Codex: AGENTS.md；Claude Code: CLAUDE.md；Gemini CLI: GEMINI.md；Copilot: .gi
 ## 共用操作規範
 初始化：.ai/BOOTSTRAP.md；遷移：.ai/UPGRADE.md；升級驗收：.ai/UPGRADE_VERIFICATION.md；選擇性更新：.ai/UPDATE_FRAMEWORK.md；接續：.ai/RESUME.md；自主開發及 Merge Gate：.ai/DELIVERY.md；提詞：.ai/PROMPTS.md。所有平台共用同一套規範。
 
+## 日常開發讀取哪些文件
+
+以下是尚未發布的精簡候選。各平台從根入口進入共用核心，核對 project、status 的目前重點及 memory 的 Recent Outcomes；依任務載入交付規範、相關專案知識，接續時再讀未完成的交接。
+
+- 只在安裝、查版、遷移、更新或回退時查其維護規範。
+- 小專案可單代理人開發。資源設定、跨專案協作及本地紀錄保留與清理，按任務、能力及有效授權使用。這些規範可隨模板離線取得，毋須初始化選用服務，也無須常態維護未使用的內容。
+- 有寫入授權的開發仍在起始對帳查核有效觀測偏好。授權可能適用或直接要求診斷時，才載入相關紀錄規範。先核對權限，再蒐集或寫入；不批讀歷史。
+
 ## 選用自適應資源與協作
 正式採用含資源規範的版本後，才可依 .ai/RESOURCE_MANAGEMENT.md 管理使用者自述資源、驗證能力與授權、專案獨立限制及可攜設定；依 .ai/ADAPTIVE_COLLABORATION.md 選擇單 Agent 或必要協作。沒有資源設定仍可單 Agent 工作；不需要固定 AI 廠商組合、外部 API、排程或額外付費。有限輪詢、跨廠商任務交換等須逐環境確認；不宣稱所有平台支援自動喚醒。
 ## 維護
