@@ -303,3 +303,9 @@ Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫�
 - **審查與測試紀錄**：`6cfeaf3` 已有 Hosted CI [#52512412257](https://github.com/hun186/ai-project-md-template/actions/runs/52512412257)（3/3 `SUCCESS`）與 Codex Code Review [`#8188067814`](https://github.com/hun186/ai-project-md-template/pull/51#issuecomment-8188067814)（`has_any_findings: false`）；最終修正 HEAD 依 owner 確認「Codex review 現在沒額度」採 **Tier 2 獨立乾淨上下文對抗式審查（Round 2）** 與精確 HEAD Hosted CI（`security_review: null`，誠實標為未執行）。完整驗證收據見 [PR #51](https://github.com/hun186/ai-project-md-template/pull/51)。
 - **信任邊界**：`OBS-01`–`07` 與增量 `OBS-05`/`OBS-06` 係於本地隔離拋棄式 `no-push` fixture＋同模型獨立乾淨上下文 subagent 驗證，並非外部跨廠商執行器或 `hun186/sandbox-repo` 遠端實測（`sandbox-repo` 維持未動）。
 - **升級風險提示**：維持 `AARM-LOG-1` 與 `AARM-OBS:v1` 相容而不改寫歷史；下游自 `v1.2.0 → v1.2.1` 涉及 `CORE.md`、同意授權與外部副作用邊界，**不適用 `AG-042` 低風險 L5 豁免**，須依標準審查與人工核准執行。
+
+## [#54 B] 核心精實化（P0，候選）
+
+- 啟動與零寫入由根入口規範，各平台橋接同一入口。日常保留專案資訊、意圖分流、安全與交付。維護語意和版本路由集中於 UPDATE_FRAMEWORK，初始化、遷移及實機驗收仍由原專責文件規範。
+- 選用資源／協作仍按任務載入。本地紀錄保留、封存與清理按授權及維護時機載入。保留模板檔供離線與 Connector 使用，免初始化未用能力。縮小必讀集合的檔案體積，保留原生平台與觀測偏好重核待驗；Token、耗時、呼叫和費用尚無可比實測。
+- 與 [#53](https://github.com/hun186/ai-project-md-template/pull/53) 和 [#55](https://github.com/hun186/ai-project-md-template/pull/55) 分開驗收；屬有效入口與載入變更，依高風險驗收，尚未生效。
