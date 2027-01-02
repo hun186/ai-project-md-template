@@ -528,9 +528,10 @@ class LayoutTests(unittest.TestCase):
                       "原專案明定不可替代平台", "不能相容則停止"):
             self.assertIn(token, verification)
         self.assertNotIn("原平台的新工作階段必須實際驗證新版", verification)
-        for token in ("選擇性更新不等於重做首次遷移", "所有必要實機證據及專項核准不得豁免",
-                      "最新 HEAD CI/Review 不變", "不回溯改分"):
+        for token in ("所有必要實機驗收及專項人工核准", "既有未完更新按 A1",
+                      "候選不得自行放寬規範"):
             self.assertIn(token, update)
+        self.assertIn("必要 CI/Review、當前授權及最終 readback 不重用舊結果", verification)
 
     def test_adaptive_acceptance_evidence_and_review_boundaries(self):
         ai = ROOT / ".ai"
@@ -564,7 +565,7 @@ class LayoutTests(unittest.TestCase):
         for token in ("只查詢不寫入", "普通重複安裝才詢問",
                       "同一 Stable 通道向前", "不必再次詢問是否更新",
                       "不取代高風險六層驗收", "無寫入、不建分支、不新增 Commit 或 PR",
-                      "回退、跨通道、試用、metadata-only", "不將技術判定移交使用者"):
+                      "回退、跨通道、試用、metadata-only", "自主完成準備、檢核與補缺"):
             self.assertIn(token, u)
 
     def test_bounded_acceptance_evidence_and_preflight(self):
@@ -611,7 +612,7 @@ class LayoutTests(unittest.TestCase):
                       "預設至少 3 次獨立執行每側"):
             self.assertIn(token, v)
         for token in ("核准前不啟動依賴該授權的實測", "有相容候選就接續",
-                      "一次必要的正式交付核准", "真正需要前瞻政策/需求核准等例外不得省略",
+                      "一次必要的正式交付核准", "前瞻政策或實質需求變更另依 A1 取得核准",
                       "不將非必要清理變成合併前新增閘門"):
             self.assertIn(token, u)
 
@@ -971,7 +972,9 @@ class LayoutTests(unittest.TestCase):
         ai = ROOT / ".ai"
         verify = (ai / "UPGRADE_VERIFICATION.md").read_text(encoding="utf-8")
         self.assertIn("AG-042", verify)
-        self.assertIn("安全／權限／交付閘門", verify)
+        for detail in ("版號、檔案類型或 diff 大小不決定風險", "安全／隱私／授權／交付閘門",
+                       "觀測同意或可見性", "未知效果未查清前不按低風險"):
+            self.assertIn(detail, verify)
         self.assertIn("完整 L1–L6", verify)
         self.assertIn("AG-042", (ai / "UPDATE_FRAMEWORK.md").read_text(encoding="utf-8"))
         delivery = (ai / "DELIVERY.md").read_text(encoding="utf-8")
@@ -981,6 +984,22 @@ class LayoutTests(unittest.TestCase):
         resume = (ai / "RESUME.md").read_text(encoding="utf-8")
         self.assertIn("AG-042", resume)
         self.assertIn("未達單輪上限／停止條件", resume)
+
+    def test_update_adoption_receipt_reuse(self):
+        update = (ROOT / ".ai/UPDATE_FRAMEWORK.md").read_text(encoding="utf-8")
+        history = update.split("## 版本歷史與實際來源", 1)[1].split("## AARM 活動紀錄", 1)[0]
+        for detail in (
+            "將必要來源映射隨同一更新 PR 保存",
+            "不得預填合併結果、假稱生效",
+            "以可編輯 PR 內容單獨證明採用",
+            "正式分支與交付紀錄核對原候選、實際結果 SHA",
+            "含 squash 或 rebase 後的結果",
+            "無須再開採用紀錄 PR",
+            "有效專案規則要求即時持久化",
+            "待合併、不可讀或已被取代的 PR 不證明當前採用",
+            "唯讀與無差異不改紀錄",
+        ):
+            self.assertIn(detail, history)
 
     def test_central_docs_v120_alignment_and_internal_links(self):
         import re

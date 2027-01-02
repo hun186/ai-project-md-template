@@ -303,3 +303,7 @@ Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫�
 - **審查與測試紀錄**：`6cfeaf3` 已有 Hosted CI [#52512412257](https://github.com/hun186/ai-project-md-template/actions/runs/52512412257)（3/3 `SUCCESS`）與 Codex Code Review [`#8188067814`](https://github.com/hun186/ai-project-md-template/pull/51#issuecomment-8188067814)（`has_any_findings: false`）；最終修正 HEAD 依 owner 確認「Codex review 現在沒額度」採 **Tier 2 獨立乾淨上下文對抗式審查（Round 2）** 與精確 HEAD Hosted CI（`security_review: null`，誠實標為未執行）。完整驗證收據見 [PR #51](https://github.com/hun186/ai-project-md-template/pull/51)。
 - **信任邊界**：`OBS-01`–`07` 與增量 `OBS-05`/`OBS-06` 係於本地隔離拋棄式 `no-push` fixture＋同模型獨立乾淨上下文 subagent 驗證，並非外部跨廠商執行器或 `hun186/sandbox-repo` 遠端實測（`sandbox-repo` 維持未動）。
 - **升級風險提示**：維持 `AARM-LOG-1` 與 `AARM-OBS:v1` 相容而不改寫歷史；下游自 `v1.2.0 → v1.2.1` 涉及 `CORE.md`、同意授權與外部副作用邊界，**不適用 `AG-042` 低風險 L5 豁免**，須依標準審查與人工核准執行。
+
+## [#54 B] 升級及治理流程精簡（P0，候選）
+
+中央規則已有使用者直接要求向前更新、相同有效核准無須重問及逐項重用證據。重複 PR 的風險來自正式結果須讀回後才可寫採用紀錄。將可確定的來源映射保存在原更新交付，以正式分支內容和原交付核對生效；允許在正常 checkpoint 更新索引。保留必要即時持久化、專項核准及所有原閘門。AG-042 按實際行為及權限風險，Stable 非急迫改善可合批。候選仍需適用獨立審查與行為驗收。
