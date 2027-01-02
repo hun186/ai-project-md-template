@@ -303,3 +303,10 @@ Owner 核准中央候選精進；此非正式政策啟用、發布、下游寫�
 - **審查與測試紀錄**：`6cfeaf3` 已有 Hosted CI [#52512412257](https://github.com/hun186/ai-project-md-template/actions/runs/52512412257)（3/3 `SUCCESS`）與 Codex Code Review [`#8188067814`](https://github.com/hun186/ai-project-md-template/pull/51#issuecomment-8188067814)（`has_any_findings: false`）；最終修正 HEAD 依 owner 確認「Codex review 現在沒額度」採 **Tier 2 獨立乾淨上下文對抗式審查（Round 2）** 與精確 HEAD Hosted CI（`security_review: null`，誠實標為未執行）。完整驗證收據見 [PR #51](https://github.com/hun186/ai-project-md-template/pull/51)。
 - **信任邊界**：`OBS-01`–`07` 與增量 `OBS-05`/`OBS-06` 係於本地隔離拋棄式 `no-push` fixture＋同模型獨立乾淨上下文 subagent 驗證，並非外部跨廠商執行器或 `hun186/sandbox-repo` 遠端實測（`sandbox-repo` 維持未動）。
 - **升級風險提示**：維持 `AARM-LOG-1` 與 `AARM-OBS:v1` 相容而不改寫歷史；下游自 `v1.2.0 → v1.2.1` 涉及 `CORE.md`、同意授權與外部副作用邊界，**不適用 `AG-042` 低風險 L5 豁免**，須依標準審查與人工核准執行。
+
+
+## AG-005 延伸：效益自評與持續精簡
+
+[Issue #54](https://github.com/hun186/ai-project-md-template/issues/54)；本工項 A 為開發候選，沿用既有自主自檢與自然語意路由，補足六面向、分層報告、工作組成偏差與證據界線，不新增常駐載入或觀測寫入。2027-01-02 實務回饋與 Owner 補充：近期框架驗測密集，短期治理 PR 占比與文件大小不可直接推論日常負擔或 Token 成本。
+
+Issue B 待獨立影響分析：必讀核心精簡／單一權威來源、升級採納及交付重複流程、觀測統計口徑與審查歷程、知識文件濃縮與選用 Log 維護。保持 AG-044（#52／#53）獨立驗收；不以文案、體積或 PR 數作為安全閘門豁免。不宣告實際平台驗收或發布完成。
